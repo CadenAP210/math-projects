@@ -1,0 +1,790 @@
+/* Project 19: the look of a NOAA nautical chart.
+ * Deep water is the page. Shoal blues tint water by depth. Chart black is the ink.
+ * Sounding blue marks this project's own models; chart magenta marks anything
+ * official (NOAA's prediction, flood stages), as magenta marks notes on a chart.
+ * Dark mode is the dim night palette used on bridge displays. */
+
+:root {
+  --page: #fbfcfd;
+  --surface: #ffffff;
+  --shoal: #d3e8f3;
+  --shoal-2: #a8d0e6;
+  --ink: #0f1a22;
+  --ink-soft: #4a5a66;
+  --rule: #c4d3dc;
+  --sea: #1b5e8e;
+  --official: #a0157a;
+  --official-tint: #f6e3ef;
+  --warn: #8a5a00;
+  --focus: #1b5e8e;
+
+  --font-text: "Archivo", system-ui, sans-serif;
+  --font-sounding: "Source Serif 4", Georgia, serif;
+
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.3rem;
+  --step-2: 1.75rem;
+  --step-3: clamp(2.4rem, 1.6rem + 3.4vw, 3.6rem);
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 16px;
+  --s4: 24px;
+  --s5: 40px;
+  --s6: 72px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #0a131a;
+    --surface: #0f1c26;
+    --shoal: #132c40;
+    --shoal-2: #1b3f5c;
+    --ink: #dbe5eb;
+    --ink-soft: #95a8b5;
+    --rule: #233848;
+    --sea: #82c1ee;
+    --official: #f082cb;
+    --official-tint: #3a1a30;
+    --warn: #e9b44c;
+    --focus: #82c1ee;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --page: #0a131a;
+  --surface: #0f1c26;
+  --shoal: #132c40;
+  --shoal-2: #1b3f5c;
+  --ink: #dbe5eb;
+  --ink-soft: #95a8b5;
+  --rule: #233848;
+  --sea: #82c1ee;
+  --official: #f082cb;
+  --official-tint: #3a1a30;
+  --warn: #e9b44c;
+  --focus: #82c1ee;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.05;
+  font-stretch: 118%;
+}
+
+h1 {
+  font-size: var(--step-3);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: var(--step-2);
+  font-weight: 750;
+}
+
+h3 {
+  font-size: var(--step-1);
+  font-weight: 700;
+  margin-top: var(--s4);
+}
+
+p {
+  margin: 0;
+  max-width: 66ch;
+}
+
+a {
+  color: var(--sea);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+@media (min-width: 768px) {
+  .wrap {
+    padding-inline: 32px;
+  }
+}
+
+.fine {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ----- masthead ----- */
+
+.masthead {
+  display: grid;
+  gap: var(--s3);
+  padding-block: var(--s5) var(--s4);
+}
+
+.back {
+  justify-self: start;
+  font-size: var(--step--1);
+}
+
+.lede {
+  font-size: var(--step-1);
+  line-height: 1.45;
+  max-width: 58ch;
+}
+
+.runtime {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.runtime::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.runtime[data-state="loading"]::before {
+  animation: blink 1.2s steps(2) infinite;
+}
+
+.runtime[data-state="ready"]::before {
+  background: var(--sea);
+  border-color: var(--sea);
+}
+
+.runtime[data-state="failed"] {
+  color: var(--official);
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* ----- controls ----- */
+
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--s3) var(--s4);
+}
+
+.field {
+  display: grid;
+  gap: var(--s1);
+}
+
+.field > label,
+.toggle legend,
+.slider label {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+select,
+input[type="date"],
+#other-id {
+  min-height: 44px;
+  padding: 0 var(--s2);
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--surface);
+}
+
+#other-id {
+  width: 9ch;
+}
+
+.inline {
+  display: flex;
+  gap: var(--s2);
+}
+
+.button {
+  min-height: 44px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--page);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* A radio group drawn as a joined strip, like a chart's scale bar. Native inputs stay for keyboard use. */
+.toggle {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.toggle legend {
+  width: 100%;
+  margin-bottom: var(--s1);
+  padding: 0;
+}
+
+.toggle label {
+  position: relative;
+  margin: 0 -1px -1px 0;
+}
+
+.toggle input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.toggle span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--ink);
+  background: var(--surface);
+}
+
+.toggle input:checked + span {
+  background: var(--ink);
+  color: var(--page);
+}
+
+.toggle input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  position: relative;
+  z-index: 1;
+}
+
+.slider {
+  display: grid;
+  gap: var(--s1);
+}
+
+.slider output {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+input[type="range"] {
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--sea);
+}
+
+.load-status {
+  min-height: 1.5em;
+  margin-top: var(--s2);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.load-status[data-state="error"] {
+  color: var(--official);
+  font-weight: 600;
+}
+
+/* ----- hero: the chart ----- */
+
+.hero {
+  display: grid;
+  gap: var(--s3);
+  padding-bottom: var(--s5);
+}
+
+.title-block {
+  display: grid;
+  gap: var(--s1);
+  margin-top: var(--s3);
+}
+
+.title-block h2 {
+  font-size: clamp(2rem, 1.3rem + 3vw, 3.2rem);
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: 0.005em;
+}
+
+.coords {
+  color: var(--ink-soft);
+}
+
+.now-line {
+  margin-top: var(--s2);
+  font-size: var(--step-1);
+  font-stretch: 105%;
+}
+
+.now-line .sounding {
+  font-family: var(--font-sounding);
+  font-style: italic;
+  font-weight: 600;
+  color: var(--sea);
+}
+
+.tide-layout {
+  display: grid;
+  gap: var(--s4);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .tide-layout {
+    grid-template-columns: minmax(0, 1fr) 290px;
+  }
+}
+
+/* The neatline: the alternating border a nautical chart uses for its latitude and longitude scale. */
+.neatline {
+  --bar: 6px;
+  --seg: 36px;
+  padding: calc(var(--bar) + 1px);
+  border: 1px solid var(--ink);
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 var(--seg), var(--surface) var(--seg) calc(2 * var(--seg))) top /
+      100% var(--bar) no-repeat,
+    repeating-linear-gradient(90deg, var(--ink) 0 var(--seg), var(--surface) var(--seg) calc(2 * var(--seg))) bottom /
+      100% var(--bar) no-repeat,
+    repeating-linear-gradient(180deg, var(--ink) 0 var(--seg), var(--surface) var(--seg) calc(2 * var(--seg))) left /
+      var(--bar) 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--ink) 0 var(--seg), var(--surface) var(--seg) calc(2 * var(--seg))) right /
+      var(--bar) 100% no-repeat,
+    var(--surface);
+}
+
+.neatline .chart {
+  outline: 1px solid var(--ink);
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: 240px;
+  touch-action: pan-y;
+}
+
+.chart--hero {
+  height: clamp(280px, 36vw, 420px);
+}
+
+.chart--short {
+  height: 170px;
+}
+
+/* ----- tables ----- */
+
+table {
+  border-collapse: collapse;
+  font-size: var(--step--1);
+}
+
+th,
+td {
+  padding: var(--s2) var(--s3) var(--s2) 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  white-space: nowrap;
+}
+
+thead th {
+  color: var(--ink-soft);
+  font-weight: 600;
+  border-bottom-color: var(--ink);
+}
+
+th.num,
+td.num {
+  text-align: right;
+}
+
+th.official {
+  color: var(--official);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.tide-table {
+  width: 100%;
+}
+
+.tide-table td.placeholder {
+  white-space: normal;
+  color: var(--ink-soft);
+}
+
+.tide-table tr.is-day-start td {
+  border-top: 2px solid var(--ink);
+}
+
+.tide-table .kind-H {
+  color: var(--sea);
+  font-weight: 700;
+}
+
+.height {
+  font-family: var(--font-sounding);
+  font-style: italic;
+  font-size: 1.05em;
+}
+
+/* ----- sections ----- */
+
+.section {
+  display: grid;
+  gap: var(--s4);
+  padding-block: var(--s6) var(--s5);
+  border-top: 1px solid var(--ink);
+}
+
+.section-head {
+  display: grid;
+  gap: var(--s2);
+}
+
+/* ----- flood ----- */
+
+.alert {
+  display: grid;
+  gap: var(--s1);
+  padding: var(--s3) var(--s4);
+  border-left: 6px solid var(--sea);
+  background: var(--shoal);
+}
+
+.alert-head {
+  font-size: var(--step-1);
+  font-weight: 750;
+  font-stretch: 112%;
+}
+
+.alert[data-level="near"] {
+  border-left-color: var(--warn);
+}
+
+.alert[data-level="minor"],
+.alert[data-level="moderate"],
+.alert[data-level="major"] {
+  border-left-color: var(--official);
+  background: var(--official-tint);
+}
+
+.alert[data-level="moderate"] .alert-head,
+.alert[data-level="major"] .alert-head {
+  color: var(--official);
+}
+
+.whatif {
+  display: grid;
+  gap: var(--s3) var(--s4);
+}
+
+@media (min-width: 720px) {
+  .whatif {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .whatif .fine {
+    grid-column: 1 / -1;
+  }
+}
+
+.fine.is-beyond {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.stage {
+  display: inline-block;
+  padding: 1px var(--s2);
+  border: 1px solid currentColor;
+  font-weight: 600;
+}
+
+.stage--none {
+  border-color: transparent;
+  color: var(--ink-soft);
+  padding-left: 0;
+}
+
+.stage--near {
+  color: var(--warn);
+}
+
+.stage--minor,
+.stage--moderate,
+.stage--major {
+  color: var(--official);
+}
+
+.stage--moderate,
+.stage--major {
+  background: var(--official-tint);
+}
+
+.score-table .bar {
+  display: inline-block;
+  height: 10px;
+  margin-right: var(--s2);
+  background: var(--sea);
+  vertical-align: middle;
+}
+
+.score-table .bar--miss {
+  background: var(--ink-soft);
+  opacity: 0.45;
+}
+
+.score-table .bar--false {
+  background: var(--official);
+}
+
+.score-table tr.is-best th {
+  font-weight: 700;
+}
+
+/* ----- constituents ----- */
+
+.components {
+  display: grid;
+  gap: 0 var(--s4);
+}
+
+@media (min-width: 640px) {
+  .components {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.component {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s1) var(--s3);
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.component input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--sea);
+}
+
+.component label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s2);
+  cursor: pointer;
+}
+
+.component .name {
+  font-weight: 750;
+  font-stretch: 115%;
+}
+
+.component .meta {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.component canvas {
+  grid-column: 2;
+  width: 100%;
+  height: 44px;
+}
+
+.component.is-off canvas {
+  opacity: 0.35;
+}
+
+/* ----- fit and test ----- */
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+  margin: 0;
+}
+
+.stats div {
+  display: grid;
+  gap: 2px;
+}
+
+.stats dt {
+  max-width: 24ch;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.stats dd {
+  margin: 0;
+  font-size: var(--step-2);
+  font-weight: 700;
+  font-stretch: 110%;
+}
+
+.stats .is-ours dd {
+  color: var(--sea);
+}
+
+.stats .is-official dd {
+  color: var(--official);
+}
+
+.dropped {
+  color: var(--ink-soft);
+}
+
+.dropped strong {
+  color: var(--ink);
+}
+
+.fit-table td.off {
+  color: var(--official);
+  font-weight: 600;
+}
+
+.fit-table th[scope="row"] .desc {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  font-size: var(--step--1);
+}
+
+.key::before {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  margin-right: var(--s2);
+  vertical-align: middle;
+  border-top: 3px solid;
+}
+
+.key--observed::before {
+  border-top-width: 6px;
+  border-color: var(--ink-soft);
+  opacity: 0.45;
+}
+
+.key--ours::before {
+  border-color: var(--sea);
+}
+
+.key--noaa::before {
+  border-top: 2px dashed var(--official);
+}
+
+.surges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.surge {
+  min-height: 44px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--surface);
+  font-size: var(--step--1);
+  cursor: pointer;
+}
+
+.surge:hover {
+  background: var(--shoal);
+}
+
+.surge .height {
+  font-weight: 600;
+}
+
+.footer {
+  padding-block: var(--s5);
+  border-top: 1px solid var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

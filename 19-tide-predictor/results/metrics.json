@@ -1,0 +1,116 @@
+{
+  "station": {
+    "id": "8724580",
+    "name": "Key West",
+    "state": "FL",
+    "lat": 24.5557,
+    "lng": -81.8079,
+    "utc_offset": -5,
+    "observes_dst": true
+  },
+  "train_years": [
+    2021,
+    2022,
+    2023
+  ],
+  "test_year": 2024,
+  "n_train": 26280,
+  "missing_train": 0.0,
+  "n_constituents": 37,
+  "dropped": [],
+  "fit_rms_cm": 6.487601354827756,
+  "z0_m": 0.4307866649499123,
+  "msl_epoch_m": 0.272,
+  "mean_level_rise_cm": 15.878666494991228,
+  "test": {
+    "rms_vs_observed_cm": 7.485824093507025,
+    "rms_noaa_vs_observed_cm": 17.12882141958529,
+    "rms_vs_noaa_cm": 16.03136167470072,
+    "rms_vs_noaa_mean_removed_cm": 2.2625293577651373,
+    "january_rms_vs_observed_cm": 6.965245481285115,
+    "january_rms_vs_noaa_cm": 17.780597400356463
+  },
+  "surges": [
+    {
+      "time": 479828.0,
+      "peak": 0.33716972826221026,
+      "start": 479793.0,
+      "end": 479837.0,
+      "hours_above": 45,
+      "time_utc": "2024-09-26 20:00"
+    },
+    {
+      "time": 474205.0,
+      "peak": 0.2805912180415009,
+      "start": 474172.0,
+      "end": 474221.0,
+      "hours_above": 31,
+      "time_utc": "2024-02-05 13:00"
+    },
+    {
+      "time": 481658.0,
+      "peak": -0.2696963061490174,
+      "start": 481656.0,
+      "end": 481708.0,
+      "hours_above": 34,
+      "time_utc": "2024-12-12 02:00"
+    },
+    {
+      "time": 480141.0,
+      "peak": 0.22776981706197866,
+      "start": 480129.0,
+      "end": 480151.0,
+      "hours_above": 16,
+      "time_utc": "2024-10-09 21:00"
+    },
+    {
+      "time": 481459.0,
+      "peak": -0.22767031378956495,
+      "start": 481421.0,
+      "end": 481558.0,
+      "hours_above": 77,
+      "time_utc": "2024-12-03 19:00"
+    },
+    {
+      "time": 478992.0,
+      "peak": -0.2242313062627815,
+      "start": 478868.0,
+      "end": 479035.0,
+      "hours_above": 58,
+      "time_utc": "2024-08-23 00:00"
+    },
+    {
+      "time": 473562.0,
+      "peak": 0.20048779768482558,
+      "start": 473552.0,
+      "end": 473563.0,
+      "hours_above": 10,
+      "time_utc": "2024-01-09 18:00"
+    },
+    {
+      "time": 475322.0,
+      "peak": 0.1967509822845566,
+      "start": 475318.0,
+      "end": 475327.0,
+      "hours_above": 4,
+      "time_utc": "2024-03-23 02:00"
+    }
+  ],
+  "first_day_extrema": [
+    {
+      "time_utc": "2024-01-01 05:30",
+      "height_m": 0.6296389552660022,
+      "type": "H"
+    },
+    {
+      "time_utc": "2024-01-01 12:12",
+      "height_m": 0.19454750327409248,
+      "type": "L"
+    },
+    {
+      "time_utc": "2024-01-01 18:33",
+      "height_m": 0.5175046250950439,
+      "type": "H"
+    }
+  ]
+}

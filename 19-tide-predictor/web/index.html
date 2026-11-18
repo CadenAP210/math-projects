@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tide Predictor</title>
+    <meta
+      name="description"
+      content="Tide prediction and flood alerts by harmonic analysis, running in your browser: fit astronomical constituents to years of NOAA water levels, add a wind-and-pressure surge model, and check every number against NOAA."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Source+Serif+4:ital,opsz,wght@1,8..60,400;1,8..60,600&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="wrap masthead">
+      <a class="back" href="../../index.html">All projects</a>
+      <h1>Tide predictor</h1>
+      <p class="lede">
+        The tide is a sum of cosines whose frequencies come from the orbits of the moon and sun. Fit their sizes and
+        timings to years of measured water levels and you can predict any date. Add the wind and the barometer and
+        you can warn when the street will flood. Every number here is computed in your browser by the project's
+        Python code.
+      </p>
+      <p class="runtime" id="runtime" role="status">Starting Python…</p>
+    </header>
+
+    <main>
+      <section class="wrap hero" id="tides" aria-labelledby="station-name">
+        <div class="controls">
+          <div class="field">
+            <label for="station">Station</label>
+            <select id="station">
+              <option value="8724580">Key West, FL</option>
+              <option value="8723214">Virginia Key (Miami), FL</option>
+              <option value="8518750">The Battery, NY</option>
+              <option value="9414290">San Francisco, CA</option>
+              <option value="other">Another NOAA station…</option>
+            </select>
+          </div>
+          <div class="field" id="other-field" hidden>
+            <label for="other-id">NOAA station ID</label>
+            <div class="inline">
+              <input id="other-id" inputmode="numeric" pattern="[0-9]{7}" maxlength="7" placeholder="8443970" />
+              <button type="button" class="button" id="other-go">Load</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="date">Starting</label>
+            <input id="date" type="date" />
+          </div>
+          <fieldset class="toggle" id="units">
+            <legend>Heights in</legend>
+            <label><input type="radio" name="units" value="ft" checked /><span>feet</span></label>
+            <label><input type="radio" name="units" value="cm" /><span>cm</span></label>
+          </fieldset>
+        </div>
+        <p class="load-status" id="load-status" role="status" aria-live="polite"></p>
+
+        <div class="title-block">
+          <h2 id="station-name">Key West</h2>
+          <p class="coords" id="station-coords">NOAA station 8724580</p>
+          <p class="now-line" id="now-line" aria-live="polite"></p>
+        </div>
+
+        <div class="tide-layout">
+          <div class="neatline">
+            <canvas id="tide-chart" class="chart chart--hero" role="img" aria-label="Predicted water level"></canvas>
+          </div>
+          <div class="table-scroll">
+            <table class="tide-table" aria-label="High and low tides">
+              <thead>
+                <tr><th scope="col">Day</th><th scope="col">Time</th><th scope="col">Tide</th><th scope="col" class="num">Height</th></tr>
+              </thead>
+              <tbody id="tide-rows">
+                <tr><td colspan="4" class="placeholder">High and low tides appear here once Python has fitted the station.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="fine" id="tides-note">Heights above mean lower low water (MLLW). Times are station local time.</p>
+      </section>
+
+      <section class="wrap section" id="flood" aria-labelledby="flood-title">
+        <div class="section-head">
+          <h2 id="flood-title">Will it flood?</h2>
+          <p>
+            Tide alone misses most flood days. The forecast adds two things the astronomy can't know: how far the sea
+            has been running above or below the tide over the last day, and the surge that wind and pressure will
+            push in. It then checks each coming high tide against NOAA's flood stages.
+          </p>
+        </div>
+
+        <div class="alert" id="alert" data-level="none" role="status" aria-live="polite">
+          <p class="alert-head" id="alert-head">Waiting for the fit…</p>
+          <p class="alert-body" id="alert-body"></p>
+        </div>
+
+        <fieldset class="toggle" id="mode">
+          <legend>Conditions</legend>
+          <label><input type="radio" name="mode" value="now" checked /><span>Right now, from the gauge</span></label>
+          <label><input type="radio" name="mode" value="whatif" /><span>What if…</span></label>
+        </fieldset>
+
+        <div class="whatif" id="whatif" hidden>
+          <div class="slider">
+            <label for="wind-speed">Wind <output id="wind-speed-out"></output></label>
+            <input id="wind-speed" type="range" min="0" max="50" step="1" value="15" />
+          </div>
+          <div class="slider">
+            <label for="wind-dir">From <output id="wind-dir-out"></output></label>
+            <input id="wind-dir" type="range" min="0" max="355" step="5" value="90" />
+          </div>
+          <div class="slider">
+            <label for="pressure">Pressure <output id="pressure-out"></output></label>
+            <input id="pressure" type="range" min="960" max="1035" step="1" value="1013" />
+          </div>
+          <div class="slider">
+            <label for="anomaly">Sea running <output id="anomaly-out"></output></label>
+            <input id="anomaly" type="range" min="-20" max="40" step="1" value="0" />
+          </div>
+          <p class="fine" id="whatif-note">
+            The wind starts now and holds. The sea keeps building for about three days, so later high tides rise more.
+          </p>
+        </div>
+        <p class="fine" id="now-note"></p>
+
+        <canvas id="outlook-chart" class="chart" role="img" aria-label="Water level outlook against flood stages"></canvas>
+        <div class="table-scroll">
+          <table class="outlook-table" aria-label="Coming high tides">
+            <thead>
+              <tr>
+                <th scope="col">High tide</th>
+                <th scope="col" class="num">Tide</th>
+                <th scope="col" class="num">Running</th>
+                <th scope="col" class="num">Surge</th>
+                <th scope="col" class="num">Total</th>
+                <th scope="col">Flood stage</th>
+              </tr>
+            </thead>
+            <tbody id="outlook-rows"></tbody>
+          </table>
+        </div>
+
+        <h3>Would it have warned in time?</h3>
+        <p>
+          Every day of the year the model never saw, scored the way forecasters score warnings. Each scheme sees only
+          what was known at the start of the day. The weather surge uses the wind that actually blew, so it stands in
+          for a perfect weather forecast.
+        </p>
+        <div class="table-scroll">
+          <table class="score-table" id="score-table">
+            <caption class="visually-hidden">Flood warnings scored on the held-out year</caption>
+            <thead>
+              <tr>
+                <th scope="col">Forecast</th>
+                <th scope="col" class="num">Flood days caught</th>
+                <th scope="col" class="num">Missed</th>
+                <th scope="col" class="num">False alarms</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="fine" id="physics"></p>
+      </section>
+
+      <section class="wrap section" id="parts" aria-labelledby="parts-title">
+        <div class="section-head">
+          <h2 id="parts-title">Where the curve comes from</h2>
+          <p>
+            Each constituent is one cosine, f·H·cos(V + u − κ), with a speed fixed by astronomy. M2 follows the moon
+            twice a day, K1 and O1 come from the moon's tilt, and SA from the seasons. Switch them off and watch the
+            sum drift from the full prediction.
+          </p>
+        </div>
+        <canvas id="sum-chart" class="chart" role="img" aria-label="Full prediction and the sum of the selected constituents"></canvas>
+        <div id="components" class="components" role="group" aria-label="Constituents in the sum"></div>
+      </section>
+
+      <section class="wrap section" id="fit" aria-labelledby="fit-title">
+        <div class="section-head">
+          <h2 id="fit-title">How much data do you need?</h2>
+          <p>
+            Fitting is one linear least-squares problem, solved with Householder QR. Two constituents can only be
+            told apart once the record is long enough for one to drift a full cycle past the other: the Rayleigh
+            criterion. Shorten the record and watch constituents drop out and the held-out error grow. The whole page
+            uses this fit.
+          </p>
+        </div>
+        <fieldset class="toggle" id="record">
+          <legend>Fit on the last</legend>
+          <label><input type="radio" name="record" value="15" /><span>2 weeks</span></label>
+          <label><input type="radio" name="record" value="30" /><span>1 month</span></label>
+          <label><input type="radio" name="record" value="91" /><span>3 months</span></label>
+          <label><input type="radio" name="record" value="183" /><span>6 months</span></label>
+          <label><input type="radio" name="record" value="366" /><span>1 year</span></label>
+          <label><input type="radio" name="record" value="all" checked /><span id="record-all">3 years</span></label>
+        </fieldset>
+        <dl class="stats" id="fit-stats"></dl>
+        <p class="dropped" id="dropped" aria-live="polite"></p>
+        <div class="table-scroll">
+          <table class="fit-table" id="fit-table">
+            <caption class="visually-hidden">Fitted harmonic constants compared with NOAA's</caption>
+            <thead>
+              <tr>
+                <th scope="col">Constituent</th>
+                <th scope="col" class="num">Period</th>
+                <th scope="col" class="num">Amplitude</th>
+                <th scope="col" class="num official">NOAA</th>
+                <th scope="col" class="num">Phase κ</th>
+                <th scope="col" class="num official">NOAA</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="fine">Phases are Greenwich phase lags in degrees, the quantity NOAA publishes as phase_GMT.</p>
+      </section>
+
+      <section class="wrap section" id="test" aria-labelledby="test-title">
+        <div class="section-head">
+          <h2 id="test-title">Test on a year it never saw</h2>
+          <p id="test-lede">Compare the prediction with what the gauge measured, and with NOAA's official prediction.</p>
+        </div>
+        <dl class="stats" id="test-stats"></dl>
+        <div class="legend" aria-hidden="true">
+          <span class="key key--observed">Gauge</span>
+          <span class="key key--ours">This fit</span>
+          <span class="key key--noaa">NOAA prediction</span>
+        </div>
+        <canvas id="week-chart" class="chart" role="img" aria-label="One week of the held-out year"></canvas>
+        <div class="slider slider--wide">
+          <label for="week">Week of <output id="week-label" for="week"></output></label>
+          <input id="week" type="range" min="0" max="51" value="0" />
+        </div>
+        <h3>What the astronomy can't explain</h3>
+        <p class="fine">
+          Gauge minus tide, in gray. The surge model's reconstruction from wind and pressure alone is in blue. Pick an
+          event to jump the week above to it.
+        </p>
+        <canvas id="resid-chart" class="chart chart--short" role="img" aria-label="Residual over the held-out year"></canvas>
+        <div class="surges" id="surges" role="group" aria-label="Largest surge events"></div>
+      </section>
+    </main>
+
+    <footer class="wrap footer">
+      <p class="fine">
+        Data: NOAA CO-OPS verified hourly heights, wind, air pressure, harmonic constants, predictions and flood
+        levels. Method: Schureman's astronomical arguments and node factors, least squares by Householder QR, and a
+        linear surge model on filtered wind stress and pressure. Source in 19-tide-predictor/.
+      </p>
+    </footer>
+  </body>
+</html>

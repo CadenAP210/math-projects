@@ -1,0 +1,13 @@
+[project]
+name = "tides"
+version = "0.1.0"
+description = "Tide prediction by harmonic analysis: least squares on astronomical constituents, validated against NOAA."
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "matplotlib>=3.7", "certifi"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

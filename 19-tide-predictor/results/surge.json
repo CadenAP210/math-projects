@@ -1,0 +1,113 @@
+{
+  "model": {
+    "names": [
+      "intercept",
+      "pressure",
+      "pressure 24 h",
+      "east stress 6 h",
+      "north stress 6 h",
+      "east stress 24 h",
+      "north stress 24 h",
+      "east stress 72 h",
+      "north stress 72 h"
+    ],
+    "coefficients": [
+      0.015127107449521518,
+      -0.004758174674145789,
+      -0.004377706772410471,
+      0.0005879355551922376,
+      0.000605024195054991,
+      -0.001688748555546251,
+      0.0019572652063149353,
+      -0.0021310752375109264,
+      -0.005255145590769073
+    ],
+    "explained": 0.27235351196699376,
+    "rms_before": 0.06807312962928282,
+    "rms_after": 0.05806787540898398,
+    "n_obs": 13734
+  },
+  "inverse_barometer_cm_per_hpa": -0.9135881446556259,
+  "test_rms_before_cm": 7.466913793629451,
+  "test_rms_after_cm": 6.660611208910224,
+  "test_explained": 0.20430634847650608,
+  "peaks": {
+    "Helene": {
+      "observed": 0.3373698196598913,
+      "model": 0.2208033063142542
+    },
+    "Milton": {
+      "observed": 0.2279699084596597,
+      "model": 0.12080334434539947
+    },
+    "5 Feb front": {
+      "observed": 0.28079130943918196,
+      "model": 0.12416625694441358
+    }
+  },
+  "flood_levels": {
+    "minor": 0.8859999999999999,
+    "moderate": 1.039,
+    "major": 1.191,
+    "near": 0.7859999999999999
+  },
+  "observed_flood_hours": 105,
+  "scores": {
+    "Tide only": {
+      "hits": 15,
+      "misses": 19,
+      "false_alarms": 0,
+      "probability_of_detection": 0.4411764705882353,
+      "false_alarm_ratio": 0.0
+    },
+    "Tide + weather surge": {
+      "hits": 22,
+      "misses": 12,
+      "false_alarms": 11,
+      "probability_of_detection": 0.6470588235294118,
+      "false_alarm_ratio": 0.3333333333333333
+    },
+    "Tide + last 24 h anomaly": {
+      "hits": 27,
+      "misses": 7,
+      "false_alarms": 5,
+      "probability_of_detection": 0.7941176470588235,
+      "false_alarm_ratio": 0.15625
+    },
+    "Tide + last 24 h anomaly + weather surge": {
+      "hits": 28,
+      "misses": 6,
+      "false_alarms": 3,
+      "probability_of_detection": 0.8235294117647058,
+      "false_alarm_ratio": 0.0967741935483871
+    },
+    "Tide + last 72 h anomaly": {
+      "hits": 26,
+      "misses": 8,
+      "false_alarms": 7,
+      "probability_of_detection": 0.7647058823529411,
+      "false_alarm_ratio": 0.21212121212121213
+    },
+    "Tide + last 72 h anomaly + weather surge": {
+      "hits": 30,
+      "misses": 4,
+      "false_alarms": 7,
+      "probability_of_detection": 0.8823529411764706,
+      "false_alarm_ratio": 0.1891891891891892
+    },
+    "Tide + last 168 h anomaly": {
+      "hits": 27,
+      "misses": 7,
+      "false_alarms": 5,
+      "probability_of_detection": 0.7941176470588235,
+      "false_alarm_ratio": 0.15625
+    },
+    "Tide + last 168 h anomaly + weather surge": {
+      "hits": 28,
+      "misses": 6,
+      "false_alarms": 7,
+      "probability_of_detection": 0.8235294117647058,
+      "false_alarm_ratio": 0.2
+    }
+  }
+}
