@@ -27,5 +27,5 @@ NN-project-name/  one folder per project, each with its own README, tests and we
 
 1. Put a `web/bridge.py` in the project with a `dispatch(name, json_args)` function that returns JSON, and test it with pytest like the rest of the project.
 2. In the page's script, create `new PyRuntime({ files, entry: "web.bridge" })`. List the project's Python files with their repository paths, so imports work the same way they do locally.
-3. Link `shared/base.css` and use its tokens. Blue (`--forward`) marks forward quantities such as values and predictions. Amber (`--backward`) marks backward or derived ones such as gradients and errors.
+3. Give the page its own `app.css` and visual identity, drawn from its subject (01 is an engineering pad, 17 a Muybridge motion-study plate, 19 a nautical chart). Only the JavaScript helpers in `shared/` are common to every page.
 4. Link the project from `index.html`.

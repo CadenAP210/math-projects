@@ -1,0 +1,13 @@
+[project]
+name = "rigid"
+version = "0.1.0"
+description = "Rigid-body physics from the Newton-Euler equations: quaternions, SAT collision, sequential impulses."
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "matplotlib>=3.7"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rigid-Body Physics</title>
+    <meta
+      name="description"
+      content="A 3D rigid-body physics engine written from scratch in Python and running in your browser: stacking, joints, collisions and a Newton's cradle, with the energy and momentum checks that prove it right."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="wrap masthead">
+      <a class="back" href="../../index.html">All projects</a>
+      <h1>Rigid-body physics</h1>
+      <p class="lede">
+        Blocks that stack, balls that bounce, hinges that hold. This is a 3D physics engine written from scratch: it
+        steps Newton's laws for spinning bodies, finds where they touch, and solves for the impulses that stop them
+        passing through each other. The engine is the project's Python code, running in this tab.
+      </p>
+      <p class="runtime" id="runtime" role="status">Starting Python…</p>
+    </header>
+
+    <main>
+      <section class="wrap study" aria-labelledby="scene-title">
+        <div class="scenes" role="tablist" aria-label="Scene">
+          <button type="button" role="tab" data-scene="pyramid">Pyramid</button>
+          <button type="button" role="tab" data-scene="tower">Tower</button>
+          <button type="button" role="tab" data-scene="cradle">Newton's cradle</button>
+          <button type="button" role="tab" data-scene="dominoes">Dominoes</button>
+          <button type="button" role="tab" data-scene="bridge">Rope bridge</button>
+          <button type="button" role="tab" data-scene="polyhedra">Polyhedra</button>
+          <button type="button" role="tab" data-scene="spin">Tumbling box</button>
+        </div>
+
+        <figure class="plate">
+          <canvas id="plate" aria-describedby="scene-note"></canvas>
+          <figcaption>
+            <h2 id="scene-title">Pyramid</h2>
+            <span id="clock">0.00 s</span>
+          </figcaption>
+        </figure>
+
+        <ol class="filmstrip" id="filmstrip" aria-label="The last eight exposures, oldest first"></ol>
+
+        <div class="desk">
+          <div class="notes">
+            <p id="scene-note"></p>
+            <p class="hint" id="hint"></p>
+          </div>
+
+          <div class="controls">
+            <div class="buttons">
+              <button type="button" id="play">Pause</button>
+              <button type="button" id="step">Step</button>
+              <button type="button" id="reset">Reset</button>
+            </div>
+            <label class="field" for="iterations">
+              <span>Solver iterations <output id="iterations-out" for="iterations">12</output></span>
+              <input type="range" id="iterations" min="1" max="60" step="1" value="12" />
+            </label>
+            <label class="toggle"><input type="checkbox" id="warm" checked /> Warm start from the last step</label>
+            <label class="toggle"><input type="checkbox" id="strobe" checked /> Strobe: keep earlier exposures</label>
+            <label class="field gyro-only" for="gyro">
+              <span>Gyroscopic step</span>
+              <select id="gyro">
+                <option value="midpoint">Implicit midpoint</option>
+                <option value="backward">Backward Euler</option>
+                <option value="explicit">Explicit Euler</option>
+              </select>
+            </label>
+          </div>
+
+          <dl class="readouts" aria-live="off">
+            <div><dt>Speed</dt><dd id="r-speed">–</dd></div>
+            <div><dt>Energy change</dt><dd id="r-energy">–</dd></div>
+            <div><dt>Momentum</dt><dd id="r-momentum">–</dd></div>
+            <div><dt>Contact points</dt><dd id="r-contacts">–</dd></div>
+            <div><dt>Engine time per step</dt><dd id="r-cost">–</dd></div>
+          </dl>
+        </div>
+
+        <figure class="spin-chart gyro-only">
+          <canvas id="spin" aria-label="Spin about each of the box's own axes over time"></canvas>
+          <figcaption>
+            Spin about the box's own axes. The middle axis (dark) keeps flipping sign while the other two flare up
+            and die away: rotation about the middle axis is unstable.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="wrap proof" aria-labelledby="proof-title">
+        <h2 id="proof-title">How it's checked</h2>
+        <p class="intro">
+          A physics engine can look right and be wrong. These are the measurements, made by
+          <code>scripts/analyze.py</code> with the same code that runs above.
+        </p>
+
+        <div class="figures">
+          <figure>
+            <img src="../results/energy_drift.png" alt="Energy error of a spring over 100 periods for three integrators: explicit Euler grows to 10 to the 27, semi-implicit Euler stays within 2 percent, velocity Verlet within 0.02 percent." loading="lazy" />
+            <figcaption>
+              <strong>Integrators.</strong> On a spring, explicit Euler's energy grows without limit. Semi-implicit
+              Euler and Verlet are symplectic: their error stays bounded forever, which is why the engine steps
+              velocity first and position second.
+            </figcaption>
+          </figure>
+          <figure>
+            <img src="../results/gyroscope.png" alt="Top: spin of a box about its middle axis flips sign five times in 20 seconds. Bottom: kinetic energy stays at exactly 1 with the implicit midpoint rule, rises 15 percent with explicit Euler and falls 12 percent with backward Euler." loading="lazy" />
+            <figcaption>
+              <strong>Spinning bodies.</strong> The torque-free spin term ω × Iω is stepped with the implicit
+              midpoint rule, which conserves kinetic energy and angular momentum exactly. The usual game-engine
+              choice, backward Euler, quietly drains 12% in 20 seconds.
+            </figcaption>
+          </figure>
+          <figure>
+            <img src="../results/stacking.png" alt="Median speed of the fastest box in a settled tower against solver iterations, for 4, 8 and 12 boxes with and without warm starting. Warm-started towers are 10 to 100 times stiller." loading="lazy" />
+            <figcaption>
+              <strong>Stacking.</strong> A settled tower should not move. Contacts are solved one at a time and
+              repeated, so taller towers need more passes. Starting each step from the last step's impulses buys
+              more than doubling the passes.
+            </figcaption>
+          </figure>
+          <figure class="table-figure">
+            <table>
+              <caption>GJK and EPA against closed-form answers</caption>
+              <tr><th scope="row">Overlapping box pairs: EPA depth vs the separating axis test</th><td>1,586 pairs, worst error 1.1 × 10⁻¹⁵ m</td></tr>
+              <tr><th scope="row">Separated box and sphere: GJK distance vs the exact formula</th><td>1,843 pairs, worst error 3.6 × 10⁻¹⁵ m</td></tr>
+              <tr><th scope="row">Fourteen polyhedra dropped in a heap</th><td>all at rest after 8 s, each lying on a face</td></tr>
+            </table>
+            <figcaption>
+              <strong>Any convex shape.</strong> The stretch goal. GJK and EPA know a shape only through its
+              support function, the point furthest in a given direction, yet they match the closed-form answers
+              to the last bits of a double.
+            </figcaption>
+          </figure>
+          <figure>
+            <img src="../results/cradle.png" alt="Ball velocities in a five-ball Newton's cradle: the first ball's speed passes to the last and back. Energy stays above 99 percent through each swing." loading="lazy" />
+            <figcaption>
+              <strong>Newton's cradle.</strong> 99.9% of the first ball's speed arrives at the last ball, and
+              energy stays within 1% over four seconds. That needed a bounce that happens partway through a time
+              step to be placed where it really happens.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p>
+        Rigid bodies with quaternion orientation; box and sphere collision by the separating axis theorem, and any
+        convex shape by GJK and EPA; a sequential-impulse solver with friction, restitution, warm starting, and hinge and distance joints. Python and
+        NumPy, compiled to WebAssembly by Pyodide.
+      </p>
+    </footer>
+  </body>
+</html>

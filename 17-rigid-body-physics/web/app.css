@@ -1,0 +1,531 @@
+/* Project 17: a motion study, after Muybridge's plates.
+ * The simulation is a photographic plate: lamp black with a chalk grid, the same in both
+ * themes because it is the photograph. The page is the gray board it is mounted on.
+ * Sodium yellow appears only where you act on the plate. */
+
+:root {
+  --mount: #c9ccc5;
+  --mount-2: #bdc0b8;
+  --surface: #d8dad4;
+  --ink: #1d1f1c;
+  --ink-soft: #4d514b;
+  --rule: #a5a99f;
+  --plate: #1c1b18;
+  --chalk: #ece8dc;
+  --sodium: #f0c03a;
+  --active: #6b5200;
+  --focus: #1d1f1c;
+
+  --font-text: "Newsreader", Georgia, serif;
+  --font-label: "Barlow Condensed", "Arial Narrow", sans-serif;
+
+  /* Scale 1.25 from 18px body serif */
+  --step--1: 0.9rem;
+  --step-0: 1.125rem;
+  --step-1: 1.4rem;
+  --step-2: 1.75rem;
+  --step-4: clamp(3rem, 1.8rem + 6vw, 6.2rem);
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 16px;
+  --s4: 24px;
+  --s5: 40px;
+  --s6: 72px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --mount: #2a2c29;
+    --mount-2: #343632;
+    --surface: #30322e;
+    --ink: #e6e3da;
+    --ink-soft: #a9a89f;
+    --rule: #4a4c46;
+    --active: #f0c03a;
+    --focus: #f0c03a;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --mount: #2a2c29;
+  --mount-2: #343632;
+  --surface: #30322e;
+  --ink: #e6e3da;
+  --ink-soft: #a9a89f;
+  --rule: #4a4c46;
+  --active: #f0c03a;
+  --focus: #f0c03a;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--mount);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.6;
+}
+
+.wrap {
+  width: min(1180px, 100% - 32px);
+  margin-inline: auto;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+code {
+  font-family: var(--font-label);
+  font-size: 1.05em;
+  letter-spacing: 0.01em;
+}
+
+/* Masthead */
+
+.masthead {
+  padding-block: var(--s5) var(--s4);
+}
+
+.back {
+  font-family: var(--font-label);
+  font-size: var(--step-0);
+  font-weight: 500;
+}
+
+h1 {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: var(--step-4);
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  margin: var(--s3) 0 var(--s4);
+  max-width: 12ch;
+}
+
+.lede {
+  max-width: 62ch;
+  margin: 0;
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+
+.runtime {
+  font-family: var(--font-label);
+  font-size: var(--step-0);
+  color: var(--ink-soft);
+  margin: var(--s3) 0 0;
+}
+
+.runtime[data-state="failed"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Scene choice: plate titles along the top edge */
+
+.scenes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s4);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: var(--s3);
+}
+
+.scenes button {
+  font-family: var(--font-label);
+  font-size: var(--step-1);
+  font-weight: 500;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: var(--s2) 0;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+
+.scenes button:hover {
+  color: var(--ink);
+}
+
+.scenes button[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+/* The plate */
+
+.plate {
+  margin: 0;
+  position: relative;
+  background: var(--plate);
+  border: 10px solid var(--plate);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+
+.plate canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.plate canvas.grabbing {
+  cursor: grabbing;
+}
+
+.plate figcaption {
+  position: absolute;
+  left: var(--s3);
+  bottom: var(--s2);
+  right: var(--s3);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  pointer-events: none;
+  color: var(--chalk);
+  font-family: var(--font-label);
+}
+
+.plate h2 {
+  margin: 0;
+  font-size: var(--step-1);
+  font-weight: 600;
+}
+
+#clock {
+  font-size: var(--step-1);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Filmstrip: the last eight exposures */
+
+.filmstrip {
+  list-style: none;
+  margin: 0;
+  padding: var(--s2) 10px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  background: var(--plate);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+
+.filmstrip li {
+  position: relative;
+}
+
+.filmstrip canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.filmstrip span {
+  position: absolute;
+  left: 4px;
+  top: 2px;
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--chalk);
+  opacity: 0.8;
+}
+
+/* The desk below: notes, controls, readouts */
+
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: var(--s5);
+  padding-block: var(--s4) var(--s5);
+}
+
+.notes p {
+  margin: 0 0 var(--s3);
+  max-width: 58ch;
+}
+
+.notes .hint {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.buttons {
+  display: flex;
+  gap: var(--s2);
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+.buttons button,
+select {
+  font-family: var(--font-label);
+  font-size: var(--step-0);
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 6px 14px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.buttons button:hover,
+select:hover {
+  border-color: var(--ink-soft);
+}
+
+#play {
+  background: var(--ink);
+  color: var(--mount);
+  border-color: var(--ink);
+  min-width: 5.5em;
+}
+
+.field {
+  display: grid;
+  gap: var(--s1);
+  font-family: var(--font-label);
+  font-size: var(--step-0);
+  font-weight: 500;
+}
+
+.field output {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  margin-left: var(--s1);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--ink);
+  min-height: 28px;
+}
+
+.toggle {
+  display: flex;
+  gap: var(--s2);
+  align-items: center;
+  font-size: var(--step--1);
+  cursor: pointer;
+}
+
+.toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ink);
+}
+
+.readouts {
+  margin: 0;
+  display: grid;
+  gap: var(--s2);
+  align-content: start;
+}
+
+.readouts div {
+  display: grid;
+  border-top: 1px solid var(--rule);
+  padding-top: var(--s1);
+}
+
+.readouts dt {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.readouts dd {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: var(--step-1);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.readouts dd.slow {
+  color: var(--active);
+}
+
+.gyro-only[hidden] {
+  display: none;
+}
+
+.spin-chart {
+  margin: 0 0 var(--s5);
+}
+
+.spin-chart canvas {
+  display: block;
+  width: 100%;
+  height: 180px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+
+.spin-chart figcaption {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  margin-top: var(--s2);
+  max-width: 70ch;
+}
+
+/* Proof section */
+
+.proof {
+  border-top: 2px solid var(--ink);
+  padding-block: var(--s4) var(--s6);
+}
+
+.proof h2 {
+  font-family: var(--font-label);
+  font-size: var(--step-2);
+  font-weight: 700;
+  margin: 0 0 var(--s2);
+}
+
+.intro {
+  max-width: 62ch;
+  margin: 0 0 var(--s5);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s5) var(--s4);
+}
+
+.figures figure {
+  margin: 0;
+}
+
+.figures img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border: 1px solid var(--rule);
+}
+
+.figures figcaption {
+  font-size: var(--step--1);
+  line-height: 1.55;
+  margin-top: var(--s2);
+  max-width: 62ch;
+}
+
+.table-figure table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+}
+
+.table-figure caption {
+  text-align: left;
+  font-family: var(--font-label);
+  font-size: var(--step-1);
+  font-weight: 600;
+  padding-bottom: var(--s2);
+}
+
+.table-figure th,
+.table-figure td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--s2) var(--s3) var(--s2) 0;
+  border-top: 1px solid var(--rule);
+}
+
+.table-figure th {
+  font-weight: 400;
+}
+
+.table-figure td {
+  font-family: var(--font-label);
+  font-size: var(--step-0);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.figures strong {
+  font-family: var(--font-label);
+  font-size: 1.1em;
+  font-weight: 700;
+}
+
+footer {
+  border-top: 1px solid var(--rule);
+  padding-block: var(--s4) var(--s5);
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+footer p {
+  max-width: 75ch;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .desk {
+    grid-template-columns: 1fr 1fr;
+  }
+  .notes {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .plate {
+    border-width: 6px;
+  }
+  .plate canvas {
+    aspect-ratio: 4 / 3;
+  }
+  .filmstrip {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .filmstrip li:nth-child(-n + 4) {
+    display: none;
+  }
+  .desk,
+  .figures {
+    grid-template-columns: 1fr;
+  }
+  .scenes {
+    gap: 0 var(--s3);
+  }
+}
