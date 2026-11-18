@@ -1,6 +1,6 @@
 # Math-driven projects
 
-Eighteen software projects from the plan in `Math-Heavy Software Projects for a Maker Portfolio.pdf`. Each one is built on a piece of mathematics and checked against it. Every finished project has a page that runs its real Python code in the browser.
+Twenty-six software projects from the plan in `Math-Heavy Software Projects for a Maker Portfolio.pdf` (kept out of the repo). Each one is built on a piece of mathematics and checked against it. Projects 01 to 18 explore the mathematics itself; 19 to 26 are practical tools. Every finished project has a page that runs its real Python code in the browser.
 
 ## Viewing the site
 
