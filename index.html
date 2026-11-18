@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Math-Driven Projects</title>
+    <meta
+      name="description"
+      content="Eighteen software projects, each built on one piece of mathematics, each with a page where you can run it."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Martian+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="shared/base.css" />
+    <style>
+      .hub-head {
+        display: grid;
+        gap: var(--s3);
+        padding-block: var(--s6) var(--s5);
+      }
+      .hub-head p {
+        font-size: var(--step-1);
+        line-height: 1.45;
+      }
+      .projects {
+        margin: 0 0 var(--s6);
+        padding: 0;
+        list-style: none;
+        border-top: 1px solid var(--rule);
+      }
+      .projects li {
+        display: grid;
+        grid-template-columns: 2.5rem 1fr;
+        gap: var(--s1) var(--s3);
+        padding-block: var(--s3);
+        border-bottom: 1px solid var(--rule);
+      }
+      @media (min-width: 768px) {
+        .projects li {
+          grid-template-columns: 3rem 1fr 14rem;
+          align-items: baseline;
+        }
+      }
+      .projects .num {
+        font-family: var(--font-math);
+        color: var(--ink-soft);
+      }
+      .projects h2 {
+        font-size: var(--step-1);
+      }
+      .projects .area {
+        grid-column: 2;
+        color: var(--ink-soft);
+        font-size: var(--step--1);
+      }
+      .projects .state {
+        grid-column: 2;
+        font-size: var(--step--1);
+      }
+      @media (min-width: 768px) {
+        .projects .state {
+          grid-column: 3;
+          grid-row: 1;
+          text-align: right;
+        }
+      }
+      .projects .pending {
+        color: var(--ink-soft);
+      }
+      .projects li.is-built h2 a {
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="page hub-head">
+      <h1>Math-driven projects</h1>
+      <p>
+        Eighteen software projects, each built on one piece of mathematics and checked against it. Every finished
+        project has a page that runs its real code in your browser.
+      </p>
+    </header>
+    <main class="page">
+      <ol class="projects">
+        <li class="is-built">
+          <span class="num">01</span>
+          <h2><a href="01-autodiff-engine/web/">Autodiff and neural network engine</a></h2>
+          <span class="area">Multivariable calculus, linear algebra</span>
+          <a class="state" href="01-autodiff-engine/web/">Open the demo</a>
+        </li>
+        <li><span class="num">02</span><h2>Finite element PDE solver</h2><span class="area">PDEs, functional analysis, numerical linear algebra</span><span class="state pending">Not built yet</span></li>
+        <li><span class="num">03</span><h2>Spectral methods and FFT lab</h2><span class="area">Fourier analysis, complex numbers, chaos</span><span class="state pending">Not built yet</span></li>
+        <li><span class="num">04</span><h2>Monte Carlo path tracer</h2><span class="area">Integral calculus, probability, geometry</span><span class="state pending">Not built yet</span></li>
+        <li><span class="num">05</span><h2>Elliptic curve crypto from scratch</h2><span class="area">Number theory, abstract algebra, security</span><span class="state pending">Not built yet</span></li>
+        <li><span class="num">06</span><h2>Self-balancing robot: LQR and Kalman</h2><span class="area">Linear systems, control theory, probability</span><span class="state pending">Not built yet</span></li>
+        <li><span class="num">07</span><h2>Hamiltonian Monte Carlo sampler</h2><span class="area">Probability, Hamiltonian mechanics, statistics</span><span class="state pending">Not built yet</span></li>
+        <li><span class="num">08</span><h2>Persistent homology engine</h2><span class="area">Algebraic topology, linear algebra over ℤ/2, data science</span><span class="state pending">Not built yet</span></li>
+        <li><span class="num">09</span><h2>Derivatives pricing engine</h2><span class="area">Stochastic calculus, PDEs, numerical methods</span><span class="state pending">Not built yet</span></li>
+        <li><span class="num">10</span><h2>Computer algebra system</h2><span class="area">Symbolic computation, abstract algebra, logic</span><span class="state pending">Not built yet</span></li>
+        <li><span class="num">11</span><h2>Lattice crypto: LWE and LLL</h2><span class="area">Linear algebra, number theory, security</span><span class="state pending">Not built yet</span></li>
+        <li><span class="num">12</span><h2>Error-correcting codes: Reed–Solomon</h2><span class="area">Finite fields, linear algebra, coding theory</span><span class="state pending">Not built yet</span></li>
+        <li><span class="num">13</span><h2>Delaunay and Voronoi geometry library</h2><span class="area">Computational geometry, linear algebra, topology</span><span class="state pending">Not built yet</span></li>
+        <li><span class="num">14</span><h2>Reinforcement learning from Bellman</h2><span class="area">Probability, optimization, dynamic programming</span><span class="state pending">Not built yet</span></li>
+        <li><span class="num">15</span><h2>LP simplex and interior-point solver</h2><span class="area">Linear algebra, convex analysis, optimization</span><span class="state pending">Not built yet</span></li>
+        <li><span class="num">16</span><h2>Spectral graph theory and PageRank</h2><span class="area">Linear algebra, Markov chains, graphs</span><span class="state pending">Not built yet</span></li>
+        <li><span class="num">17</span><h2>Rigid-body physics engine</h2><span class="area">Mechanics, linear algebra, geometry</span><span class="state pending">Not built yet</span></li>
+        <li><span class="num">18</span><h2>Wavelets and compressed sensing</h2><span class="area">Harmonic analysis, linear algebra, optimization</span><span class="state pending">Not built yet</span></li>
+      </ol>
+    </main>
+  </body>
+</html>

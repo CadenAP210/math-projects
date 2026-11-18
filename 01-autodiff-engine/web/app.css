@@ -1,0 +1,558 @@
+/* Project 01 layout. Tokens and controls come from shared/base.css. */
+
+.masthead {
+  display: grid;
+  gap: var(--s3);
+  padding-block: var(--s5) var(--s4);
+}
+
+.back {
+  justify-self: start;
+  font-size: var(--step--1);
+}
+
+.lede {
+  font-size: var(--step-1);
+  line-height: 1.45;
+  max-width: 60ch;
+}
+
+.section {
+  position: relative;
+  display: grid;
+  gap: var(--s4);
+  padding-block: var(--s6) var(--s5);
+}
+
+/* Dividers line up with the text column rather than the padded box. */
+.section::before,
+.footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 16px;
+  height: 1px;
+  background: var(--rule);
+}
+
+@media (min-width: 768px) {
+  .section::before,
+  .footer::before {
+    inset-inline: 32px;
+  }
+}
+
+.section-head {
+  display: grid;
+  gap: var(--s2);
+}
+
+/* ----- expression: the page's headline ----- */
+
+.expr-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s2) var(--s3);
+}
+
+.expr-label {
+  color: var(--ink-soft);
+  font-size: var(--step-1);
+}
+
+.expr {
+  flex: 1 1 18ch;
+  min-width: 0;
+  padding: var(--s2) 0;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  font-size: clamp(1.3rem, 0.9rem + 2.2vw, 2.25rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.expr:focus-visible {
+  outline: none;
+  border-bottom-color: var(--forward);
+  box-shadow: 0 2px 0 0 var(--forward);
+}
+
+.expr[aria-invalid="true"] {
+  border-bottom-color: var(--error);
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.example {
+  min-height: 36px;
+  padding: 0 var(--s3);
+  border: 1px dashed var(--ink-soft);
+  border-radius: var(--radius-control);
+  background: transparent;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.example:hover {
+  border-style: solid;
+}
+
+.expr-error {
+  color: var(--error);
+  font-weight: 500;
+}
+
+.vars {
+  display: grid;
+  gap: var(--s2) var(--s4);
+}
+
+@media (min-width: 768px) {
+  .vars {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.var {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr 4.5rem;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.var label {
+  font-size: var(--step-1);
+}
+
+.var output {
+  text-align: right;
+  font-size: var(--step--1);
+}
+
+.var.is-unused {
+  opacity: 0.45;
+}
+
+/* ----- graph ----- */
+
+.graph-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  font-size: var(--step--1);
+}
+
+.legend-value {
+  color: var(--forward);
+}
+
+.legend-adjoint {
+  color: var(--backward);
+}
+
+.graph-wrap {
+  position: relative;
+  overflow-x: auto;
+  min-height: 180px;
+  padding: var(--s3) 0;
+  transition: opacity 0.2s;
+}
+
+.graph-wrap.is-stale {
+  opacity: 0.4;
+}
+
+.graph-wrap svg {
+  display: block;
+  overflow: visible;
+}
+
+.graph-placeholder {
+  color: var(--ink-soft);
+}
+
+.edge {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 1.25;
+}
+
+.edge.is-carried {
+  stroke: var(--backward);
+  stroke-width: 2;
+}
+
+.node rect {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.25;
+  transition: stroke 0.2s, stroke-width 0.2s;
+}
+
+.node--input rect {
+  stroke-width: 2;
+}
+
+.node--const rect {
+  stroke: var(--ink-soft);
+  stroke-dasharray: 3 3;
+}
+
+.node--output rect {
+  stroke-width: 2.5;
+}
+
+.node.is-active rect {
+  stroke: var(--backward);
+  stroke-width: 3;
+}
+
+.n-label {
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: 14px;
+  fill: var(--ink);
+}
+
+.node--const .n-label {
+  fill: var(--ink-soft);
+  font-weight: 500;
+}
+
+.n-value,
+.n-adj {
+  font-family: var(--font-math);
+  font-size: 11.5px;
+}
+
+.n-value {
+  fill: var(--forward);
+}
+
+.n-adj {
+  fill: var(--backward);
+  transition: opacity 0.25s;
+}
+
+.node.is-pending .n-adj {
+  opacity: 0;
+}
+
+.out-label {
+  font-family: var(--font-math);
+  font-size: 15px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+
+.checks {
+  display: grid;
+  gap: var(--s5);
+}
+
+@media (min-width: 900px) {
+  .checks {
+    grid-template-columns: 1.4fr 1fr;
+  }
+}
+
+.checks > div {
+  display: grid;
+  gap: var(--s2);
+  align-content: start;
+  min-width: 0;
+}
+
+.gap-ok {
+  color: var(--forward);
+}
+
+/* ----- training ----- */
+
+.train-layout {
+  display: grid;
+  gap: var(--s5);
+}
+
+@media (min-width: 900px) {
+  .train-layout {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.boundary-wrap {
+  display: grid;
+  gap: var(--s2);
+}
+
+#boundary {
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 1;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.boundary-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s3);
+}
+
+.key::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.key--a::before {
+  border-radius: 50%;
+  background: var(--forward);
+}
+
+.key--b::before {
+  background: var(--backward);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.train-controls {
+  display: grid;
+  gap: var(--s4);
+  align-content: start;
+}
+
+.field-grid {
+  display: grid;
+  gap: var(--s3);
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.field-grid label {
+  display: grid;
+  gap: var(--s1);
+  font-weight: 500;
+}
+
+.field-grid select {
+  width: 100%;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.train-message:empty {
+  display: none;
+}
+
+.train-message {
+  color: var(--error);
+  font-weight: 500;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+  margin: 0;
+}
+
+@media (min-width: 560px) {
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.stats dt {
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+.stats dd {
+  margin: 0;
+  font-size: var(--step-1);
+}
+
+.chart {
+  display: grid;
+  gap: var(--s1);
+  margin: 0;
+}
+
+.chart canvas {
+  width: 100%;
+  height: 76px;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* ----- digits ----- */
+
+.digits-layout {
+  display: grid;
+  gap: var(--s5);
+}
+
+@media (min-width: 900px) {
+  .digits-layout {
+    grid-template-columns: 320px minmax(0, 1fr) 140px;
+    align-items: start;
+  }
+}
+
+.pad-wrap {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+}
+
+.pad-frame {
+  position: relative;
+  width: min(100%, 320px);
+}
+
+#pad {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.pad-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--s4);
+  text-align: center;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.pad-wrap .note {
+  max-width: 320px;
+}
+
+.digit-result {
+  display: grid;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.verdict {
+  font-size: var(--step-1);
+  font-weight: 500;
+}
+
+.probs {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.probs li {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr 4.5rem;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--step--1);
+}
+
+.probs .digit {
+  font-family: var(--font-math);
+}
+
+.probs .bar {
+  height: 10px;
+  border-radius: 2px;
+  background: var(--grid-major);
+  overflow: hidden;
+}
+
+.probs .bar span {
+  display: block;
+  height: 100%;
+  background: var(--ink-soft);
+}
+
+.probs .pct {
+  text-align: right;
+  font-family: var(--font-math);
+}
+
+.probs li.is-top {
+  font-weight: 700;
+}
+
+.probs li.is-top .bar span {
+  background: var(--forward);
+}
+
+.digit-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4);
+}
+
+@media (min-width: 900px) {
+  .digit-views {
+    flex-direction: column;
+  }
+}
+
+.digit-views figure {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  width: 140px;
+}
+
+.digit-views canvas {
+  width: 140px;
+  height: 140px;
+  image-rendering: pixelated;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+}
+
+.sal-up {
+  color: var(--backward);
+  font-weight: 700;
+}
+
+.sal-down {
+  color: var(--forward);
+  font-weight: 700;
+}
+
+.footer {
+  position: relative;
+  padding-block: var(--s5) var(--s6);
+}

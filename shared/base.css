@@ -1,0 +1,358 @@
+/* Design tokens and base styles shared by every project page.
+ *
+ * The look is an engineering computation pad: pale green paper with a grid,
+ * graphite ink, and two pen colors that carry meaning across the whole
+ * portfolio. Blue is a forward quantity (a value, a state, a prediction);
+ * amber is a backward or derived quantity (a gradient, an error, a correction).
+ * Blue and amber stay distinguishable under common color-vision deficiencies.
+ */
+
+:root {
+  --paper: #eef3e8;
+  --surface: #f9fbf6;
+  --grid-minor: #dfe8d8;
+  --grid-major: #cfdcc6;
+  --ink: #17201a;
+  --ink-soft: #4c5850;
+  --rule: #b8c7b2;
+  --forward: #2346b0;
+  --backward: #8f4c00;
+  --error: #a3262a;
+  --focus: #2346b0;
+
+  --font-text: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-math: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Type scale, ratio 1.25 from a 17px base */
+  --step--1: 0.85rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.33rem;
+  --step-2: 1.66rem;
+  --step-3: clamp(2rem, 1.4rem + 2.6vw, 2.6rem);
+
+  /* Spacing on a 4px grid */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 16px;
+  --s4: 24px;
+  --s5: 40px;
+  --s6: 64px;
+
+  --radius-control: 6px;
+  --radius-panel: 10px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111814;
+    --surface: #18211c;
+    --grid-minor: #18221c;
+    --grid-major: #1f2b24;
+    --ink: #e1e9df;
+    --ink-soft: #a0ada2;
+    --rule: #34423a;
+    --forward: #93abff;
+    --backward: #f0a64c;
+    --error: #ff8f86;
+    --focus: #93abff;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #111814;
+  --surface: #18211c;
+  --grid-minor: #18221c;
+  --grid-major: #1f2b24;
+  --ink: #e1e9df;
+  --ink-soft: #a0ada2;
+  --rule: #34423a;
+  --forward: #93abff;
+  --backward: #f0a64c;
+  --error: #ff8f86;
+  --focus: #93abff;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: var(--step-3);
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  font-size: var(--step-2);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: var(--step-0);
+}
+
+p {
+  margin: 0;
+  max-width: 68ch;
+}
+
+a {
+  color: var(--forward);
+  text-underline-offset: 0.18em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.page {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding-inline: 32px;
+  }
+}
+
+.math {
+  font-family: var(--font-math);
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+/* ----- controls ----- */
+
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.button--primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+select {
+  min-height: 44px;
+  padding: 0 var(--s2);
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+input[type="range"] {
+  accent-color: var(--forward);
+  min-height: 32px;
+}
+
+/* Radio group drawn as a row of segments; the native inputs stay for keyboard and screen readers. */
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.segmented legend {
+  padding: 0;
+  margin-bottom: var(--s2);
+  font-weight: 500;
+}
+
+.segmented label {
+  position: relative;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.segmented span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+.segmented input:checked + span {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ----- numeric tables ----- */
+
+.numbers {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--step--1);
+}
+
+.numbers th,
+.numbers td {
+  padding: var(--s2) var(--s3) var(--s2) 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.numbers thead th {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.numbers td.math {
+  text-align: right;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+/* ----- runtime status line ----- */
+
+.runtime {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.runtime::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+}
+
+.runtime[data-state="loading"]::before {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.runtime[data-state="ready"]::before {
+  background: var(--forward);
+}
+
+.runtime[data-state="failed"] {
+  color: var(--error);
+}
+
+.runtime[data-state="failed"]::before {
+  background: var(--error);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

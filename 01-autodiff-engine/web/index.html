@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Autodiff Engine</title>
+    <meta
+      name="description"
+      content="A reverse-mode automatic differentiation library in Python and NumPy, running in your browser: follow gradients through a computation graph, train a network, and read hand-drawn digits."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Martian+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="../../shared/base.css" />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="page masthead">
+      <a class="back" href="../../index.html">All projects</a>
+      <h1>Autodiff engine</h1>
+      <p class="lede">
+        A reverse-mode automatic differentiation library, written in Python with NumPy and no autodiff libraries.
+        This page loads that Python code into your browser, so every number below comes from the engine itself.
+      </p>
+      <p class="runtime" id="runtime" role="status">Starting Python…</p>
+    </header>
+
+    <main>
+      <section class="page section" id="graph" aria-labelledby="graph-title">
+        <div class="section-head">
+          <h2 id="graph-title">Follow a gradient through the graph</h2>
+          <p>
+            Type a function of x, y and z. The engine records each operation as a node, computes values going
+            forward, then runs the chain rule backward to get ∂f with respect to every node.
+          </p>
+        </div>
+
+        <div class="expr-row">
+          <label for="expr" class="expr-label math">f(x, y, z) =</label>
+          <input
+            id="expr"
+            class="expr math"
+            value="tanh(x*y) + exp(x)/y"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            aria-describedby="expr-help expr-error"
+          />
+        </div>
+        <p id="expr-help" class="note">
+          Use + − * / ^, parentheses, and exp, log, tanh, relu.
+        </p>
+        <div class="examples" role="group" aria-label="Example functions">
+          <button type="button" class="example math" data-expr="tanh(x*y) + exp(x)/y">tanh(x*y) + exp(x)/y</button>
+          <button type="button" class="example math" data-expr="log(x*x + y*y) * z">log(x*x + y*y) * z</button>
+          <button type="button" class="example math" data-expr="x^3 - 3*x*y^2">x^3 − 3*x*y^2</button>
+          <button type="button" class="example math" data-expr="relu(x - y) * relu(y - z)">relu(x − y) * relu(y − z)</button>
+        </div>
+        <p id="expr-error" class="expr-error" role="alert" hidden></p>
+
+        <div class="vars">
+          <div class="var" data-var="x">
+            <label for="var-x" class="math">x</label>
+            <input type="range" id="var-x" min="-3" max="3" step="0.01" value="0.8" />
+            <output for="var-x" id="var-x-out" class="math">0.8</output>
+          </div>
+          <div class="var" data-var="y">
+            <label for="var-y" class="math">y</label>
+            <input type="range" id="var-y" min="-3" max="3" step="0.01" value="1.3" />
+            <output for="var-y" id="var-y-out" class="math">1.3</output>
+          </div>
+          <div class="var" data-var="z">
+            <label for="var-z" class="math">z</label>
+            <input type="range" id="var-z" min="-3" max="3" step="0.01" value="-0.5" />
+            <output for="var-z" id="var-z-out" class="math">−0.5</output>
+          </div>
+        </div>
+
+        <div class="graph-bar">
+          <p class="legend">
+            <span class="legend-value"><span class="math">=</span> value, computed forward</span>
+            <span class="legend-adjoint"><span class="math">∂</span> ∂f/∂node, sent backward</span>
+          </p>
+          <button type="button" class="button" id="replay" disabled>Step through backprop</button>
+        </div>
+        <div class="graph-wrap" id="graph-wrap" tabindex="0" aria-label="Computation graph, scrolls sideways">
+          <svg id="graph-svg" role="img" aria-label="Computation graph"></svg>
+          <p class="graph-placeholder" id="graph-placeholder">The graph appears once Python has loaded.</p>
+        </div>
+
+        <div class="checks">
+          <div>
+            <h3>Backprop against finite differences</h3>
+            <p class="note">Central differences with h = 10⁻⁶. They should agree to about eight digits.</p>
+            <div class="table-scroll">
+              <table class="numbers">
+                <thead>
+                  <tr>
+                    <th scope="col">Variable</th>
+                    <th scope="col">Backprop</th>
+                    <th scope="col">Finite difference</th>
+                    <th scope="col">Gap</th>
+                  </tr>
+                </thead>
+                <tbody id="grad-rows"></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3>Second derivatives</h3>
+            <p class="note">The Hessian, from differentiating the gradient a second time (double backward).</p>
+            <div class="table-scroll">
+              <table class="numbers" id="hessian"></table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page section" id="train" aria-labelledby="train-title">
+        <div class="section-head">
+          <h2 id="train-title">Train a network and watch it learn</h2>
+          <p>
+            A small ReLU network learns to separate two classes of points, using gradients from the engine. Sharpness
+            is the largest eigenvalue of the loss Hessian, found by power iteration on Hessian-vector products.
+          </p>
+        </div>
+
+        <div class="train-layout">
+          <div class="boundary-wrap">
+            <canvas id="boundary" aria-label="Training data and the network's decision regions"></canvas>
+            <p class="note boundary-key">
+              <span class="key key--a">Class A, circles</span>
+              <span class="key key--b">Class B, triangles</span>
+              Shading shows which class the network predicts.
+            </p>
+          </div>
+
+          <div class="train-controls">
+            <fieldset class="segmented" id="dataset">
+              <legend>Data</legend>
+              <label><input type="radio" name="dataset" value="moons" checked /><span>Moons</span></label>
+              <label><input type="radio" name="dataset" value="circles" /><span>Circles</span></label>
+              <label><input type="radio" name="dataset" value="xor" /><span>XOR</span></label>
+              <label><input type="radio" name="dataset" value="spiral" /><span>Spiral</span></label>
+            </fieldset>
+
+            <div class="field-grid">
+              <label>
+                Hidden units
+                <select id="hidden">
+                  <option value="4">4</option>
+                  <option value="8">8</option>
+                  <option value="16" selected>16</option>
+                  <option value="32">32</option>
+                </select>
+              </label>
+              <label>
+                Optimizer
+                <select id="optimizer">
+                  <option value="adam" selected>Adam</option>
+                  <option value="sgd">SGD with momentum</option>
+                </select>
+              </label>
+              <label>
+                Learning rate
+                <select id="lr">
+                  <option value="0.003">0.003</option>
+                  <option value="0.01">0.01</option>
+                  <option value="0.03" selected>0.03</option>
+                  <option value="0.1">0.1</option>
+                  <option value="1">1</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="button-row">
+              <button type="button" class="button button--primary" id="train-toggle" disabled>Train</button>
+              <button type="button" class="button" id="train-reset" disabled>Reset</button>
+            </div>
+            <p class="train-message" id="train-message" role="status"></p>
+
+            <dl class="stats">
+              <div><dt>Step</dt><dd class="math" id="stat-step">—</dd></div>
+              <div><dt>Loss</dt><dd class="math" id="stat-loss">—</dd></div>
+              <div><dt>Training accuracy</dt><dd class="math" id="stat-acc">—</dd></div>
+              <div><dt>Sharpness λ<sub>max</sub></dt><dd class="math" id="stat-sharp">—</dd></div>
+            </dl>
+
+            <figure class="chart">
+              <canvas id="loss-chart" aria-label="Loss over training steps, log scale"></canvas>
+              <figcaption class="note">Loss, log scale</figcaption>
+            </figure>
+            <figure class="chart">
+              <canvas id="sharp-chart" aria-label="Sharpness over training steps"></canvas>
+              <figcaption class="note">Sharpness, every 100 steps</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="page section" id="digits" aria-labelledby="digits-title">
+        <div class="section-head">
+          <h2 id="digits-title">Draw a digit</h2>
+          <p>
+            A 784 → 256 → 128 → 10 network trained on MNIST with this engine (98.0% test accuracy) reads your drawing.
+            The heat map multiplies each pixel by the gradient of the winning score with respect to it, from the same
+            backward pass used in training. The result is each pixel's first-order share of the score.
+          </p>
+        </div>
+
+        <div class="digits-layout">
+          <div class="pad-wrap">
+            <div class="pad-frame">
+              <canvas id="pad" width="560" height="560" aria-label="Drawing area. Draw a digit with a mouse, pen or finger."></canvas>
+              <p class="pad-empty" id="pad-empty">Draw a digit from 0 to 9 here</p>
+            </div>
+            <div class="button-row">
+              <button type="button" class="button" id="pad-clear">Clear</button>
+            </div>
+            <p class="note">It was trained on centered digits drawn in one stroke color, so draw one digit, large.</p>
+          </div>
+
+          <div class="digit-result">
+            <p class="verdict" id="verdict" aria-live="polite">Loading the trained network…</p>
+            <ol class="probs" id="probs" aria-label="Probability for each digit"></ol>
+          </div>
+
+          <div class="digit-views">
+            <figure>
+              <canvas id="seen" width="28" height="28" aria-label="The 28 by 28 image the network receives"></canvas>
+              <figcaption class="note">What the network sees, 28 × 28</figcaption>
+            </figure>
+            <figure>
+              <canvas id="saliency" width="28" height="28" aria-label="Each pixel times the gradient of the winning score"></canvas>
+              <figcaption class="note">
+                Pixel × ∂score/∂pixel. <span class="sal-up">Amber</span> raises the score, <span class="sal-down">blue</span>
+                lowers it.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page footer">
+      <p class="note">
+        The engine is in <span class="math">01-autodiff-engine/autodiff</span>. Running
+        <span class="math">python3 -m pytest</span> there checks every operator against finite differences and
+        PyTorch.
+      </p>
+    </footer>
+  </body>
+</html>

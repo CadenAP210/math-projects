@@ -1,0 +1,15 @@
+# Spartan AI config (contains API keys)
+.spartan/ai.env
+
+# AI tool configuration, kept local
+.claude/
+.agents/
+skills-lock.json
+
+# Planning document, kept local
+*.pdf
+
+# macOS and Python clutter
+.DS_Store
+__pycache__/
+.pytest_cache/
