@@ -1,0 +1,14 @@
+[project]
+name = "tracer"
+version = "0.1.0"
+description = "A Monte Carlo path tracer: the rendering equation, importance sampling, MIS, a BVH, glass and depth of field."
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+fast = ["numba>=0.60"]
+dev = ["pytest>=7", "matplotlib>=3.7"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

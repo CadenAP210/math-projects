@@ -1,0 +1,134 @@
+{
+  "furnace": {
+    "diffuse": {
+      "max_error": 0.0
+    },
+    "glass": {
+      "max_error": 0.0
+    },
+    "mirror": {
+      "max_error": 0.0
+    },
+    "diffuse_with_roulette_mean": 0.99996,
+    "missing_cosine": 2.0,
+    "missing_pdf": 0.1567
+  },
+  "variance": {
+    "uniform hemisphere": {
+      "slope": -0.984,
+      "per_sample_variance": 0.92739,
+      "mse": [
+        0.7063200618484049,
+        0.4622644009652683,
+        0.21949777214117155,
+        0.11984965307358841,
+        0.06086210390345405,
+        0.027559870329460473,
+        0.014116153910065708,
+        0.006635254109563571,
+        0.0034916522127258123
+      ],
+      "variance_vs_uniform": 1.0
+    },
+    "cosine-weighted": {
+      "slope": -1.003,
+      "per_sample_variance": 0.62618,
+      "mse": [
+        0.5481738146832404,
+        0.31482995268774866,
+        0.15979185302866225,
+        0.07486269313531474,
+        0.039973335393835026,
+        0.01695291497707485,
+        0.008862063776762753,
+        0.004704677132009917,
+        0.002324769461953169
+      ],
+      "variance_vs_uniform": 0.6752
+    },
+    "cosine + light sampling": {
+      "slope": -1.035,
+      "per_sample_variance": 0.10448,
+      "mse": [
+        0.09375964688676516,
+        0.08413774864825825,
+        0.025690119690469408,
+        0.0120649716026161,
+        0.009812069344343439,
+        0.0026372458362164605,
+        0.0023522970016435405,
+        0.0010138313599359074,
+        0.0002643558832051875
+      ],
+      "variance_vs_uniform": 0.1127
+    },
+    "cosine + light sampling, MIS": {
+      "slope": -1.035,
+      "per_sample_variance": 0.10448,
+      "mse": [
+        0.09374421235766728,
+        0.08414221251530708,
+        0.025692053112578016,
+        0.012063397232181234,
+        0.009811865014881495,
+        0.0026367676267222296,
+        0.002352394578131982,
+        0.001014029269807264,
+        0.00026440424699808435
+      ],
+      "variance_vs_uniform": 0.1127
+    }
+  },
+  "mis": {
+    "small light": {
+      "cosine-weighted": 0.61915,
+      "cosine + light sampling": 0.10696,
+      "cosine + light sampling, MIS": 0.10695
+    },
+    "whole-ceiling light": {
+      "cosine-weighted": 0.09174,
+      "cosine + light sampling": 0.92924,
+      "cosine + light sampling, MIS": 0.0327
+    }
+  },
+  "bvh": {
+    "triangles": 20480,
+    "nodes": 13037,
+    "build_seconds": 2.58,
+    "rays": 16384,
+    "rays_per_second": {
+      "brute force (NumPy)": 1143,
+      "BVH, NumPy traversal": 64539,
+      "BVH, Numba traversal": 2926724
+    },
+    "speedup_vs_brute": {
+      "brute force (NumPy)": 1.0,
+      "BVH, NumPy traversal": 56.5,
+      "BVH, Numba traversal": 2561.2
+    }
+  },
+  "cornell": {
+    "size": 256,
+    "spp": 1024,
+    "seconds": 123.4,
+    "mean_rgb": [
+      0.1965,
+      0.1276,
+      0.0364
+    ]
+  },
+  "stretch": {
+    "glass": {
+      "spp": 768,
+      "seconds": 98.8
+    },
+    "focus": {
+      "spp": 768,
+      "seconds": 102.5
+    },
+    "panel": {
+      "spp": 768,
+      "seconds": 78.1
+    }
+  }
+}

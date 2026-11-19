@@ -1,0 +1,502 @@
+/* Monte Carlo path tracer: a light-measurement bench.
+ *
+ * The page is neutral grey (Munsell N8) so it tints nothing. The render sits on an 18% grey
+ * card, the photographer's exposure reference. Cornell red and green mark the estimators in the
+ * chart; the amber of the box's light is the colour of anything you can act on.
+ */
+
+:root {
+  --page: #c9c8c4;
+  --surface: #d6d5d1;
+  --card: #77756f;
+  --card-ink: #f1f0ec;
+  --ink: #1e1d1b;
+  --ink-soft: #46443f;
+  --rule: #a3a19b;
+  --red: #9c2c1f;
+  --green: #3a6a2a;
+  --blue: #2d5570;
+  --stone: #5f5c56;
+  --amber: #f0b44c;
+  --amber-ink: #3a2a08;
+
+  --font-label: "Jost", "Futura", system-ui, sans-serif;
+  --font-text: "Literata", Georgia, serif;
+
+  --step--1: 0.86rem;
+  --step-0: 1.05rem;
+  --step-1: 1.3rem;
+  --step-2: 1.7rem;
+  --step-3: 2.4rem;
+  --step-5: 5.4rem;
+
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 1rem;
+  --s4: 1.5rem;
+  --s5: 2.5rem;
+  --s6: 4rem;
+  --gutter: max(16px, 4vw);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #262523;
+    --surface: #302f2c;
+    --card: #5d5b56;
+    --ink: #ecebe7;
+    --ink-soft: #b9b7b1;
+    --rule: #4b4945;
+    --red: #e0745f;
+    --green: #8cc16f;
+    --blue: #86b4d6;
+    --stone: #a9a59d;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --page: #262523;
+  --surface: #302f2c;
+  --card: #5d5b56;
+  --ink: #ecebe7;
+  --ink-soft: #b9b7b1;
+  --rule: #4b4945;
+  --red: #e0745f;
+  --green: #8cc16f;
+  --blue: #86b4d6;
+  --stone: #a9a59d;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.6;
+}
+
+.wrap {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+code {
+  font-size: 0.92em;
+}
+
+/* Masthead */
+
+.masthead {
+  padding-top: var(--s5);
+  padding-bottom: var(--s4);
+}
+
+.back {
+  font-family: var(--font-label);
+  font-size: var(--step--1);
+  font-weight: 500;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+h1 {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: clamp(2.2rem, 6vw, 4.2rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  margin: var(--s3) 0 var(--s3);
+  max-width: 14ch;
+}
+
+.lede {
+  max-width: 62ch;
+  margin: 0;
+  font-size: var(--step-1);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.runtime {
+  font-family: var(--font-label);
+  font-size: var(--step--1);
+  margin: var(--s3) 0 0;
+  color: var(--ink-soft);
+}
+
+.runtime::before {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  margin-right: 0.5em;
+  background: var(--rule);
+  vertical-align: 0.05em;
+}
+
+.runtime[data-state="ready"]::before {
+  background: var(--green);
+}
+
+.runtime[data-state="failed"] {
+  color: var(--red);
+}
+
+.runtime[data-state="failed"]::before {
+  background: var(--red);
+}
+
+/* Scene tabs */
+
+.scenes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-bottom: var(--s4);
+}
+
+.scenes button,
+.controls button {
+  font-family: var(--font-label);
+  font-size: var(--step-0);
+  font-weight: 500;
+  padding: 0.45rem 0.95rem;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.scenes button[aria-selected="true"] {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--amber-ink);
+}
+
+.scenes button:hover {
+  border-color: var(--ink-soft);
+}
+
+/* The bench: render on its card, the meter beside it */
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--s5);
+  align-items: start;
+}
+
+.card {
+  margin: 0;
+  background: var(--card);
+  padding: clamp(1rem, 3.5vw, 2.4rem) clamp(1rem, 3.5vw, 2.4rem) var(--s3);
+  border-radius: 3px;
+}
+
+#render {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  background: #000;
+}
+
+#render.focusable {
+  cursor: crosshair;
+}
+
+.card figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+  flex-wrap: wrap;
+  margin-top: var(--s3);
+  font-family: var(--font-label);
+  color: var(--card-ink);
+}
+
+#scene-title {
+  font-size: var(--step-1);
+  font-weight: 600;
+}
+
+.card-label {
+  font-size: var(--step--1);
+  opacity: 0.85;
+  align-self: end;
+}
+
+.count {
+  font-family: var(--font-label);
+  font-size: var(--step-5);
+  font-weight: 500;
+  line-height: 0.95;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.n-label {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.count-unit {
+  font-family: var(--font-label);
+  margin: var(--s1) 0 var(--s4);
+  color: var(--ink-soft);
+}
+
+.readout {
+  margin: 0 0 var(--s4);
+  display: grid;
+  gap: var(--s2);
+}
+
+.readout div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+  border-top: 1px solid var(--rule);
+  padding-top: var(--s2);
+}
+
+.readout dt {
+  color: var(--ink-soft);
+}
+
+.readout dd {
+  margin: 0;
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--step-1);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.estimators {
+  border: 0;
+  padding: 0;
+  margin: 0 0 var(--s4);
+  display: grid;
+  gap: var(--s1);
+}
+
+.estimators legend {
+  font-family: var(--font-label);
+  font-weight: 600;
+  margin-bottom: var(--s2);
+  padding: 0;
+}
+
+.estimators label {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.estimators input,
+.check input {
+  accent-color: var(--amber);
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.estimators .swatch {
+  width: 1.4rem;
+  height: 3px;
+  flex: none;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s3);
+  align-items: center;
+}
+
+.controls #pause {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--page);
+}
+
+.check,
+.size {
+  font-family: var(--font-label);
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+}
+
+.size select {
+  font: inherit;
+  padding: 0.3rem 0.4rem;
+  min-height: 40px;
+  border-radius: 4px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.note {
+  max-width: 68ch;
+  margin: var(--s4) 0 0;
+}
+
+.hint {
+  font-family: var(--font-label);
+  margin: var(--s2) 0 0;
+  color: var(--ink-soft);
+}
+
+.chart-figure {
+  margin: var(--s5) 0 0;
+}
+
+#chart {
+  display: block;
+  width: 100%;
+  height: 300px;
+}
+
+.chart-figure figcaption,
+.figures figcaption {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  max-width: 70ch;
+  margin-top: var(--s2);
+}
+
+/* How it's checked */
+
+.proof {
+  margin-top: var(--s6);
+  padding-top: var(--s5);
+  border-top: 1px solid var(--rule);
+}
+
+.proof h2 {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--step-3);
+  margin: 0 0 var(--s3);
+}
+
+.proof > p {
+  max-width: 66ch;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s5) var(--s4);
+  margin-top: var(--s4);
+}
+
+.figures figure {
+  margin: 0;
+}
+
+.figures .wide {
+  grid-column: 1 / -1;
+}
+
+.figures img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+
+.pair > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+}
+
+.figures strong {
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-weight: 600;
+}
+
+.table-figure table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+}
+
+.table-figure caption {
+  text-align: left;
+  font-family: var(--font-label);
+  font-size: var(--step-0);
+  font-weight: 600;
+  padding-bottom: var(--s2);
+}
+
+.table-figure th,
+.table-figure td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--s2) var(--s3) var(--s2) 0;
+  border-top: 1px solid var(--rule);
+  font-weight: 400;
+}
+
+.table-figure td {
+  font-family: var(--font-label);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.footer {
+  padding-top: var(--s5);
+  padding-bottom: var(--s5);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+@media (max-width: 52rem) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s4);
+  }
+
+  .figures {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .count {
+    font-size: 3.6rem;
+  }
+}

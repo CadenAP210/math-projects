@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Monte Carlo Path Tracer</title>
+    <meta
+      name="description"
+      content="A path tracer written from scratch in Python, rendering a Cornell box live in your browser, with a running measurement of how its noise falls as 1/N for four different estimators."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="wrap masthead">
+      <a class="back" href="../../index.html">All projects</a>
+      <h1>Monte Carlo path tracer</h1>
+      <p class="lede">
+        Each pixel is an integral: all the light arriving at a point, from every direction, bounced any number of
+        times. This renderer estimates it by following random paths of light, one per pixel per pass, and averaging.
+        The noise you see fading is the estimate's standard error, and it falls as one over the square root of the
+        number of samples.
+      </p>
+      <p class="runtime" id="runtime" role="status">Starting Python…</p>
+    </header>
+
+    <main>
+      <section class="wrap bench" aria-labelledby="scene-title">
+        <div class="scenes" role="tablist" aria-label="Scene">
+          <button type="button" role="tab" data-scene="cornell">Cornell box</button>
+          <button type="button" role="tab" data-scene="panel">Light panel</button>
+          <button type="button" role="tab" data-scene="glass">Glass and mirror</button>
+          <button type="button" role="tab" data-scene="focus">Depth of field</button>
+          <button type="button" role="tab" data-scene="furnace">White furnace</button>
+        </div>
+
+        <div class="stage">
+          <figure class="card">
+            <canvas id="render" width="96" height="96" aria-label="The render, sharpening as samples accumulate"></canvas>
+            <figcaption>
+              <span id="scene-title">Cornell box</span>
+              <span class="card-label">on an 18% grey card</span>
+            </figcaption>
+          </figure>
+
+          <div class="meter">
+            <p class="count" aria-live="off"><span class="n-label">N =</span> <span id="count">0</span></p>
+            <p class="count-unit">samples per pixel</p>
+
+            <dl class="readout">
+              <div>
+                <dt>Noise in the image</dt>
+                <dd id="noise">—</dd>
+              </div>
+              <div>
+                <dt>Variance of one sample</dt>
+                <dd id="per-sample">—</dd>
+              </div>
+              <div>
+                <dt id="mean-label">Average radiance</dt>
+                <dd id="mean">—</dd>
+              </div>
+            </dl>
+
+            <fieldset class="estimators">
+              <legend>How each bounce chooses its next direction</legend>
+              <label><input type="radio" name="estimator" value="uniform" /> <span class="swatch" style="background: var(--stone)" aria-hidden="true"></span><span>Uniform over the hemisphere</span></label>
+              <label><input type="radio" name="estimator" value="cosine" /> <span class="swatch" style="background: var(--red)" aria-hidden="true"></span><span>Cosine-weighted</span></label>
+              <label><input type="radio" name="estimator" value="light" /> <span class="swatch" style="background: var(--blue)" aria-hidden="true"></span><span>Cosine, plus aiming at the light</span></label>
+              <label><input type="radio" name="estimator" value="mis" checked /> <span class="swatch" style="background: var(--green)" aria-hidden="true"></span><span>Both, combined by MIS</span></label>
+            </fieldset>
+
+            <div class="controls">
+              <button type="button" id="pause">Pause</button>
+              <button type="button" id="restart">Start again</button>
+              <label class="check"><input type="checkbox" id="roulette" checked /> Russian roulette</label>
+              <label class="size">Size
+                <select id="size">
+                  <option value="64">64 px</option>
+                  <option value="96" selected>96 px</option>
+                  <option value="128">128 px</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <p class="note" id="note"></p>
+        <p class="hint" id="hint" hidden>Click anything in the picture to focus on it.</p>
+
+        <figure class="chart-figure">
+          <canvas id="chart" aria-label="Variance of the image against the number of samples, on log scales, one line per estimator tried"></canvas>
+          <figcaption>
+            Variance of the image against N, on log scales. Every estimator you run on this scene stays on the chart.
+            They all fall along a slope of −1, the dotted guide: the 1/N law. Better sampling only moves the line down.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="wrap proof" aria-labelledby="proof-title">
+        <h2 id="proof-title">How it's checked</h2>
+        <p>
+          The browser shows the method. The measurements below come from <code>scripts/analyze.py</code>, run on the
+          desktop with the BVH traversal compiled by Numba. Every number is in <code>results/metrics.json</code>.
+        </p>
+
+        <div class="figures">
+          <figure class="pair">
+            <div>
+              <img src="../results/cornell_4spp.png" alt="The Cornell box after 4 samples per pixel: heavy speckled noise" width="256" height="256" />
+              <img src="../results/cornell.png" alt="The Cornell box after 1024 samples per pixel: smooth, with red and green light bleeding onto the white blocks" width="256" height="256" />
+            </div>
+            <figcaption>
+              <strong>4 samples and 1,024.</strong> Same scene, same code. The noise falls by √256 = 16 times.
+            </figcaption>
+          </figure>
+
+          <figure class="wide">
+            <img src="../results/variance.png" alt="Left: error against samples on log axes, four estimators, each a straight line of slope about −1. Right: per-sample variance of BSDF-only, light-only and MIS sampling for a small light and a whole-ceiling light." width="1760" height="736" />
+            <figcaption>
+              <strong>The 1/N law, measured.</strong> Error against a 4,096-sample reference falls with slopes from
+              −0.98 to −1.04. Cosine-weighted sampling cuts the variance to 0.68 of uniform's; aiming at the light cuts
+              it to 0.11. Right: with the whole ceiling as the light, aiming at it alone is the worst choice (0.93),
+              and MIS beats both of its parts (0.033 against 0.092 and 0.93).
+            </figcaption>
+          </figure>
+
+          <figure class="table-figure">
+            <table>
+              <caption>White furnace: objects that absorb nothing, lit by radiance 1 from every side</caption>
+              <tr><th scope="row">Diffuse, glass and mirror, every pixel</th><td>exactly 1 (error 0)</td></tr>
+              <tr><th scope="row">Diffuse with Russian roulette, average</th><td>0.99996</td></tr>
+              <tr><th scope="row">Broken on purpose: cosine left out</th><td>2.0</td></tr>
+              <tr><th scope="row">Broken on purpose: pdf not divided by</th><td>0.157 = 1/2π</td></tr>
+            </table>
+            <figcaption>
+              <strong>Energy in, energy out.</strong> Any missing factor shows up at once, and the two deliberate bugs
+              return exactly the wrong answers the algebra predicts.
+            </figcaption>
+          </figure>
+
+          <figure>
+            <img src="../results/rock_normals.png" alt="A lumpy rock mesh of 20,480 triangles, coloured by surface direction" width="256" height="256" />
+            <figcaption>
+              <strong>20,480 triangles.</strong> Rays found per second: 1,143 testing every triangle, 64,500 with the
+              BVH in NumPy, 2.9 million with the BVH compiled by Numba, 2,561 times faster than brute force and with
+              identical hits.
+            </figcaption>
+          </figure>
+
+          <figure class="pair">
+            <div>
+              <img src="../results/glass.png" alt="The Cornell box with a glass sphere casting a bright focused caustic and a mirror sphere reflecting the room" width="256" height="256" />
+              <img src="../results/focus.png" alt="The same scene through a lens focused on the glass sphere, the back of the room blurred" width="256" height="256" />
+            </div>
+            <figcaption>
+              <strong>Stretch goal: glass and a lens.</strong> Refraction by Snell's law, reflection in proportion to
+              the Fresnel equations, then a thin-lens camera focused on the glass sphere.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap footer">
+      <p>Project 04 of the math portfolio. Everything above is the project's own Python, running in Pyodide.</p>
+    </footer>
+  </body>
+</html>
