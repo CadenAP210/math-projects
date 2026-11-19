@@ -36,8 +36,10 @@ async function init({ files, packages, entry }) {
   importScripts(PYODIDE_URL + "pyodide.js");
   const pyodide = await loadPyodide({ indexURL: PYODIDE_URL });
 
-  status(`Loading ${packages.join(", ")}`);
-  await pyodide.loadPackage(packages);
+  if (packages.length) {
+    status(`Loading ${packages.join(", ")}`);
+    await pyodide.loadPackage(packages);
+  }
 
   status("Loading project code");
   const contents = await Promise.all(

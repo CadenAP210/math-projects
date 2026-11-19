@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Elliptic Curve Crypto</title>
+    <meta
+      name="description"
+      content="Elliptic-curve cryptography built from modular arithmetic up: the group law on a curve you can click, ECDSA and Schnorr signatures checked against published test vectors, and attacks that break weak parameters in your browser."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="wrap masthead">
+      <a class="back" href="../../index.html">All projects</a>
+      <h1>Elliptic-curve cryptography, from scratch</h1>
+      <p class="lede">
+        The points on a curve <i>y</i>² = <i>x</i>³ + <i>ax</i> + <i>b</i>, with coordinates taken mod a prime, form a
+        group. Adding a point to itself <i>k</i> times is fast. Undoing it, recovering <i>k</i>, seems to take about
+        √<i>n</i> steps. That gap is what Bitcoin keys and most HTTPS connections rest on.
+      </p>
+      <p class="runtime" id="runtime" role="status">Starting Python…</p>
+    </header>
+
+    <main>
+      <section class="wrap plate" aria-labelledby="plate-title">
+        <h2 id="plate-title" class="sr-only">The group law</h2>
+        <div class="plate-body">
+          <figure class="lattice">
+            <canvas id="lattice" tabindex="0"
+              aria-label="Every point of the curve over a small prime field, drawn as dots on a grid. Click a dot to choose P, then another to choose Q."></canvas>
+          </figure>
+          <aside class="readout" aria-live="polite">
+            <label class="pick">
+              <span>Curve</span>
+              <select id="tiny-curve">
+                <option value="97,2,3">y² = x³ + 2x + 3 over GF(97)</option>
+                <option value="61,0,7">y² = x³ + 7 over GF(61), shaped like secp256k1</option>
+                <option value="163,-3,5">y² = x³ − 3x + 5 over GF(163), shaped like P-256</option>
+              </select>
+            </label>
+            <p class="count" id="tiny-count"></p>
+            <dl class="law" id="law"></dl>
+            <p class="explain" id="law-explain"></p>
+            <div class="actions">
+              <button type="button" id="add-again">Keep adding P</button>
+              <button type="button" id="law-reset" class="quiet">Start over</button>
+            </div>
+          </aside>
+        </div>
+        <p class="caption" id="lattice-caption">
+          Click any dot to choose <i>P</i>, then another to choose <i>Q</i>. Mod <i>p</i>, a straight line wraps round the
+          grid like a torus, so it appears as parallel strokes. It meets the curve at exactly one more point, −<i>R</i>, and
+          reflecting that across the middle gives <i>R</i> = <i>P</i> + <i>Q</i>.
+        </p>
+      </section>
+
+      <section class="wrap desk" aria-labelledby="desk-title">
+        <div class="section-head">
+          <h2 id="desk-title">Sign a message</h2>
+          <div class="toggles">
+            <div class="seg" role="radiogroup" aria-label="Curve">
+              <label><input type="radio" name="curve" value="secp256k1" checked /> secp256k1</label>
+              <label><input type="radio" name="curve" value="P-256" /> P-256</label>
+            </div>
+            <div class="seg" role="radiogroup" aria-label="Signature scheme">
+              <label><input type="radio" name="scheme" value="ecdsa" checked /> ECDSA</label>
+              <label><input type="radio" name="scheme" value="schnorr" /> Schnorr</label>
+            </div>
+          </div>
+        </div>
+        <p class="prose" id="scheme-prose"></p>
+        <div class="desk-grid">
+          <div class="inputs">
+            <label class="field">
+              <span>Message</span>
+              <textarea id="message" rows="3" spellcheck="false">Meet me by the library at noon.</textarea>
+            </label>
+            <label class="field">
+              <span>Private key <i>d</i>, a number below <i>n</i></span>
+              <input id="private" class="hex" spellcheck="false" autocomplete="off" />
+            </label>
+            <div class="actions">
+              <button type="button" id="sign" class="primary" disabled>Sign</button>
+              <button type="button" id="new-key" class="quiet" disabled>New key</button>
+            </div>
+            <p class="hint">Edit the message after signing and the old signature is checked again as you type.</p>
+          </div>
+          <div class="outputs">
+            <dl class="values" id="values">
+              <div><dt>Waiting for Python</dt><dd></dd></div>
+            </dl>
+            <ul class="checks" id="checks"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap bench" aria-labelledby="bench-title">
+        <div class="section-head">
+          <h2 id="bench-title">Break a small curve</h2>
+        </div>
+        <p class="prose">
+          These curves are real elliptic curves with prime order, just far too small. Pick a size, and the page hides a
+          random <i>k</i> in <i>Q</i> = <i>kG</i>, then gets it back. Baby-step giant-step stores √<i>n</i> points and
+          meets them in the middle. Pollard's rho takes a pseudo-random walk until two walkers collide, using
+          almost no memory. Both need about √<i>n</i> steps, so each extra 2 bits doubles the work.
+        </p>
+        <div class="bench-grid">
+          <figure class="chart">
+            <canvas id="scaling" aria-label="Group operations needed to recover the key against the size of the group, on log scales, with the square-root line"></canvas>
+            <figcaption id="scaling-caption">
+              Hollow marks are the reference runs from the README, on CPython. Filled marks are the runs you make here.
+            </figcaption>
+          </figure>
+          <div class="bench-controls">
+            <label class="slider">
+              <span>Group size</span>
+              <input type="range" id="bits" min="16" max="40" step="2" value="28" disabled />
+              <output id="bits-out">2²⁸</output>
+            </label>
+            <div class="seg" role="radiogroup" aria-label="Attack">
+              <label><input type="radio" name="method" value="rho" checked /> Pollard rho</label>
+              <label><input type="radio" name="method" value="bsgs" /> Baby-step giant-step</label>
+            </div>
+            <button type="button" id="break" class="primary" disabled>Break a random key</button>
+            <p class="note" id="break-note"></p>
+            <ol class="runs" id="runs" reversed></ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap nonce" aria-labelledby="nonce-title">
+        <div class="section-head">
+          <h2 id="nonce-title">Reuse a nonce, lose the key</h2>
+        </div>
+        <p class="prose">
+          ECDSA needs a fresh secret <i>k</i> for every signature. Sign two messages with the same one and both
+          signatures share <i>r</i>. Subtracting them cancels the key, which gives <i>k</i>; then the key follows with
+          one division. No search at all, on the full-size curve. Sony's PlayStation 3 signing key leaked this way in 2010.
+        </p>
+        <div class="nonce-grid">
+          <label class="field"><span>First message</span><input id="m1" value="Pay Alice 1 BTC" /></label>
+          <label class="field"><span>Second message</span><input id="m2" value="Pay Bob 2 BTC" /></label>
+        </div>
+        <div class="actions">
+          <label class="check"><input type="checkbox" id="reuse" checked /> Use the same <i>k</i> for both</label>
+          <button type="button" id="sign-both" class="primary" disabled>Sign both with the key above</button>
+        </div>
+        <div class="nonce-out" id="nonce-out" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="wrap colophon">
+      <p>
+        Written to learn from, not to protect anything. Python's big integers take different amounts of time for
+        different keys, so this code leaks through timing, and homegrown cryptography should never guard real data.
+        The README has the derivations and test results; the security note covers real nonce failures.
+      </p>
+    </footer>
+  </body>
+</html>

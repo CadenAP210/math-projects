@@ -1,0 +1,13 @@
+[project]
+name = "ecc"
+version = "0.1.0"
+description = "Elliptic-curve cryptography from scratch (field arithmetic, group law, ECDSA, ECDH, BIP-340 Schnorr) and attacks on weak parameters. Educational only."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "matplotlib>=3.7", "cryptography>=41"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
