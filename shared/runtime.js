@@ -72,3 +72,78 @@ export function trackRuntime(runtime, element, readyText) {
     if (element.dataset.state === "loading") element.textContent = `${text}…`;
   };
 }
+
+/**
+ * Several Python workers running the same code, one per spare CPU core.
+ *
+ * A single Pyodide worker uses one core. Work that splits into independent pieces (Monte Carlo batches,
+ * image tiles, parallel random walks) can run on all of them. The page's main runtime is passed in as
+ * `primary`; the extra workers start downloading only once it is ready, so the page's first answer isn't
+ * delayed by them. Each worker loads its own copy of Python, about 30 MB of memory apiece.
+ */
+export class PyPool {
+  static defaultSize() {
+    return Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 2) - 1));
+  }
+
+  constructor({ files, entry, packages = ["numpy"], primary, size = PyPool.defaultSize() }) {
+    this.size = size;
+    this.workers = [primary];
+    this.ready = [];
+    this.idle = [];
+    this.queue = [];
+    this.listeners = new Set();
+    const join = (rt) =>
+      rt.ready.then(
+        () => {
+          this.ready.push(rt);
+          this.listeners.forEach((fn) => fn(rt));
+          this.release(rt);
+        },
+        () => {},
+      );
+    join(primary);
+    primary.ready.then(
+      () => {
+        for (let i = 1; i < size; i++) {
+          const rt = new PyRuntime({ files, entry, packages });
+          this.workers.push(rt);
+          join(rt);
+        }
+      },
+      () => {},
+    );
+  }
+
+  /** Call fn(worker) for every worker that is ready now and for each one that becomes ready later. */
+  forEachWorker(fn) {
+    this.ready.forEach(fn);
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  /** Run one call on whichever worker is free first. */
+  call(fn, args = {}) {
+    return new Promise((resolve, reject) => {
+      this.queue.push({ fn, args, resolve, reject });
+      const rt = this.idle.shift();
+      if (rt) this.release(rt);
+    });
+  }
+
+  /** Run many independent calls across the pool; resolves with the results in order. */
+  map(fn, argsList) {
+    return Promise.all(argsList.map((args) => this.call(fn, args)));
+  }
+
+  release(rt) {
+    const job = this.queue.shift();
+    if (!job) {
+      if (!this.idle.includes(rt)) this.idle.push(rt);
+      return;
+    }
+    rt.call(job.fn, job.args)
+      .then(job.resolve, job.reject)
+      .finally(() => this.release(rt));
+  }
+}

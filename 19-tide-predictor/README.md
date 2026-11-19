@@ -123,7 +123,7 @@ python scripts/analyze.py                # downloads to data/ (cached), writes r
 python -m tides 2025-12-25 --days 2      # high and low tides from the saved fit
 ```
 
-To get the web page, serve the repository root (`python3 -m http.server`) and open `19-tide-predictor/web/`. The page
+To get the web page, serve the repository root (`python3 serve.py`) and open `19-tide-predictor/web/`. The page
 runs this package in the browser with Pyodide. Key West's data ships with the page. Any other NOAA station is fetched
 live: the page fits three years of data and tests on the following year.
 

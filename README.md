@@ -5,8 +5,7 @@ Twenty-six software projects from the plan in `Math-Heavy Software Projects for 
 ## Viewing the site
 
 ```bash
-python3 -m http.server 8000
-# open http://localhost:8000
+python3 serve.py           # then open http://127.0.0.1:8765/
 ```
 
 The pages are static files, so the folder can also be published as-is with GitHub Pages.

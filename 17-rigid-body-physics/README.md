@@ -127,7 +127,7 @@ python -m pytest -q          # 116 tests, about 50 s
 python scripts/analyze.py    # about 2 minutes; writes results/
 ```
 
-For the web page, serve the repository root (`python3 -m http.server`) and open `17-rigid-body-physics/web/`. The page
+For the web page, serve the repository root (`python3 serve.py`) and open `17-rigid-body-physics/web/`. The page
 runs this package in the browser with Pyodide and draws each frame on a canvas. Python compiled to WebAssembly runs
 about 2.2× slower than CPython, so the page steps at 1/60 s (the cradle at 1/240 s) and shows a slow-motion factor
 when a scene costs more than real time.

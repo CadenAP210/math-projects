@@ -13,8 +13,8 @@ A reverse-mode automatic differentiation library written with NumPy and nothing 
 From the repository root (`math_projects/`):
 
 ```bash
-python3 -m http.server 8000
-# open http://localhost:8000/01-autodiff-engine/web/
+python3 serve.py           # then open http://127.0.0.1:8765/
+# open http://127.0.0.1:8765/01-autodiff-engine/web/
 ```
 
 The first load downloads Python and NumPy (about 10 MB) from the jsDelivr CDN. The Python glue the page calls is `web/bridge.py`, and it is covered by `tests/test_bridge.py`.

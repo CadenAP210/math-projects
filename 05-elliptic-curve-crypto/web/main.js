@@ -1,4 +1,4 @@
-import { PyRuntime, trackRuntime } from "../../shared/runtime.js";
+import { PyPool, PyRuntime, trackRuntime } from "../../shared/runtime.js";
 import { cssColor, debounce, fitCanvas, onThemeChange, prefersReducedMotion } from "../../shared/ui.js";
 
 const files = [
@@ -17,6 +17,9 @@ const files = [
 const $ = (id) => document.getElementById(id);
 let onStatus = () => {};
 const runtime = new PyRuntime({ files, entry: "web.bridge", packages: [], onStatus: (t) => onStatus(t) });
+// Extra Python workers, one per spare core, for the Pollard rho search. They start once the first is ready.
+const pool = new PyPool({ files, entry: "web.bridge", packages: [], primary: runtime });
+
 onStatus = trackRuntime(runtime, $("runtime"), "Python is running in your browser. Every number below comes from the code in this project.");
 
 const SUP = { 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹", "-": "⁻" };
@@ -650,6 +653,60 @@ function drawScaling() {
   if (bench.runs.length) legendMark("rho", "Your runs", true, accent);
 }
 
+/**
+ * Pollard rho spread over every ready worker. Each worker walks on its own and reports only its distinguished
+ * points; this page keeps the table, and the first point reached by two walks with different coefficients
+ * gives the key. More workers join as they finish loading.
+ */
+function pooledRho(bits) {
+  return new Promise((resolve, reject) => {
+    const t0 = performance.now();
+    const job = `rho-${t0}`;
+    const table = new Map();
+    const opsBy = new Map();
+    let done = false;
+    let unsubscribe = () => {};
+    let seed = 0;
+    let problem;
+    const finish = (result) => {
+      done = true;
+      unsubscribe();
+      const ops = [...opsBy.values()].reduce((a, b) => a + b, 0);
+      resolve({ bits, method: "rho", n: problem.n, k: problem.k, found: result.k, ok: result.k === problem.k, ops,
+                ms: performance.now() - t0, workers: opsBy.size });
+    };
+    const walk = async (rt) => {
+      const mine = seed++;
+      try {
+        await rt.call("rho_start", { job, bits, Q: problem.Q, step_seed: problem.step_seed, start_seed: mine });
+        const chunk = Math.max(256, Math.min(20000, Math.round(Math.sqrt(Number(problem.n)) / 8)));
+        while (!done) {
+          const out = await rt.call("rho_run", { job, ops: chunk });
+          if (done) break;
+          opsBy.set(mine, out.ops);
+          for (const [x, y, a, b] of out.dps) {
+            const key = `${x},${y}`;
+            const prev = table.get(key);
+            if (!prev) table.set(key, { a, b });
+            else if (prev.b !== b) {
+              const solved = await rt.call("rho_solve", { bits, Q: problem.Q, a0: prev.a, b0: prev.b, a1: a, b1: b });
+              if (solved.k && !done) return finish(solved);
+            }
+          }
+        }
+      } catch (err) {
+        if (!done) ((done = true), unsubscribe(), reject(err));
+      } finally {
+        rt.call("rho_stop", { job }).catch(() => {});
+      }
+    };
+    runtime.call("rho_problem", { bits }).then((p) => {
+      problem = p;
+      unsubscribe = pool.forEachWorker(walk);
+    }, reject);
+  });
+}
+
 async function breakOne() {
   const bits = Number($("bits").value);
   const method = radio("method");
@@ -657,11 +714,14 @@ async function breakOne() {
   $("bits").disabled = true;
   $("break-note").textContent = `Hiding a key in a ${bits}-bit group and looking for it…`;
   try {
-    const run = await runtime.call("attack", { bits, method });
+    const run = method === "rho" ? await pooledRho(bits) : await runtime.call("attack", { bits, method });
     bench.runs.push(run);
     const name = method === "rho" ? "Pollard rho" : "Baby-step giant-step";
     const li = document.createElement("li");
-    const memory = method === "bsgs" ? `, storing ${run.memory.toLocaleString()} points` : "";
+    const memory =
+      method === "bsgs"
+        ? `, storing ${run.memory.toLocaleString()} points`
+        : ` across ${run.workers} worker${run.workers === 1 ? "" : "s"}`;
     li.innerHTML = `<b>${pow2(bits)}, ${name}:</b> ${run.ok ? "found" : "missed"} <i>k</i> = ${run.found} in ` +
       `${run.ops.toLocaleString()} steps${memory} (${(run.ms / 1000).toFixed(run.ms < 1000 ? 2 : 1)} s).`;
     $("runs").prepend(li);

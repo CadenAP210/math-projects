@@ -44,7 +44,7 @@ async function init({ files, packages, entry }) {
   status("Loading project code");
   const contents = await Promise.all(
     files.map(async ({ url }) => {
-      const response = await fetch(url);
+      const response = await fetch(url, { cache: "no-cache" }); // revalidate, so edited code is never stale
       if (!response.ok) throw new Error(`Couldn't fetch ${url} (HTTP ${response.status})`);
       return new Uint8Array(await response.arrayBuffer());
     }),

@@ -98,7 +98,7 @@ python scripts/analyze.py                   # every figure and number above, abo
 python scripts/analyze.py --quick           # the same at low resolution, about 30 s
 ```
 
-The web page runs the same Python in Pyodide. Serve the repository root (`python -m http.server 8765`) and open
+The web page runs the same Python in Pyodide. Serve the repository root (`python3 serve.py`) and open
 `http://127.0.0.1:8765/04-path-tracer/web/`.
 
 ## Layout

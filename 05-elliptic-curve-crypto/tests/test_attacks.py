@@ -73,3 +73,25 @@ def test_deterministic_nonces_differ_per_message():
     d, _ = ecdsa.keypair(C, 42)
     sigs = {ecdsa.sign(C, d, hashlib.sha256(m).digest())[0] for m in (b"a", b"b", b"c")}
     assert len(sigs) == 3
+
+
+def test_separate_walks_sharing_a_step_table_find_the_key_together():
+    """What the browser's worker pool does: each worker walks alone and only reports distinguished points."""
+    from ecc.attacks import RhoWalk, solve_collision
+
+    rng = random.Random(77)
+    C = toy_curve(26, rng)
+    k = rng.randrange(1, C.n)
+    Q = mul(C, k, C.G)
+    walks = [RhoWalk(C, C.G, Q, step_seed=1234, start_seed=s) for s in range(4)]
+    table, found = {}, None
+    while found is None:
+        for w in walks:
+            for x, y, a, b in w.run(2000):
+                if (x, y) in table and table[(x, y)][1] is not w:
+                    found = solve_collision(C.n, *table[(x, y)][0], a, b)
+                    break
+                table[(x, y)] = ((a, b), w)
+            if found is not None:
+                break
+    assert found == k

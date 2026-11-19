@@ -83,6 +83,10 @@ Tests: 92 pass.
        whose low bits are zero.
      - Then `k = (a − a′)/(b′ − b)`.
      - All walkers step together, so one batched inversion serves all 16.
+     - On the web page the walks are spread over a pool of Python workers, one per spare CPU core. Workers
+       share only the step table's seed and report distinguished points to the page, which keeps the table
+       and spots the collision. This is the structure used to solve the Certicom ECC challenges, and it runs
+       about 2.5× faster than one worker on an 8-core laptop.
 8. **Nonce reuse.** Two signatures with one `k` share `r`, and then `k = (z₁ − z₂)/(s₁ − s₂)` and
    `d = (s₁k − z₁)/r`.
 
@@ -111,7 +115,7 @@ The web page runs the same code in the browser through Pyodide. On P-256 it also
 browser's own WebCrypto. Serve the repository root, then open `05-elliptic-curve-crypto/web/`:
 
 ```bash
-python3 -m http.server 8765    # from the repository root
+python3 serve.py    # from the repository root; like http.server, but never serves stale files
 ```
 
 Test vectors in `tests/vectors/`:

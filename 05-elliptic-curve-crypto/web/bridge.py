@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 from ecc import der, ecdsa, schnorr
-from ecc.attacks import bsgs, pollard_rho, recover_from_reused_nonce
+from ecc.attacks import RhoWalk, bsgs, pollard_rho, recover_from_reused_nonce, solve_collision
 from ecc.curve import CURVES, Curve, decode_point, encode_point, mul
 
 DATA = Path(__file__).resolve().parents[1] / "data"
@@ -91,6 +91,48 @@ def attack(bits: int, method: str) -> dict:
             "ok": result.k == k}
 
 
+# ---------- Pollard rho shared across a pool of workers ----------
+# The page keeps the table of distinguished points; each worker only walks. See ecc.attacks.RhoWalk.
+
+WALKS: dict[str, RhoWalk] = {}
+
+
+def rho_problem(bits: int) -> dict:
+    C = toys()[bits]
+    k = RNG.randrange(1, C.n)
+    Q = mul(C, k, C.G)
+    return {"bits": bits, "n": str(C.n), "k": str(k), "Q": [str(Q[0]), str(Q[1])],
+            "step_seed": str(RNG.getrandbits(64))}
+
+
+def rho_start(job: str, bits: int, Q: list[str], step_seed: str, start_seed: int) -> dict:
+    C = toys()[bits]
+    WALKS.clear()  # one search at a time per worker
+    WALKS[job] = RhoWalk(C, C.G, (int(Q[0]), int(Q[1])), int(step_seed), start_seed)
+    return {"ok": True}
+
+
+def rho_run(job: str, ops: int) -> dict:
+    walk = WALKS.get(job)
+    if walk is None:
+        return {"dps": [], "ops": 0, "stopped": True}
+    t0 = time.perf_counter()
+    dps = walk.run(ops)
+    return {"dps": [[str(v) for v in dp] for dp in dps], "ops": walk.ops, "ms": (time.perf_counter() - t0) * 1000}
+
+
+def rho_solve(bits: int, Q: list[str], a0: str, b0: str, a1: str, b1: str) -> dict:
+    C = toys()[bits]
+    k = solve_collision(C.n, int(a0), int(b0), int(a1), int(b1))
+    ok = k is not None and mul(C, k, C.G) == (int(Q[0]), int(Q[1]))
+    return {"k": str(k) if ok else None}
+
+
+def rho_stop(job: str) -> dict:
+    WALKS.pop(job, None)
+    return {"ok": True}
+
+
 def nonce_reuse(curve: str, d: str, first: str, second: str, reuse: bool) -> dict:
     C = CURVES[curve]
     key = _private(C, d)
@@ -113,7 +155,8 @@ def nonce_reuse(curve: str, d: str, first: str, second: str, reuse: bool) -> dic
 
 
 ENDPOINTS = {"info": info, "keygen": keygen, "sign": sign, "verify": verify, "attack": attack,
-             "nonce_reuse": nonce_reuse}
+             "nonce_reuse": nonce_reuse, "rho_problem": rho_problem, "rho_start": rho_start, "rho_run": rho_run,
+             "rho_solve": rho_solve, "rho_stop": rho_stop}
 
 
 def dispatch(fn: str, args_json: str) -> str:

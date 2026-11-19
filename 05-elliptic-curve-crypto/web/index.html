@@ -109,8 +109,8 @@
         <p class="prose">
           These curves are real elliptic curves with prime order, just far too small. Pick a size, and the page hides a
           random <i>k</i> in <i>Q</i> = <i>kG</i>, then gets it back. Baby-step giant-step stores √<i>n</i> points and
-          meets them in the middle. Pollard's rho takes a pseudo-random walk until two walkers collide, using
-          almost no memory. Both need about √<i>n</i> steps, so each extra 2 bits doubles the work.
+          meets them in the middle. Pollard's rho takes pseudo-random walks until two of them collide, using
+          almost no memory. Here its walks run in parallel on every spare core of your computer, one Python per core. Both need about √<i>n</i> steps, so each extra 2 bits doubles the work.
         </p>
         <div class="bench-grid">
           <figure class="chart">

@@ -129,9 +129,8 @@ def bsgs(C: Curve, P: Point, Q: Point) -> Attack:
     raise ValueError("Q is not a multiple of P")
 
 
-def pollard_rho(C: Curve, P: Point, Q: Point, rng: random.Random, walkers: int = 16,
-                partitions: int = 32) -> Attack:
-    """Parallel Pollard rho with distinguished points (van Oorschot–Wiener).
+class RhoWalk:
+    """A batch of Pollard-rho walkers that can be paused and resumed (van Oorschot–Wiener).
 
     Each walker takes pseudo-random steps X ← X + R_j, where the step R_j = c_jP + d_jQ is chosen by the
     bits of X, and it tracks X = aP + bQ. Two walkers that ever land on the same point follow the same
@@ -139,60 +138,98 @@ def pollard_rho(C: Curve, P: Point, Q: Point, rng: random.Random, walkers: int =
     Then aP + bQ = a'P + b'Q gives k = (a − a')/(b' − b). By the birthday bound that takes about
     √(πn/2) steps, with almost no memory. All walkers advance together so that one field inversion,
     shared by Montgomery's trick, serves the whole batch.
-    """
-    t0 = time.perf_counter()
-    n, p = C.n, C.p
-    dp_bits = max(1, n.bit_length() // 4 - 3)
-    dp_mask = (1 << dp_bits) - 1
-    max_trail = 40 << dp_bits
-    steps = []
-    for _ in range(partitions):
-        c, d = rng.randrange(n), rng.randrange(n)
-        steps.append((c, d, add(C, mul(C, c, P), mul(C, d, Q))))
 
-    def fresh():
+    The step table comes from `step_seed`, so walks on different machines (or browser workers) that
+    share it follow the same paths and can collide with each other; `start_seed` keeps their starting
+    points apart. Distinguished points go to whoever keeps the table.
+    """
+
+    def __init__(self, C: Curve, P: Point, Q: Point, step_seed: int, start_seed: int, walkers: int = 16,
+                 partitions: int = 32):
+        self.C, self.P, self.Q = C, P, Q
+        self.n, self.p = C.n, C.p
+        self.partitions = partitions
+        self.dp_bits = max(1, C.n.bit_length() // 4 - 3)
+        self.dp_mask = (1 << self.dp_bits) - 1
+        self.max_trail = 40 << self.dp_bits
+        step_rng = random.Random(step_seed)
+        self.steps = []
+        for _ in range(partitions):
+            c, d = step_rng.randrange(C.n), step_rng.randrange(C.n)
+            self.steps.append((c, d, add(C, mul(C, c, P), mul(C, d, Q))))
+        self.rng = random.Random(start_seed)
+        self.walks = [self._fresh() for _ in range(walkers)]
+        self.own: dict[tuple[int, int], int] = {}  # this batch's distinguished points, to spot its own cycles
+        self.ops = 0
+
+    def _fresh(self) -> list[int]:
+        C, n = self.C, self.n
         while True:
-            a, b = rng.randrange(n), rng.randrange(1, n)
-            X = add(C, mul(C, a, P), mul(C, b, Q))
+            a, b = self.rng.randrange(n), self.rng.randrange(1, n)
+            X = add(C, mul(C, a, self.P), mul(C, b, self.Q))
             if X is not None:
                 return [X[0], X[1], a, b, 0]
 
-    walks = [fresh() for _ in range(walkers)]
-    seen: dict[tuple[int, int], tuple[int, int]] = {}
-    ops = 0
-    while True:
-        chosen = [steps[(w[0] >> dp_bits) % partitions] for w in walks]
-        dens = [(R[2][0] - w[0]) % p if R[2] is not None else 1 for w, R in zip(walks, chosen)]
-        if 0 in dens:  # a walker sits on ±R_j: vanishingly rare, so just restart it
-            i = dens.index(0)
-            walks[i] = fresh()
-            continue
-        invs = batch_inv(dens, p)
-        for w, (c, d, R), di in zip(walks, chosen, invs):
-            x1, y1 = w[0], w[1]
-            if R is None:
+    def run(self, max_ops: int, stop_at_first: bool = False) -> list[tuple[int, int, int, int]]:
+        """Advance every walker until max_ops more steps are taken; return the distinguished points
+        (x, y, a, b) reached on the way."""
+        n, p, steps, partitions, dp_bits = self.n, self.p, self.steps, self.partitions, self.dp_bits
+        walks, found, goal = self.walks, [], self.ops + max_ops
+        while self.ops < goal:
+            chosen = [steps[(w[0] >> dp_bits) % partitions] for w in walks]
+            dens = [(R[2][0] - w[0]) % p if R[2] is not None else 1 for w, R in zip(walks, chosen)]
+            if 0 in dens:  # a walker sits on ±R_j: vanishingly rare, so just restart it
+                walks[dens.index(0)] = self._fresh()
                 continue
-            lam = (R[1] - y1) * di % p
-            x3 = (lam * lam - x1 - R[0]) % p
-            w[0], w[1] = x3, (lam * (x1 - x3) - y1) % p
-            w[2], w[3], w[4] = (w[2] + c) % n, (w[3] + d) % n, w[4] + 1
-        ops += walkers
-        for i, w in enumerate(walks):
-            if w[0] & dp_mask == 0:
-                # Keep walking past a distinguished point: restarting would cost two scalar multiplications.
-                key = (w[0], w[1])
-                if key in seen:
-                    a0, b0 = seen[key]
-                    if (w[3] - b0) % n:
-                        k = (a0 - w[2]) * inv(w[3] - b0, n) % n
-                        if mul(C, k, P) == Q:
-                            return Attack(k, ops, time.perf_counter() - t0, len(seen))
-                    walks[i] = fresh()  # same coefficients: this walker has come round its own cycle
-                else:
-                    seen[key] = (w[2], w[3])
+            invs = batch_inv(dens, p)
+            for w, (c, d, R), di in zip(walks, chosen, invs):
+                if R is None:
+                    continue
+                x1, y1 = w[0], w[1]
+                lam = (R[1] - y1) * di % p
+                x3 = (lam * lam - x1 - R[0]) % p
+                w[0], w[1] = x3, (lam * (x1 - x3) - y1) % p
+                w[2], w[3], w[4] = (w[2] + c) % n, (w[3] + d) % n, w[4] + 1
+            self.ops += len(walks)
+            for i, w in enumerate(walks):
+                if w[0] & self.dp_mask == 0:
+                    # Keep walking past a distinguished point: restarting would cost two scalar
+                    # multiplications. A walker that meets its own earlier point is going round a cycle.
+                    key = (w[0], w[1])
+                    if self.own.get(key) == w[3]:
+                        walks[i] = self._fresh()
+                        continue
+                    self.own[key] = w[3]
+                    found.append((w[0], w[1], w[2], w[3]))
                     w[4] = 0
-            elif w[4] > max_trail:  # trapped in a cycle with no distinguished point on it
-                walks[i] = fresh()
+                elif w[4] > self.max_trail:  # trapped in a cycle with no distinguished point on it
+                    walks[i] = self._fresh()
+            if found and stop_at_first:
+                break
+        return found
+
+
+def solve_collision(n: int, a0: int, b0: int, a1: int, b1: int) -> int | None:
+    """a0·P + b0·Q = a1·P + b1·Q with Q = kP gives k = (a0 − a1)/(b1 − b0) mod n."""
+    if (b1 - b0) % n == 0:
+        return None
+    return (a0 - a1) * inv(b1 - b0, n) % n
+
+
+def pollard_rho(C: Curve, P: Point, Q: Point, rng: random.Random, walkers: int = 16,
+                partitions: int = 32) -> Attack:
+    """Parallel-collision Pollard rho run in one process: see RhoWalk."""
+    t0 = time.perf_counter()
+    walk = RhoWalk(C, P, Q, rng.getrandbits(64), rng.getrandbits(64), walkers, partitions)
+    table: dict[tuple[int, int], tuple[int, int]] = {}
+    while True:
+        for x, y, a, b in walk.run(1 << 30, stop_at_first=True):
+            if (x, y) in table:
+                k = solve_collision(C.n, *table[(x, y)], a, b)
+                if k is not None and mul(C, k, P) == Q:
+                    return Attack(k, walk.ops, time.perf_counter() - t0, len(table))
+            else:
+                table[(x, y)] = (a, b)
 
 
 # ---------- nonce reuse ----------

@@ -158,5 +158,5 @@ The web page runs the same code in the browser through Pyodide. Serve the reposi
 `09-derivatives-pricing/web/`:
 
 ```bash
-python3 -m http.server 8765    # from the repository root
+python3 serve.py    # from the repository root; like http.server, but never serves stale files
 ```
