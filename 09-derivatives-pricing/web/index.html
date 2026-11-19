@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Derivatives Pricing Engine</title>
+    <meta
+      name="description"
+      content="Price an option three independent ways (closed form, Crank–Nicolson PDE, Monte Carlo) in your browser, get its Greeks by automatic differentiation, and calibrate the Heston model to a real SPY option chain."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="wrap masthead">
+      <a class="back" href="../../index.html">All projects</a>
+      <h1>Derivatives pricing engine</h1>
+      <p class="lede">
+        An option's fair price is the discounted average of its payoff over every way the stock could move. This engine
+        computes that number three independent ways (a formula, a partial differential equation and a simulation),
+        checks that they agree, and then fits a stochastic-volatility model to a real market.
+      </p>
+      <p class="runtime" id="runtime" role="status">Starting Python…</p>
+    </header>
+
+    <main>
+      <section class="wrap desk" aria-labelledby="desk-title">
+        <h2 id="desk-title">Price one option</h2>
+
+        <figure class="fan">
+          <canvas id="fan" aria-label="Simulated stock price paths from today to expiry, with the strike and the spread of final prices"></canvas>
+          <figcaption id="fan-caption">
+            90 of the simulated price paths, from today to expiry. Paths that finish in the money are inked; the bars
+            on the right show where all of them end.
+          </figcaption>
+        </figure>
+
+        <form class="controls" id="controls" aria-label="Option terms">
+          <fieldset class="toggles">
+            <legend class="sr-only">Option type</legend>
+            <div class="seg" role="radiogroup" aria-label="Call or put">
+              <label><input type="radio" name="kind" value="call" /> Call</label>
+              <label><input type="radio" name="kind" value="put" checked /> Put</label>
+            </div>
+            <div class="seg" role="radiogroup" aria-label="Exercise style">
+              <label><input type="radio" name="style" value="european" checked /> European</label>
+              <label><input type="radio" name="style" value="american" /> American</label>
+            </div>
+          </fieldset>
+          <label class="slider"><span>Stock price</span><input type="range" name="S" min="50" max="150" step="1" value="100" /><output>100</output></label>
+          <label class="slider"><span>Strike</span><input type="range" name="K" min="50" max="150" step="1" value="105" /><output>105</output></label>
+          <label class="slider"><span>Years to expiry</span><input type="range" name="T" min="0.05" max="3" step="0.05" value="0.75" /><output>0.75</output></label>
+          <label class="slider"><span>Volatility</span><input type="range" name="sigma" min="0.05" max="0.8" step="0.01" value="0.25" /><output>25%</output></label>
+          <label class="slider"><span>Interest rate</span><input type="range" name="r" min="0" max="0.12" step="0.005" value="0.04" /><output>4%</output></label>
+          <label class="slider"><span>Dividend yield</span><input type="range" name="q" min="0" max="0.08" step="0.005" value="0.01" /><output>1%</output></label>
+        </form>
+
+        <div class="verdict">
+          <table class="methods" aria-describedby="methods-note">
+            <thead>
+              <tr><th scope="col">Method</th><th scope="col">Price</th><th scope="col">Uncertainty</th><th scope="col">Time</th></tr>
+            </thead>
+            <tbody id="methods">
+              <tr><td colspan="4" class="waiting">Waiting for Python…</td></tr>
+            </tbody>
+          </table>
+          <p class="note" id="methods-note"></p>
+        </div>
+
+        <figure class="curve">
+          <canvas id="curve" aria-label="Option value against stock price from the PDE grid, with the payoff at expiry"></canvas>
+          <figcaption id="curve-caption">
+            The PDE gives the option's value at every stock price on its grid at once. The thin line is the payoff at expiry.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="wrap greeks" aria-labelledby="greeks-title">
+        <div class="section-head">
+          <h2 id="greeks-title">Greeks, by differentiating the simulation</h2>
+          <button type="button" id="greeks-run" disabled>Recompute with new draws</button>
+        </div>
+        <p class="prose">
+          A Greek is how fast the price moves when one input moves. The autodiff column runs every simulated path
+          through the reverse-mode engine from project 01 and differentiates it exactly. Bump-and-reprice nudges an input
+          up and down and takes the difference: with the same random draws on both sides the noise cancels, and with
+          fresh draws it swamps the answer. All three use the terms above, for the European version of the option.
+        </p>
+        <div class="table-scroll">
+          <table class="greek-table">
+            <thead>
+              <tr>
+                <th scope="col">Greek</th>
+                <th scope="col">Formula</th>
+                <th scope="col">Autodiff, per path</th>
+                <th scope="col">Bump, same draws</th>
+                <th scope="col">Bump, fresh draws</th>
+              </tr>
+            </thead>
+            <tbody id="greeks"><tr><td colspan="5" class="waiting">Waiting for Python…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="note" id="greeks-note"></p>
+      </section>
+
+      <section class="wrap smile" aria-labelledby="smile-title">
+        <div class="section-head">
+          <h2 id="smile-title">The volatility smile, fitted</h2>
+          <button type="button" id="calibrate" disabled>Calibrate again</button>
+        </div>
+        <p class="prose" id="smile-intro">
+          If Black–Scholes were the whole truth, every option on one stock would imply the same volatility. In the real
+          SPY market they don't: protection against a fall costs more, so implied volatility climbs as the strike drops.
+          The Heston model lets volatility itself wander and lets it rise when the price falls. Five numbers, fitted by
+          least squares to every expiry at once, reproduce the skew.
+        </p>
+        <div class="smile-body">
+          <figure class="smile-chart">
+            <canvas id="smile" aria-label="Market implied volatilities against log-moneyness for one expiry, with the calibrated Heston smile"></canvas>
+            <figcaption>
+              <label class="slider expiry">
+                <span>Expiry</span>
+                <input type="range" id="expiry" min="0" max="0" step="1" value="0" disabled />
+                <output id="expiry-out">—</output>
+              </label>
+            </figcaption>
+          </figure>
+          <dl class="params" id="params">
+            <div><dt>Current volatility, √v₀</dt><dd>—</dd></div>
+            <div><dt>Long-run volatility, √θ</dt><dd>—</dd></div>
+            <div><dt>Reversion speed, κ</dt><dd>—</dd></div>
+            <div><dt>Volatility of variance, ξ</dt><dd>—</dd></div>
+            <div><dt>Price–volatility correlation, ρ</dt><dd>—</dd></div>
+            <div><dt>Fit error</dt><dd>—</dd></div>
+          </dl>
+        </div>
+        <p class="note" id="smile-note"></p>
+      </section>
+    </main>
+
+    <footer class="wrap colophon">
+      <p>
+        A research and learning tool, not trading advice. Market data: Cboe's delayed SPY option quotes and the US
+        Treasury par yield curve, saved once so the results can be reproduced. Code, derivations and the convergence
+        plots are in the project's README.
+      </p>
+    </footer>
+  </body>
+</html>
