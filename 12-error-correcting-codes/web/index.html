@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Error-Correcting Codes</title>
+    <meta
+      name="description"
+      content="Reed–Solomon codes, QR codes, LDPC and polar codes built from scratch: spill coffee on a QR code and watch the arithmetic of GF(256) put it back."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="wrap masthead">
+      <a class="back" href="../../index.html">All projects</a>
+      <h1>Error-correcting codes</h1>
+      <p class="lede">
+        A QR code can lose a third of itself and still scan. Its bytes are the values of a polynomial over a
+        256-element field, with extra check bytes chosen so that the polynomial vanishes at known points. Any
+        damage shows up as a residue at those points, and that residue says exactly where the damage is and how
+        to undo it.
+      </p>
+      <p class="runtime" id="runtime" role="status">Starting Python…</p>
+    </header>
+
+    <main>
+      <section class="wrap bench" aria-labelledby="label-title">
+        <h2 id="label-title" class="sr-only">Damage a QR code</h2>
+        <div class="label">
+          <div class="label-code">
+            <canvas id="code" tabindex="0" aria-describedby="code-help"
+              aria-label="A QR code on a shipping label. Drag across it to spill coffee, scribble or cover it with tape."></canvas>
+            <p id="code-help" class="hint">Drag across the code to damage it. Boxes in blue are bytes the decoder
+              corrected; boxes in red are bytes it couldn't see and filled in.</p>
+          </div>
+          <div class="label-side">
+            <label class="field">
+              <span>The code says</span>
+              <input id="text" type="text" maxlength="180" spellcheck="false" autocomplete="off"
+                value="Reed and Solomon, 1960. Still scanning." />
+            </label>
+            <fieldset class="levels">
+              <legend>Error correction</legend>
+              <label><input type="radio" name="level" value="L" /><b>L</b><span>7%</span></label>
+              <label><input type="radio" name="level" value="M" /><b>M</b><span>15%</span></label>
+              <label><input type="radio" name="level" value="Q" /><b>Q</b><span>25%</span></label>
+              <label><input type="radio" name="level" value="H" checked /><b>H</b><span>30%</span></label>
+            </fieldset>
+            <fieldset class="tools">
+              <legend>Damage</legend>
+              <label><input type="radio" name="tool" value="coffee" checked /><span>Coffee</span></label>
+              <label><input type="radio" name="tool" value="marker" /><span>Marker</span></label>
+              <label><input type="radio" name="tool" value="tape" /><span>Tape</span></label>
+            </fieldset>
+            <p class="tool-note" id="tool-note"></p>
+            <div class="row">
+              <label class="field slim"><span>Brush</span>
+                <input id="brush" type="range" min="1" max="6" step="0.5" value="2.5" /></label>
+              <button id="clean" type="button" class="ghost">Clean the label</button>
+            </div>
+            <dl class="specs" id="specs"></dl>
+          </div>
+        </div>
+
+        <aside class="receipt" aria-live="polite" aria-labelledby="receipt-title">
+          <h3 id="receipt-title">Scanner</h3>
+          <p class="verdict" id="verdict"></p>
+          <p class="decoded" id="decoded"></p>
+          <div class="blocks" id="blocks"></div>
+          <p class="receipt-note" id="receipt-note"></p>
+        </aside>
+      </section>
+
+      <section class="wrap camera" aria-labelledby="camera-title">
+        <h2 id="camera-title">Photograph it</h2>
+        <p class="intro">
+          A camera sees paper at an angle, under uneven light, slightly out of focus. The reader thresholds each
+          pixel against its neighbourhood, hunts for the three finder squares by their <span class="nowrap">1 : 1 : 3 : 1 : 1</span> stripe
+          ratio, and then searches for the perspective map that best reproduces every fixed pattern in the symbol.
+          The photo below is of the label above, damage included.
+        </p>
+        <div class="camera-body">
+          <figure class="viewfinder">
+            <canvas id="photo" aria-label="A simulated photograph of the QR code, with the reader's outline drawn over it."></canvas>
+            <figcaption id="photo-caption"></figcaption>
+          </figure>
+          <div class="camera-side">
+            <label class="field slim"><span>Turn <output id="angle-out"></output></span>
+              <input id="angle" type="range" min="0" max="360" step="1" value="24" /></label>
+            <label class="field slim"><span>Tilt <output id="tilt-out"></output></span>
+              <input id="tilt" type="range" min="0" max="0.3" step="0.01" value="0.14" /></label>
+            <label class="field slim"><span>Uneven light <output id="light-out"></output></span>
+              <input id="light" type="range" min="0" max="0.6" step="0.05" value="0.3" /></label>
+            <label class="field slim"><span>Blur <output id="blur-out"></output></span>
+              <input id="blur" type="range" min="0" max="2.5" step="0.1" value="1.0" /></label>
+            <div class="row">
+              <button id="reshoot" type="button">Take another</button>
+              <label class="ghost file">Read your own photo
+                <input id="upload" type="file" accept="image/*" capture="environment" /></label>
+            </div>
+            <div class="photo-result" id="photo-result" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap steps" aria-labelledby="steps-title">
+        <h2 id="steps-title">Reed–Solomon, one step at a time</h2>
+        <p class="intro">
+          Five letters and six check bytes, small enough to watch. Click a byte to garble it; the decoder has to
+          find it. Right-click, or long-press, to mark a byte as unreadable instead; a known gap costs half as much
+          as a hidden error, so six check bytes fix three errors or six gaps, or any mix with 2·errors + gaps ≤ 6.
+        </p>
+        <div class="tape" id="tape" role="group" aria-label="The received word, one byte per tile"></div>
+        <div class="tape-keys">
+          <span><i class="key data"></i>message</span>
+          <span><i class="key check"></i>check bytes</span>
+          <button id="tape-reset" type="button" class="ghost small">Undo all damage</button>
+        </div>
+        <ol class="workings" id="workings"></ol>
+      </section>
+
+      <section class="wrap channel" aria-labelledby="channel-title">
+        <h2 id="channel-title">Sending a picture through noise</h2>
+        <p class="intro">
+          Deep-space probes, phones and Wi-Fi don't get byte errors; they get a voltage plus Gaussian noise. Below,
+          the same picture crosses the same noisy channel three ways, with the same energy spent per picture bit:
+          as it is, protected by an LDPC code decoded by belief propagation, and protected by a polar code. Shannon
+          proved that no rate-½ code can work below 0 dB. The question is how close a real decoder gets. A coded
+          picture fails a frame at a time, so its mistakes come in streaks.
+        </p>
+        <div class="dial">
+          <label class="field">
+            <span>Signal to noise, E<sub>b</sub>/N<sub>0</sub>: <output id="snr-out"></output></span>
+            <input id="snr" type="range" min="-1" max="6" step="0.25" value="2" />
+          </label>
+        </div>
+        <div class="received">
+          <figure><canvas id="rx-uncoded" aria-label="The picture sent with no code"></canvas>
+            <figcaption><b>No code</b><span id="rx-uncoded-note"></span></figcaption></figure>
+          <figure><canvas id="rx-ldpc" aria-label="The picture sent with the LDPC code"></canvas>
+            <figcaption><b>LDPC, belief propagation</b><span id="rx-ldpc-note"></span></figcaption></figure>
+          <figure><canvas id="rx-polar" aria-label="The picture sent with the polar code"></canvas>
+            <figcaption><b>Polar, successive cancellation</b><span id="rx-polar-note"></span></figcaption></figure>
+        </div>
+        <figure class="curves">
+          <canvas id="ber" aria-label="Bit error rate against signal to noise ratio for each scheme, with the Shannon limit"></canvas>
+          <figcaption>
+            <span id="ber-caption">Bit error rate against E<sub>b</sub>/N<sub>0</sub>, measured by
+              <code>scripts/analyze.py</code>. The dotted line is Shannon's limit for rate ½.</span>
+            <button id="measure" type="button" class="ghost small">Measure this point here</button>
+          </figcaption>
+        </figure>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <p>
+        Everything above runs the Python in this project's <code>codes/</code> folder, in your browser through
+        Pyodide: GF(256) arithmetic, Berlekamp–Massey, Chien search and Forney's formula, a QR writer that matches an
+        independent encoder bit for bit, the photo reader, and the LDPC and polar decoders. The README lists the
+        tests and measurements.
+      </p>
+    </footer>
+  </body>
+</html>

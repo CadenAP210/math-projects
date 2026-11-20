@@ -1,0 +1,853 @@
+/* Error-correcting codes: a parcel on a packing bench. Kraft desk, label paper, thermal print, a
+   ballpoint for corrections and a rubber stamp for what couldn't be read. */
+
+:root {
+  --desk: #b48c62;
+  --desk-deep: #a27a51;
+  --desk-ink: #2b1d10;
+  --desk-ink-soft: #4d3721;
+  --label: #fcfbf7;
+  --label-edge: #e6dfd0;
+  --print: #1b1a17;
+  --print-soft: #5d5850;
+  --rule: #ddd6c7;
+  --pen: #1f47b8;
+  --pen-soft: #d7e0f6;
+  --stamp: #c2272d;
+  --stamp-soft: #f4d6d4;
+  --coffee: #7a4a22;
+  --tape: #f6f1df;
+  --focus: #1f47b8;
+  --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --text: "Instrument Sans", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --desk: #2a2118;
+    --desk-deep: #211a12;
+    --desk-ink: #efe2cc;
+    --desk-ink-soft: #c9b597;
+    --label: #e4ddcc;
+    --label-edge: #c9c0ab;
+    --rule: #c5bca6;
+    --pen-soft: #c3cde6;
+    --stamp-soft: #e8c9c3;
+    --focus: #8fb0ff;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --desk: #2a2118;
+  --desk-deep: #211a12;
+  --desk-ink: #efe2cc;
+  --desk-ink-soft: #c9b597;
+  --label: #e4ddcc;
+  --label-edge: #c9c0ab;
+  --rule: #c5bca6;
+  --pen-soft: #c3cde6;
+  --stamp-soft: #e8c9c3;
+  --focus: #8fb0ff;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--desk);
+  /* Kraft fibres: a faint fractal noise, multiplied in. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0 0.1 0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23f)'/%3E%3C/svg%3E");
+  color: var(--desk-ink);
+  font: 400 1.0625rem/1.6 var(--text);
+}
+
+.wrap {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+a {
+  color: inherit;
+}
+
+code {
+  font-size: 0.92em;
+}
+
+/* Masthead */
+
+.masthead {
+  padding-top: 1.5rem;
+  padding-bottom: 2rem;
+}
+
+.back {
+  font-size: 0.9375rem;
+  color: var(--desk-ink-soft);
+  text-decoration: none;
+}
+
+.back::before {
+  content: "← ";
+}
+
+.back:hover {
+  color: var(--desk-ink);
+}
+
+h1 {
+  margin: 0.75rem 0 0.75rem;
+  font: 900 clamp(3rem, 10vw, 6.75rem) / 0.9 var(--display);
+  letter-spacing: -0.005em;
+}
+
+.lede {
+  max-width: 40em;
+  margin: 0;
+  font-size: 1.1875rem;
+  color: var(--desk-ink-soft);
+}
+
+.runtime {
+  margin: 1rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--desk-ink-soft);
+}
+
+.runtime[data-state="failed"] {
+  color: var(--stamp);
+  font-weight: 600;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font: 800 clamp(2rem, 5vw, 3rem) / 1 var(--display);
+}
+
+.intro {
+  max-width: 42em;
+  margin: 0 0 1.5rem;
+  color: var(--desk-ink-soft);
+}
+
+main > .wrap + .wrap {
+  margin-top: 4.5rem;
+}
+
+/* Controls shared by every panel */
+
+button,
+.file {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 2.75rem;
+  padding: 0.45rem 1rem;
+  border: 2px solid var(--print);
+  border-radius: 3px;
+  background: var(--print);
+  color: var(--label);
+  font: 600 0.9375rem/1.2 var(--text);
+  cursor: pointer;
+}
+
+button.ghost,
+.file.ghost {
+  background: transparent;
+  color: inherit;
+  border-color: currentColor;
+}
+
+button.small {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.file:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.field input[type="text"] {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.65rem;
+  border: 1.5px solid var(--print-soft);
+  border-radius: 3px;
+  background: var(--label);
+  color: var(--print);
+  font: 500 1rem/1.3 var(--text);
+}
+
+.field output {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  margin-left: 0.25em;
+}
+
+input[type="range"] {
+  width: 100%;
+  min-height: 1.75rem;
+  accent-color: var(--print);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem 1rem;
+}
+
+.row .slim {
+  flex: 1 1 8rem;
+}
+
+/* The bench: label and receipt */
+
+.bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.label {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(15rem, 1fr);
+  gap: 1.75rem;
+  padding: 2rem 1.75rem 1.75rem;
+  background: var(--label);
+  color: var(--print);
+  border-radius: 6px;
+  box-shadow: 0 1px 0 var(--label-edge), 0 14px 30px -18px rgb(40 22 5 / 0.55);
+}
+
+/* Perforations along the top edge, where the label tore off the roll. */
+.label::before {
+  content: "";
+  position: absolute;
+  inset: 0.65rem 1rem auto;
+  height: 4px;
+  background: radial-gradient(circle, var(--desk) 1.6px, transparent 2px) 0 0 / 10px 4px repeat-x;
+}
+
+.label-code canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  touch-action: none;
+  cursor: crosshair;
+  border-radius: 2px;
+}
+
+.hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  color: var(--print-soft);
+}
+
+.label-side {
+  display: grid;
+  align-content: start;
+  gap: 1.1rem;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 0.35rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.levels,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.levels legend,
+.tools legend {
+  width: 100%;
+}
+
+.levels label,
+.tools label {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.8rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 0.9375rem;
+}
+
+.levels b {
+  font: 800 1.25rem/1 var(--display);
+}
+
+.levels span {
+  font-size: 0.8125rem;
+  color: var(--print-soft);
+}
+
+.levels input,
+.tools input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.levels label:has(input:checked),
+.tools label:has(input:checked) {
+  border-color: var(--print);
+  background: var(--print);
+  color: var(--label);
+}
+
+.levels label:has(input:checked) span {
+  color: inherit;
+}
+
+.levels label:has(input:focus-visible),
+.tools label:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tool-note {
+  margin: -0.4rem 0 0;
+  font-size: 0.875rem;
+  color: var(--print-soft);
+  min-height: 2.8em;
+}
+
+.specs {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem 1rem;
+  margin: 0.25rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1.5px dashed var(--rule);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.specs dt {
+  color: var(--print-soft);
+}
+
+.specs dd {
+  margin: 0;
+}
+
+/* The receipt: thermal paper with a torn bottom edge */
+
+.receipt {
+  position: sticky;
+  top: 1rem;
+  padding: 1.25rem 1.25rem 2rem;
+  background: var(--label);
+  color: var(--print);
+  box-shadow: 0 12px 26px -18px rgb(40 22 5 / 0.6);
+  --tooth: 9px;
+  mask:
+    conic-gradient(from -45deg at bottom, transparent 90deg, #000 0) bottom / calc(2 * var(--tooth)) var(--tooth) repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat;
+}
+
+.receipt h3 {
+  margin: 0;
+  font: 800 1.5rem/1 var(--display);
+  text-align: center;
+  padding-bottom: 0.6rem;
+  border-bottom: 1.5px dashed var(--rule);
+}
+
+.verdict {
+  display: flex;
+  justify-content: center;
+  margin: 1rem 0 0.75rem;
+  min-height: 3.2rem;
+}
+
+.stamp {
+  display: inline-block;
+  padding: 0.15rem 0.7rem 0.05rem;
+  border: 3px solid currentColor;
+  border-radius: 4px;
+  font: 900 2rem/1.05 var(--display);
+  transform: rotate(-4deg);
+  color: var(--pen);
+}
+
+.stamp.bad {
+  color: var(--stamp);
+  transform: rotate(3deg);
+}
+
+.decoded {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.7rem;
+  min-height: 2.6rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 3px;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.decoded.empty {
+  color: var(--print-soft);
+  font-style: italic;
+}
+
+.blocks {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.block {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.block-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.block-head b {
+  font-weight: 600;
+}
+
+.block-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.block-cells i {
+  width: 9px;
+  height: 11px;
+  border: 1px solid var(--rule);
+  border-radius: 1px;
+}
+
+.block-cells i.check {
+  background: repeating-linear-gradient(135deg, transparent 0 2px, var(--rule) 2px 3px);
+}
+
+.block-cells i.fixed {
+  background: var(--pen);
+  border-color: var(--pen);
+}
+
+.block-cells i.gap {
+  border: 2px solid var(--stamp);
+}
+
+.block.failed .block-cells {
+  opacity: 0.45;
+}
+
+.block.failed .block-head {
+  color: var(--stamp);
+}
+
+.meter {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--rule);
+  overflow: hidden;
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--pen);
+}
+
+.block.failed .meter span {
+  background: var(--stamp);
+}
+
+.receipt-note {
+  margin: 1rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--print-soft);
+}
+
+/* Camera */
+
+.camera-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(16rem, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.viewfinder {
+  margin: 0;
+}
+
+.viewfinder canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background: #1a1916;
+}
+
+.viewfinder figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--desk-ink-soft);
+}
+
+.camera-side {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.photo-result {
+  margin-top: 0.5rem;
+  padding: 1rem;
+  background: var(--label);
+  color: var(--print);
+  border-radius: 4px;
+  min-height: 7rem;
+  font-size: 0.9375rem;
+}
+
+.photo-result .said {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.photo-result .said.bad {
+  color: var(--stamp);
+}
+
+.photo-result dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.1rem 0.9rem;
+  margin: 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.photo-result dt {
+  color: var(--print-soft);
+}
+
+.photo-result dd {
+  margin: 0;
+}
+
+/* Reed–Solomon step-through */
+
+.tape {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.byte {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  min-width: 3.4rem;
+  min-height: 4.2rem;
+  padding: 0.45rem 0.3rem 0.35rem;
+  border: 1.5px solid var(--label-edge);
+  border-radius: 4px;
+  background: var(--label);
+  color: var(--print);
+  font: 500 0.9375rem/1.15 var(--text);
+  cursor: pointer;
+}
+
+.byte .hex {
+  font: 800 1.45rem/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.byte .char,
+.byte .pos {
+  font-size: 0.75rem;
+  color: var(--print-soft);
+}
+
+.byte.check {
+  background: linear-gradient(var(--label), var(--label)) padding-box,
+    repeating-linear-gradient(135deg, var(--label-edge) 0 3px, transparent 3px 6px) border-box;
+  border-style: dashed;
+}
+
+.byte.hit {
+  border: 2.5px solid var(--print);
+}
+
+.byte.hit .hex {
+  text-decoration: line-through 2px var(--print-soft);
+}
+
+.byte.gap {
+  border: 2.5px solid var(--stamp);
+}
+
+.byte.gap .hex {
+  color: var(--stamp);
+}
+
+.byte.found {
+  box-shadow: 0 0 0 3px var(--pen);
+}
+
+.tape-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin: 0.75rem 0 1.5rem;
+  font-size: 0.875rem;
+  color: var(--desk-ink-soft);
+}
+
+.key {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-right: 0.35rem;
+  vertical-align: -0.1rem;
+  border-radius: 2px;
+  background: var(--label);
+}
+
+.key.check {
+  background: repeating-linear-gradient(135deg, var(--label) 0 2px, var(--label-edge) 2px 4px);
+}
+
+.workings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.workings li {
+  counter-increment: step;
+  padding: 1rem 1.1rem 1.1rem;
+  background: var(--label);
+  color: var(--print);
+  border-radius: 4px;
+  font-size: 0.9375rem;
+}
+
+.workings h3 {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  margin: 0 0 0.4rem;
+  font: 800 1.35rem/1.05 var(--display);
+}
+
+.workings h3::before {
+  content: counter(step);
+  color: var(--pen);
+}
+
+.workings p {
+  margin: 0 0 0.5rem;
+  color: var(--print-soft);
+  font-size: 0.875rem;
+}
+
+.workings .math {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.workings .math b {
+  color: var(--pen);
+  font-weight: 600;
+}
+
+.workings .bad {
+  color: var(--stamp);
+  font-weight: 600;
+}
+
+/* Channel */
+
+.dial {
+  max-width: 34rem;
+  margin-bottom: 1.25rem;
+}
+
+.received {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.received figure {
+  margin: 0;
+}
+
+.received canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 160 / 56;
+  background: var(--label);
+  border-radius: 3px;
+  image-rendering: pixelated;
+}
+
+.received figcaption {
+  display: grid;
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+}
+
+.received figcaption span {
+  color: var(--desk-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.curves {
+  margin: 2rem 0 0;
+  padding: 1rem;
+  background: var(--label);
+  color: var(--print);
+  border-radius: 4px;
+}
+
+.curves canvas {
+  display: block;
+  width: 100%;
+  height: clamp(17rem, 40vw, 26rem);
+}
+
+.curves figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: 0.6rem;
+  font-size: 0.875rem;
+  color: var(--print-soft);
+}
+
+.foot {
+  margin-top: 4.5rem;
+  padding-bottom: 3rem;
+  font-size: 0.9375rem;
+  color: var(--desk-ink-soft);
+}
+
+.foot p {
+  max-width: 44em;
+  margin: 0;
+  padding-top: 1.25rem;
+  border-top: 1.5px dashed color-mix(in srgb, var(--desk-ink) 30%, transparent);
+}
+
+@media (max-width: 62rem) {
+  .bench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .receipt {
+    position: static;
+  }
+}
+
+@media (max-width: 46rem) {
+  .label,
+  .camera-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .label {
+    padding: 1.75rem 1rem 1.25rem;
+  }
+
+  .received {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.nowrap {
+  white-space: nowrap;
+}

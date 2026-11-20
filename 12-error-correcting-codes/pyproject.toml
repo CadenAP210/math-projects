@@ -1,0 +1,13 @@
+[project]
+name = "codes"
+version = "0.1.0"
+description = "Error-correcting codes from scratch: Reed–Solomon over GF(256), a QR code writer and photo reader, LDPC with belief propagation, and polar codes."
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "matplotlib>=3.7", "opencv-python>=4.8", "segno>=1.5"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

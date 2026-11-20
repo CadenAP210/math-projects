@@ -1,0 +1,89 @@
+{
+  "ber_1e-5_db": {
+    "uncoded": {
+      "db": 9.59,
+      "extrapolated": false
+    },
+    "rs": {
+      "db": 6.49,
+      "extrapolated": true
+    },
+    "ldpc": {
+      "db": 2.59,
+      "extrapolated": true
+    },
+    "polar": {
+      "db": 3.91,
+      "extrapolated": true
+    }
+  },
+  "limits_db": {
+    "shannon_half": 0.0,
+    "bpsk_half": 0.18706037737181558,
+    "bpsk_rs": 2.838215437802909
+  },
+  "qr_area_survived_90pct": {
+    "L": 0.04,
+    "M": 0.1,
+    "Q": 0.14,
+    "H": 0.18
+  },
+  "reader": {
+    "0.0": {
+      "tilt": 0.0,
+      "stain": false,
+      "ours": 1.0,
+      "opencv": 0.925,
+      "ms": 83.55956198647618
+    },
+    "0.0-stain": {
+      "tilt": 0.0,
+      "stain": true,
+      "ours": 1.0,
+      "opencv": 0.925,
+      "ms": 82.47695863246918
+    },
+    "0.1": {
+      "tilt": 0.1,
+      "stain": false,
+      "ours": 1.0,
+      "opencv": 0.95,
+      "ms": 85.02766722813249
+    },
+    "0.1-stain": {
+      "tilt": 0.1,
+      "stain": true,
+      "ours": 1.0,
+      "opencv": 0.925,
+      "ms": 86.79652074351907
+    },
+    "0.2": {
+      "tilt": 0.2,
+      "stain": false,
+      "ours": 1.0,
+      "opencv": 0.925,
+      "ms": 85.33970825374126
+    },
+    "0.2-stain": {
+      "tilt": 0.2,
+      "stain": true,
+      "ours": 1.0,
+      "opencv": 0.9,
+      "ms": 85.55295830592513
+    },
+    "0.3": {
+      "tilt": 0.3,
+      "stain": false,
+      "ours": 0.975,
+      "opencv": 0.85,
+      "ms": 85.03370871767402
+    },
+    "0.3-stain": {
+      "tilt": 0.3,
+      "stain": true,
+      "ours": 0.925,
+      "opencv": 0.725,
+      "ms": 87.54243701696396
+    }
+  }
+}

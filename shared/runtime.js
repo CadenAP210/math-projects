@@ -80,15 +80,18 @@ export function trackRuntime(runtime, element, readyText) {
  * image tiles, parallel random walks) can run on all of them. The page's main runtime is passed in as
  * `primary`; the extra workers start downloading only once it is ready, so the page's first answer isn't
  * delayed by them. Each worker loads its own copy of Python, about 30 MB of memory apiece.
+ *
+ * With `sharePrimary: false` the pool never sends work to the primary, so long batches can't make the
+ * page's interactive calls (drags, sliders) wait behind them; the pool then starts `size` workers of its own.
  */
 export class PyPool {
   static defaultSize() {
     return Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 2) - 1));
   }
 
-  constructor({ files, entry, packages = ["numpy"], primary, size = PyPool.defaultSize() }) {
+  constructor({ files, entry, packages = ["numpy"], primary, size = PyPool.defaultSize(), sharePrimary = true }) {
     this.size = size;
-    this.workers = [primary];
+    this.workers = sharePrimary ? [primary] : [];
     this.ready = [];
     this.idle = [];
     this.queue = [];
@@ -102,10 +105,10 @@ export class PyPool {
         },
         () => {},
       );
-    join(primary);
+    if (sharePrimary) join(primary);
     primary.ready.then(
       () => {
-        for (let i = 1; i < size; i++) {
+        for (let i = sharePrimary ? 1 : 0; i < size; i++) {
           const rt = new PyRuntime({ files, entry, packages });
           this.workers.push(rt);
           join(rt);
