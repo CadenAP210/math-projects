@@ -1,0 +1,279 @@
+{
+  "leapfrog": {
+    "energy": [
+      {
+        "eps": 0.4,
+        "leapfrog": 2.238353284581918,
+        "euler": 80283.51558035532
+      },
+      {
+        "eps": 0.2,
+        "leapfrog": 0.5610331848752814,
+        "euler": 4753.117899445848
+      },
+      {
+        "eps": 0.1,
+        "leapfrog": 0.1394097262096352,
+        "euler": 251.80287977498628
+      },
+      {
+        "eps": 0.05,
+        "leapfrog": 0.03512192946882475,
+        "euler": 35.35412097550114
+      },
+      {
+        "eps": 0.025,
+        "leapfrog": 0.00878464497742204,
+        "euler": 9.742811929024052
+      }
+    ],
+    "reversibility_max": 6.661338147750939e-15,
+    "det_leapfrog": 0.9999999998195455,
+    "det_euler": 1.2418256515398785
+  },
+  "comparison": [
+    {
+      "target": "Gaussian, \u03c1 = 0.95",
+      "method": "Random-walk Metropolis",
+      "key": "rwm",
+      "draws": 40000,
+      "min_ess": 939.0827278003648,
+      "median_ess": 947.5601855577399,
+      "rhat_max": 1.0031572928823367,
+      "seconds": 0.12798733357340097,
+      "grads": 40000,
+      "ess_per_s": 7337.309885136399,
+      "ess_per_1000_grads": 23.477068195009117,
+      "step_size": 1.0100649442817669,
+      "accept": 0.2291097992413452,
+      "divergences": 0
+    },
+    {
+      "target": "Gaussian, \u03c1 = 0.95",
+      "method": "HMC, L = 20",
+      "key": "hmc",
+      "draws": 4000,
+      "min_ess": 14408.23996531185,
+      "median_ess": 14408.23996531185,
+      "rhat_max": 1.0179312560091054,
+      "seconds": 0.2702698754146695,
+      "grads": 80000,
+      "ess_per_s": 53310.565756563075,
+      "ess_per_1000_grads": 180.10299956639813,
+      "step_size": 0.18761322451225304,
+      "accept": 0.955739960592978,
+      "divergences": 0
+    },
+    {
+      "target": "Gaussian, \u03c1 = 0.95",
+      "method": "NUTS",
+      "key": "nuts",
+      "draws": 4000,
+      "min_ess": 735.0241200010045,
+      "median_ess": 742.6559084682372,
+      "rhat_max": 1.0079946854363786,
+      "seconds": 0.4760433752089739,
+      "grads": 36966,
+      "ess_per_s": 1544.0276207569175,
+      "ess_per_1000_grads": 19.88378834607489,
+      "step_size": 0.21223434140325145,
+      "accept": 0.9395708109542917,
+      "divergences": 0
+    },
+    {
+      "target": "Banana",
+      "method": "Random-walk Metropolis",
+      "key": "rwm",
+      "draws": 40000,
+      "min_ess": 2191.3075504666017,
+      "median_ess": 2429.1486935491657,
+      "rhat_max": 1.002187198273772,
+      "seconds": 0.12885741610080004,
+      "grads": 40000,
+      "ess_per_s": 17005.67663682181,
+      "ess_per_1000_grads": 54.78268876166504,
+      "step_size": 1.5012037467867494,
+      "accept": 0.28389198413235117,
+      "divergences": 0
+    },
+    {
+      "target": "Banana",
+      "method": "HMC, L = 20",
+      "key": "hmc",
+      "draws": 4000,
+      "min_ess": 1220.4831426096523,
+      "median_ess": 1754.1350007169708,
+      "rhat_max": 1.0046346706074907,
+      "seconds": 0.27824679017066956,
+      "grads": 80000,
+      "ess_per_s": 4386.333232671035,
+      "ess_per_1000_grads": 15.256039282620655,
+      "step_size": 0.27289762136699036,
+      "accept": 0.9572932344547863,
+      "divergences": 2
+    },
+    {
+      "target": "Banana",
+      "method": "NUTS",
+      "key": "nuts",
+      "draws": 4000,
+      "min_ess": 510.945746398431,
+      "median_ess": 647.8507533374511,
+      "rhat_max": 1.0078293187264236,
+      "seconds": 0.3188065439462662,
+      "grads": 24347,
+      "ess_per_s": 1602.6827431890774,
+      "ess_per_1000_grads": 20.98598375152713,
+      "step_size": 0.40399772206916407,
+      "accept": 0.8998915714349346,
+      "divergences": 9
+    },
+    {
+      "target": "100-D Gaussian",
+      "method": "Random-walk Metropolis",
+      "key": "rwm",
+      "draws": 160000,
+      "min_ess": 384.43775463185693,
+      "median_ess": 510.4124486097122,
+      "rhat_max": 1.0188977537129627,
+      "seconds": 0.49679145868867636,
+      "grads": 160000,
+      "ess_per_s": 773.841312905446,
+      "ess_per_1000_grads": 2.402735966449106,
+      "step_size": 0.2639744459314015,
+      "accept": 0.1933642090137167,
+      "divergences": 0
+    },
+    {
+      "target": "100-D Gaussian",
+      "method": "HMC, L = 20",
+      "key": "hmc",
+      "draws": 4000,
+      "min_ess": 711.1649948951975,
+      "median_ess": 2772.8037398600272,
+      "rhat_max": 1.0099430538140413,
+      "seconds": 0.24137904215604067,
+      "grads": 80000,
+      "ess_per_s": 2946.2582523443,
+      "ess_per_1000_grads": 8.88956243618997,
+      "step_size": 0.40019969191402593,
+      "accept": 0.8709857456252531,
+      "divergences": 0
+    },
+    {
+      "target": "100-D Gaussian",
+      "method": "NUTS",
+      "key": "nuts",
+      "draws": 4000,
+      "min_ess": 4252.966686914968,
+      "median_ess": 5068.6916348525865,
+      "rhat_max": 1.0062199217248107,
+      "seconds": 0.5099759167060256,
+      "grads": 38216,
+      "ess_per_s": 8339.544177664728,
+      "ess_per_1000_grads": 111.2875938589849,
+      "step_size": 0.43988781335966975,
+      "accept": 0.8626926075152055,
+      "divergences": 0
+    },
+    {
+      "target": "German credit, 49-D",
+      "method": "Random-walk Metropolis",
+      "key": "rwm",
+      "draws": 160000,
+      "min_ess": 117.50351703536984,
+      "median_ess": 446.65315127821583,
+      "rhat_max": 1.0426777701482512,
+      "seconds": 31.680920958518982,
+      "grads": 160000,
+      "ess_per_s": 3.7089678418509866,
+      "ess_per_1000_grads": 0.7343969814710615,
+      "step_size": 0.2563711003411519,
+      "accept": 0.23363257899902626,
+      "divergences": 0
+    },
+    {
+      "target": "German credit, 49-D",
+      "method": "HMC, L = 20",
+      "key": "hmc",
+      "draws": 4000,
+      "min_ess": 1652.3697479487416,
+      "median_ess": 7922.934193432312,
+      "rhat_max": 1.0109930690738542,
+      "seconds": 15.655374916270375,
+      "grads": 80000,
+      "ess_per_s": 105.54648207316075,
+      "ess_per_1000_grads": 20.65462184935927,
+      "step_size": 0.1708225662799211,
+      "accept": 0.942542254587228,
+      "divergences": 0
+    },
+    {
+      "target": "German credit, 49-D",
+      "method": "NUTS",
+      "key": "nuts",
+      "draws": 4000,
+      "min_ess": 2699.365896648998,
+      "median_ess": 4542.559110275982,
+      "rhat_max": 1.0035433568407799,
+      "seconds": 22.428610041737556,
+      "grads": 105936,
+      "ess_per_s": 120.35368627952107,
+      "ess_per_1000_grads": 25.48110082171309,
+      "step_size": 0.18492051099448767,
+      "accept": 0.9292243921159027,
+      "divergences": 0
+    }
+  ],
+  "funnel": {
+    "centred": {
+      "divergences": 5,
+      "per_chain_divergences": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "v_q01": -2.5990651369858244,
+      "v_sd": 2.2353806665342604,
+      "rhat_v": 1.031717967882621,
+      "ess_v": 134.77886061211382,
+      "step_size": [
+        0.05871417433018346,
+        0.02259717977696072,
+        0.10520560708121458,
+        0.030201470871527074
+      ]
+    },
+    "noncentred": {
+      "divergences": 0,
+      "per_chain_divergences": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "v_q01": -7.073028707384103,
+      "v_sd": 3.0301436931626466,
+      "rhat_v": 1.0009555808898178,
+      "ess_v": 15247.779917286838,
+      "step_size": [
+        0.6965069335681556,
+        0.7269893443153604,
+        0.6132269009871943,
+        0.6879604432830657
+      ]
+    },
+    "exact": {
+      "v_q01": -7.000400006984816,
+      "v_sd": 3.0041664539666697
+    }
+  },
+  "credit": {
+    "seconds": 41.62957558315247,
+    "divergences": 0,
+    "grads_per_draw": 23.752,
+    "rhat_max": 1.0022433929479964,
+    "ess_bulk_min": 2320.436357088076
+  }
+}

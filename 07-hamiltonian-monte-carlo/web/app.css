@@ -1,0 +1,613 @@
+/* Hamiltonian Monte Carlo: worked on an engineer's computation pad. Green ruled paper, graphite, a blue
+   pencil for what the sampler keeps and a red one for what it throws away. */
+
+:root {
+  --pad: #e8eedb;
+  --pad-deep: #dfe7cf;
+  --rule: #c5d3b0;
+  --rule-strong: #a9bd92;
+  --graphite: #2a2e2b;
+  --graphite-soft: #565d55;
+  --blue: #24529e;
+  --blue-soft: #c9d6ee;
+  --red: #bf3326;
+  --red-soft: #f1cfc8;
+  --sheet: #f3f6ec;
+  --focus: #24529e;
+  --chain-1: #24529e;
+  --chain-2: #bf3326;
+  --chain-3: #6b7d2a;
+  --chain-4: #8a5a12;
+  --head: "Sofia Sans Condensed", "Arial Narrow", sans-serif;
+  --text: "Sofia Sans", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --pad: #17201a;
+    --pad-deep: #121914;
+    --rule: #26342a;
+    --rule-strong: #34493a;
+    --graphite: #dfe6d6;
+    --graphite-soft: #a8b3a2;
+    --blue: #8fb1f5;
+    --blue-soft: #263655;
+    --red: #ff8f7d;
+    --red-soft: #4a2622;
+    --sheet: #1c2620;
+    --focus: #8fb1f5;
+    --chain-1: #8fb1f5;
+    --chain-2: #ff8f7d;
+    --chain-3: #b9cf63;
+    --chain-4: #e2b264;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --pad: #17201a;
+  --pad-deep: #121914;
+  --rule: #26342a;
+  --rule-strong: #34493a;
+  --graphite: #dfe6d6;
+  --graphite-soft: #a8b3a2;
+  --blue: #8fb1f5;
+  --blue-soft: #263655;
+  --red: #ff8f7d;
+  --red-soft: #4a2622;
+  --sheet: #1c2620;
+  --focus: #8fb1f5;
+  --chain-1: #8fb1f5;
+  --chain-2: #ff8f7d;
+  --chain-3: #b9cf63;
+  --chain-4: #e2b264;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--pad);
+  /* The pad's ruling: a fine 5 mm grid with every fifth line heavier. */
+  background-image:
+    linear-gradient(var(--rule-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule-strong) 1px, transparent 1px),
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background-position: -1px -1px;
+  color: var(--graphite);
+  font: 400 1.0625rem/1.6 var(--text);
+  font-variant-numeric: lining-nums;
+}
+
+.wrap {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+a {
+  color: inherit;
+}
+
+code {
+  font-size: 0.92em;
+}
+
+/* Masthead: the title is lettered large across the top of the sheet. */
+
+.masthead {
+  padding-top: 1.5rem;
+  padding-bottom: 2rem;
+}
+
+.back {
+  font-size: 0.9375rem;
+  color: var(--graphite-soft);
+  text-decoration: none;
+}
+
+.back::before {
+  content: "← ";
+}
+
+.back:hover {
+  color: var(--graphite);
+}
+
+h1 {
+  margin: 0.6rem 0 0.9rem;
+  padding-bottom: 0.4rem;
+  font: 800 clamp(2.75rem, 8.5vw, 6rem) / 0.92 var(--head);
+  letter-spacing: -0.01em;
+  border-bottom: 3px double var(--graphite);
+  max-width: max-content;
+}
+
+.lede {
+  max-width: 40em;
+  margin: 0;
+  font-size: 1.1875rem;
+  color: var(--graphite-soft);
+}
+
+.runtime {
+  margin: 1rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--graphite-soft);
+}
+
+.runtime[data-state="failed"] {
+  color: var(--red);
+  font-weight: 600;
+}
+
+main > .wrap + .wrap {
+  margin-top: 4.5rem;
+}
+
+.sheet-head {
+  border-bottom: 1.5px solid var(--graphite);
+  margin-bottom: 0.9rem;
+}
+
+h2 {
+  margin: 0 0 0.3rem;
+  font: 800 clamp(1.9rem, 4.6vw, 2.75rem) / 1 var(--head);
+}
+
+.intro {
+  max-width: 42em;
+  margin: 0 0 1.5rem;
+  color: var(--graphite-soft);
+}
+
+.sheet {
+  margin: 0;
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  box-shadow: 0 1px 0 var(--rule-strong), 0 10px 22px -18px rgb(20 40 20 / 0.6);
+}
+
+figure.sheet {
+  padding: 0.75rem;
+}
+
+figcaption {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--graphite-soft);
+}
+
+figcaption b {
+  display: block;
+  color: var(--graphite);
+  font: 700 1.05rem/1.2 var(--head);
+}
+
+/* Controls */
+
+button,
+.chips label {
+  min-height: 2.75rem;
+  font: 600 0.9375rem/1.2 var(--text);
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 1rem;
+  border: 1.5px solid var(--graphite);
+  border-radius: 2px;
+  background: var(--graphite);
+  color: var(--pad);
+  cursor: pointer;
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--graphite);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 0.35rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chips legend {
+  width: 100%;
+}
+
+.chips label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.85rem;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--sheet);
+  cursor: pointer;
+}
+
+.chips input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.chips label:has(input:checked) {
+  border-color: var(--graphite);
+  background: var(--graphite);
+  color: var(--pad);
+}
+
+.chips label:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.field output {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  margin-left: 0.2em;
+}
+
+input[type="range"] {
+  width: 100%;
+  min-height: 1.75rem;
+  accent-color: var(--blue);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.hint {
+  margin: 0.6rem 0.25rem 0.1rem;
+  font-size: 0.875rem;
+  color: var(--graphite-soft);
+}
+
+.tally {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem 1rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tally dt {
+  color: var(--graphite-soft);
+}
+
+.tally dd {
+  margin: 0;
+}
+
+.tally .bad {
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* Hero */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.plane-sheet {
+  padding: 0.6rem;
+}
+
+.plane-sheet canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.controls {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.energy {
+  padding: 0.9rem 1rem;
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+}
+
+.energy-title {
+  margin: 0 0 0.5rem;
+  font: 700 1.05rem/1.2 var(--head);
+}
+
+.energy-bar {
+  position: relative;
+  display: flex;
+  height: 1.1rem;
+  background: var(--pad-deep);
+  border: 1px solid var(--rule-strong);
+}
+
+.energy-bar span {
+  display: block;
+  height: 100%;
+}
+
+.energy-bar .u {
+  background: var(--graphite-soft);
+}
+
+.energy-bar .k {
+  background: var(--blue);
+}
+
+.energy-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin: 0.45rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--graphite-soft);
+}
+
+.key {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.35rem;
+  vertical-align: -0.08rem;
+}
+
+.key.u {
+  background: var(--graphite-soft);
+}
+
+.key.k {
+  background: var(--blue);
+}
+
+.energy-note {
+  margin: 0.45rem 0 0;
+  min-height: 2.9em;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.energy-note .bad {
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* Phase space */
+
+.phase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(16rem, 0.9fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.phase-grid canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.phase-side {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.proof {
+  font-size: 0.9375rem;
+}
+
+.proof p {
+  margin: 0 0 0.5rem;
+}
+
+.matrix {
+  display: grid;
+  justify-content: start;
+  padding-left: 1rem;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+
+.reverse-out {
+  margin: 0;
+  min-height: 1.6em;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Credit */
+
+.credit-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem 1.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.credit-hint {
+  max-width: 42em;
+  margin: 0 0 0.5rem;
+  font-size: 0.9375rem;
+  color: var(--graphite-soft);
+}
+
+.credit-status {
+  min-height: 1.6em;
+  margin: 0 0 1rem;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.credit-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.traces canvas {
+  display: block;
+  width: 100%;
+  height: 26rem;
+}
+
+.forest canvas {
+  display: block;
+  width: 100%;
+  height: 52rem;
+}
+
+/* Speed */
+
+.bars canvas {
+  display: block;
+  width: 100%;
+  height: 22rem;
+}
+
+/* Funnel */
+
+.funnel-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(16rem, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.funnel-body canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.2;
+}
+
+.funnel-side {
+  display: grid;
+  gap: 1rem;
+}
+
+.param-note {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--graphite-soft);
+  min-height: 4.8em;
+}
+
+.foot {
+  margin-top: 4.5rem;
+  padding-bottom: 3rem;
+  font-size: 0.9375rem;
+  color: var(--graphite-soft);
+}
+
+.foot p {
+  max-width: 44em;
+  margin: 0;
+  padding-top: 1.25rem;
+  border-top: 3px double var(--graphite-soft);
+}
+
+@media (max-width: 64rem) {
+  .phase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .phase-side {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 52rem) {
+  .hero,
+  .credit-body,
+  .funnel-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .forest canvas {
+    height: 48rem;
+  }
+}
+
+@media (max-width: 34rem) {
+  .phase-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}

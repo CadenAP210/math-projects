@@ -1,0 +1,13 @@
+[project]
+name = "hmc"
+version = "0.1.0"
+description = "Random-walk Metropolis, Hamiltonian Monte Carlo and NUTS from scratch, with ESS and R-hat diagnostics."
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "matplotlib>=3.7", "scipy>=1.10", "arviz>=1.0"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "../01-autodiff-engine"]
+testpaths = ["tests"]

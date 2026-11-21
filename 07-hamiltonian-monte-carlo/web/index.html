@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hamiltonian Monte Carlo</title>
+    <meta
+      name="description"
+      content="A sampler that sends a frictionless particle across a probability distribution: random-walk Metropolis, HMC and NUTS from scratch, with ESS and R-hat, a real Bayesian posterior and Neal's funnel."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;700;800&family=Sofia+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="wrap masthead">
+      <a class="back" href="../../index.html">All projects</a>
+      <h1>Hamiltonian Monte Carlo</h1>
+      <p class="lede">
+        To draw samples from a probability distribution, turn it into a landscape: low ground where the
+        probability is high. Put a frictionless puck down, flick it in a random direction, and let physics carry it.
+        It slides along the valleys, so where it stops is a fair draw from far away, not a small step from where it
+        started.
+      </p>
+      <p class="runtime" id="runtime" role="status">Starting Python…</p>
+    </header>
+
+    <main>
+      <section class="wrap hero" aria-labelledby="hero-title">
+        <h2 id="hero-title" class="sr-only">Watch the sampler</h2>
+        <div class="sheet plane-sheet">
+          <canvas id="plane" tabindex="0" aria-describedby="plane-help"
+            aria-label="A contour map of the target distribution with the sampler's trajectories drawn on it"></canvas>
+          <p id="plane-help" class="hint">Drag anywhere on the map to flick the puck yourself: where you press is
+            its position, the drag is its momentum.</p>
+        </div>
+        <div class="controls">
+          <fieldset class="chips">
+            <legend>Distribution</legend>
+            <label><input type="radio" name="target" value="gaussian" checked /><span>Narrow ridge</span></label>
+            <label><input type="radio" name="target" value="banana" /><span>Banana</span></label>
+            <label><input type="radio" name="target" value="funnel" /><span>Funnel</span></label>
+          </fieldset>
+          <fieldset class="chips">
+            <legend>Sampler</legend>
+            <label><input type="radio" name="method" value="rwm" /><span>Random walk</span></label>
+            <label><input type="radio" name="method" value="hmc" checked /><span>HMC</span></label>
+            <label><input type="radio" name="method" value="nuts" /><span>NUTS</span></label>
+          </fieldset>
+          <label class="field" id="steps-field"><span>Leapfrog steps per trajectory <output id="steps-out"></output></span>
+            <input id="steps" type="range" min="2" max="60" step="1" value="20" /></label>
+          <div class="row">
+            <button id="run" type="button">Draw 150 samples</button>
+            <button id="clear" type="button" class="ghost">Clear</button>
+          </div>
+          <div class="energy" aria-live="off">
+            <p class="energy-title">Energy of a flick</p>
+            <div class="energy-bar" id="energy-bar" role="img" aria-label="Potential and kinetic energy">
+              <span class="u" id="bar-u"></span><span class="k" id="bar-k"></span>
+            </div>
+            <p class="energy-legend"><span><i class="key u"></i>potential U(q)</span><span><i class="key k"></i>kinetic
+                ½p²</span></p>
+            <p class="energy-note" id="energy-note">Drag on the map to flick the puck. As it slides downhill, height turns into speed and the total stays almost fixed.</p>
+          </div>
+          <dl class="tally" id="tally" aria-live="polite"></dl>
+        </div>
+      </section>
+
+      <section class="wrap phase" aria-labelledby="phase-title">
+        <div class="sheet-head">
+          <h2 id="phase-title">Why leapfrog, and not any integrator</h2>
+        </div>
+        <p class="intro">
+          The acceptance rule min(1, e<sup>−ΔH</sup>) is only correct if the integrator keeps two properties of
+          Hamilton's real flow: run it backwards and it retraces its path, and it squeezes no region of
+          phase space into a smaller one. Below, a disc of pendulum states, each a position and a momentum, is moved
+          step by step. The true flow shears the disc but keeps its area.
+        </p>
+        <div class="phase-grid">
+          <figure class="sheet">
+            <canvas id="phase-leapfrog" aria-label="The disc of states moved by leapfrog"></canvas>
+            <figcaption><b>Leapfrog</b><span id="phase-leapfrog-note"></span></figcaption>
+          </figure>
+          <figure class="sheet">
+            <canvas id="phase-euler" aria-label="The disc of states moved by Euler's method"></canvas>
+            <figcaption><b>Euler</b><span id="phase-euler-note"></span></figcaption>
+          </figure>
+          <div class="phase-side">
+            <label class="field"><span>Step size ε <output id="phase-eps-out"></output></span>
+              <input id="phase-eps" type="range" min="0.05" max="0.8" step="0.05" value="0.3" /></label>
+            <label class="field"><span>Steps <output id="phase-n-out"></output></span>
+              <input id="phase-n" type="range" min="0" max="60" step="1" value="20" /></label>
+            <div class="proof">
+              <p>Each leapfrog step is three shears. The momentum kick p ← p − (ε/2)∇U(q) changes p by an amount that
+                depends only on q; its Jacobian is</p>
+              <p class="matrix" aria-label="the matrix with rows I, 0 and minus epsilon over 2 times the Hessian, I">
+                <span>[ I &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 0 ]</span><span>[ −(ε/2)∇²U &nbsp; I ]</span></p>
+              <p>which is triangular with ones on the diagonal, so its determinant is 1. The drift q ← q + εM⁻¹p is
+                the same with the roles swapped. Euler updates q and p from the same old state, which is not a shear,
+                and its determinant on this pendulum is 1 + ε² cos q per step.</p>
+            </div>
+            <button id="reverse" type="button" class="ghost">Run forward, flip p, run back</button>
+            <p class="reverse-out" id="reverse-out" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap credit" aria-labelledby="credit-title">
+        <div class="sheet-head">
+          <h2 id="credit-title">A real posterior: 1,000 loans</h2>
+        </div>
+        <p class="intro">
+          The German credit data records 1,000 loan applicants: their checking account, savings, loan purpose,
+          job and so on, and whether they turned out to be a bad credit risk. A Bayesian logistic regression has
+          49 coefficients, so the sampler is exploring a 49-dimensional landscape. The figures below used the gradient from
+          the reverse-mode autodiff engine built in project 01. Four chains start from different random points; if they
+          agree, R̂ is close to 1.
+        </p>
+        <div class="credit-controls">
+          <fieldset class="chips">
+            <legend>Sampler</legend>
+            <label><input type="radio" name="credit-method" value="nuts" checked /><span>NUTS</span></label>
+            <label><input type="radio" name="credit-method" value="rwm" /><span>Random walk</span></label>
+          </fieldset>
+          <fieldset class="chips">
+            <legend>Gradient</legend>
+            <label><input type="radio" name="credit-grad" value="numpy" checked /><span>Derived by hand</span></label>
+            <label><input type="radio" name="credit-grad" value="autodiff" /><span>Autodiff, project 01</span></label>
+          </fieldset>
+          <button id="credit-run" type="button">Run four chains here</button>
+        </div>
+        <p class="credit-hint">In a browser, four chains of 500 draws take about 20 seconds with the hand-derived gradient and about
+          90 with autodiff, which builds a graph of Python objects for each of the roughly 100,000 gradients. The two
+          gradients agree to rounding error; the tests check it.</p>
+        <p class="credit-status" id="credit-status" aria-live="polite"></p>
+        <div class="credit-body">
+          <figure class="sheet traces">
+            <canvas id="traces" aria-label="Trace plots of three coefficients, one line per chain"></canvas>
+            <figcaption id="traces-caption"></figcaption>
+          </figure>
+          <figure class="sheet forest">
+            <canvas id="forest" aria-label="Posterior 90% intervals for every coefficient"></canvas>
+            <figcaption>90% posterior intervals on the log odds of bad credit, from <span id="forest-source"></span>.
+              Right of the line means riskier.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="wrap speed" aria-labelledby="speed-title">
+        <div class="sheet-head">
+          <h2 id="speed-title">Effective samples per second</h2>
+        </div>
+        <p class="intro">
+          Neighbouring draws from a Markov chain are correlated, so a thousand draws are worth fewer than a thousand
+          independent ones. The effective sample size counts how many independent draws they're worth, for the
+          worst-mixing coordinate. Each sampler ran four chains with its own warmup, measured by
+          <code>scripts/analyze.py</code>; the random walk got 10 to 40 times more iterations, since each is cheaper.
+        </p>
+        <figure class="sheet bars">
+          <canvas id="bars" aria-label="Effective samples per second for each sampler on four targets, log scale"></canvas>
+          <figcaption id="bars-caption"></figcaption>
+        </figure>
+      </section>
+
+      <section class="wrap funnel" aria-labelledby="funnel-title">
+        <div class="sheet-head">
+          <h2 id="funnel-title">Where it breaks: Neal's funnel</h2>
+        </div>
+        <p class="intro">
+          A scale parameter v ~ N(0, 3²) and nine values x<sub>i</sub> ~ N(0, e<sup>v</sup>): the shape of every
+          hierarchical model with few data. At the top the funnel is 20 units wide; at v = −6 it is 0.05. A step size
+          tuned for the mouth flies straight out of the neck, the energy blows up, and the trajectory is
+          thrown away. The chain learns to stay out. Its draws look fine and are wrong.
+        </p>
+        <div class="funnel-body">
+          <figure class="sheet">
+            <canvas id="funnel" aria-label="Draws of v against x1, with divergent transitions marked"></canvas>
+            <figcaption id="funnel-caption"></figcaption>
+          </figure>
+          <div class="funnel-side">
+            <fieldset class="chips">
+              <legend>Parameterisation</legend>
+              <label><input type="radio" name="param" value="centred" checked /><span>Centred</span></label>
+              <label><input type="radio" name="param" value="noncentred" /><span>Non-centred</span></label>
+            </fieldset>
+            <p class="param-note" id="param-note"></p>
+            <button id="funnel-run" type="button">Run four chains here</button>
+            <dl class="tally" id="funnel-tally" aria-live="polite"></dl>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <p>
+        Everything above runs the Python in this project's <code>hmc/</code> folder, in your browser through Pyodide:
+        leapfrog, random-walk Metropolis, HMC with dual-averaging step size and a learned mass matrix, the No-U-Turn
+        sampler, and effective sample size and R̂ computed the way Stan and ArviZ do (they agree to machine
+        precision). The README lists the tests and measurements.
+      </p>
+    </footer>
+  </body>
+</html>
