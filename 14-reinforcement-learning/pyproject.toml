@@ -1,0 +1,13 @@
+[project]
+name = "rl"
+version = "0.1.0"
+description = "Reinforcement learning from the Bellman equation: dynamic programming, TD control, policy gradients and PPO"
+requires-python = ">=3.10"
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+dev = ["pytest", "matplotlib"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

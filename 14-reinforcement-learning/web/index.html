@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Learning from Bellman</title>
+    <meta
+      name="description"
+      content="Reinforcement learning from the Bellman equation: value iteration on a maze you can edit, Q-learning against SARSA on the cliff, policy gradients and PPO on CartPole, and Baird's counterexample. All running in your browser."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=Gelasio:ital,wght@0,400..700;1,400..700&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 26 projects</a>
+      <span class="tag">Project 14: Probability, optimization and dynamic programming</span>
+    </header>
+
+    <main>
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="hero-text">
+          <h1 id="title">Learning from Bellman</h1>
+          <p class="lede">
+            One equation, and the algorithms that grow out of it. The value of a state is the best you can
+            do from there: the reward now, plus γ times the value of wherever you end up.
+          </p>
+          <p class="equation" aria-label="V star of s equals the max over a of the sum over s prime of P of s prime given s and a, times r plus gamma V star of s prime">
+            V*(s) = max<sub>a</sub> Σ<sub>s′</sub> P(s′ | s, a) [ r + γ V*(s′) ]
+          </p>
+          <p class="runtime" id="runtime" role="status">Starting Python…</p>
+        </div>
+
+        <figure class="plate">
+          <canvas id="maze" class="maze" role="img" aria-label="A maze. Ink darkens where the value is high; arrows show the greedy policy."></canvas>
+          <figcaption>
+            Value iteration on a maze, one sweep at a time. Ink is value: it starts at the exits and soaks
+            backwards through the corridors. Arrows are the greedy policy; the yellow mouse follows it, slipping
+            sideways as often as you set. Click a square to repaint it.
+          </figcaption>
+
+          <div class="controls">
+            <label class="slider">
+              <span>Discount γ <output id="gamma-out">0.90</output></span>
+              <input id="gamma" type="range" min="0.5" max="0.99" step="0.01" value="0.9" />
+            </label>
+            <label class="slider">
+              <span>Slip probability <output id="slip-out">0.20</output></span>
+              <input id="slip" type="range" min="0" max="0.5" step="0.05" value="0.2" />
+            </label>
+          </div>
+          <div class="controls">
+            <fieldset class="chips">
+              <legend>Paint</legend>
+              <label><input type="radio" name="tool" value="#" checked /><span>Wall</span></label>
+              <label><input type="radio" name="tool" value="." /><span>Floor</span></label>
+              <label><input type="radio" name="tool" value="X" /><span>Pit −1</span></label>
+              <label><input type="radio" name="tool" value="g" /><span>Exit +½</span></label>
+              <label><input type="radio" name="tool" value="G" /><span>Exit +1</span></label>
+            </fieldset>
+            <fieldset class="chips">
+              <legend>After an exit</legend>
+              <label><input type="radio" name="process" value="continuing" checked /><span>Start again</span></label>
+              <label><input type="radio" name="process" value="episodic" /><span>Stop</span></label>
+            </fieldset>
+          </div>
+          <div class="buttons">
+            <button id="vi-play" type="button">Replay the sweeps</button>
+            <button id="vi-reset" type="button" class="secondary">Restore the maze</button>
+          </div>
+
+          <dl class="tally" id="vi-tally"></dl>
+          <canvas id="strip" class="chart strip" role="img" aria-label="Error of value iteration against sweep number, on a log scale, with the line gamma to the k."></canvas>
+          <p class="note" id="strip-caption">
+            The recorder strip: ‖V<sub>k</sub> − V*‖<sub>∞</sub> after each sweep, on a log scale. The dashed line
+            falls by exactly γ per sweep.
+          </p>
+        </figure>
+      </section>
+
+      <section class="wrap" aria-labelledby="proof-title">
+        <h2 id="proof-title">Why it has to converge</h2>
+        <div class="two">
+          <div class="prose">
+            <p>
+              Write the right-hand side of Bellman's equation as an operator T acting on a whole value function.
+              Take any two value functions V and U. In every state s,
+            </p>
+            <ol class="proof">
+              <li>
+                <span>|TV(s) − TU(s)| ≤ max<sub>a</sub> γ |Σ<sub>s′</sub> P(s′|s,a) (V(s′) − U(s′))|</span>
+                <em>a max moves by at most the largest change among its terms</em>
+              </li>
+              <li>
+                <span>≤ γ max<sub>a</sub> Σ<sub>s′</sub> P(s′|s,a) |V(s′) − U(s′)|</span>
+                <em>the triangle inequality</em>
+              </li>
+              <li>
+                <span>≤ γ ‖V − U‖<sub>∞</sub></span>
+                <em>probabilities are weights that sum to at most 1</em>
+              </li>
+            </ol>
+            <p>
+              So T shrinks every distance by a factor of γ. Banach's fixed-point theorem then says there is exactly
+              one V* with TV* = V*, and that V<sub>k+1</sub> = TV<sub>k</sub> reaches it from anywhere, with error at
+              most γ<sup>k</sup> times the first. That is the dashed line in the strip above.
+            </p>
+            <p>
+              When exits stop the process, some probability drains out of the maze each sweep and the solid line
+              falls faster than γ. When it starts again, nothing drains and the two lines become parallel.
+            </p>
+          </div>
+          <figure>
+            <canvas id="ratios" class="chart" role="img" aria-label="Histogram of contraction ratios, all below gamma."></canvas>
+            <div class="buttons">
+              <button id="ratio-run" type="button">Test 2,000 random pairs on this maze</button>
+            </div>
+            <figcaption id="ratio-caption">
+              The inequality, checked: ‖TV − TU‖<sub>∞</sub> / ‖V − U‖<sub>∞</sub> for random pairs of value functions.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="wrap" aria-labelledby="cliff-title">
+        <h2 id="cliff-title">Two ways to learn by walking</h2>
+        <p class="prose">
+          Without the transition probabilities there is no T to apply, so learn from samples instead: after each step,
+          nudge Q(s, a) toward r + γ × (an estimate of what comes next). Q-learning uses the best next action,
+          max<sub>a′</sub> Q(s′, a′); SARSA uses the action it actually takes next. Both explore 10% of the time.
+          On Sutton and Barto's cliff, that one difference decides where they walk.
+        </p>
+        <div class="two wide-left">
+          <figure>
+            <canvas id="cliff" class="cliff" role="img" aria-label="Two cliff-walking boards, Q-learning above and SARSA below, with each agent's recent path."></canvas>
+            <div class="controls">
+              <fieldset class="chips">
+                <legend>Show</legend>
+                <label><input type="radio" name="cliff-view" value="live" checked /><span>Two agents learning now</span></label>
+                <label><input type="radio" name="cliff-view" value="visits" /><span>Where 20 trained agents walk</span></label>
+              </fieldset>
+              <div class="buttons">
+                <button id="cliff-pause" type="button" class="secondary">Pause</button>
+                <button id="cliff-restart" type="button" class="secondary">Start over</button>
+              </div>
+            </div>
+            <dl class="tally" id="cliff-tally"></dl>
+          </figure>
+          <figure>
+            <canvas id="cliff-curve" class="chart" role="img" aria-label="Return per episode for Q-learning, SARSA and expected SARSA, mean of 20 seeds with 95% bands."></canvas>
+            <figcaption id="cliff-caption">
+              Return per episode, averaged over 10 episodes: the mean of 20 seeds with its 95% band. Dots are the two
+              agents on the left.
+            </figcaption>
+          </figure>
+        </div>
+        <p class="note prose">
+          Q-learning learns the shortest path, along the edge, but its 10% random steps keep tipping it over: it is
+          learning the value of a policy it never quite follows. SARSA learns the value of what it actually does,
+          including the stumbles, so it keeps a row away. Run policy iteration on the same problem and it finds the
+          edge path, worth −13, in <span id="pi-iters">12</span> improvements.
+        </p>
+      </section>
+
+      <section class="wrap" aria-labelledby="cart-title">
+        <h2 id="cart-title">Balancing a pole by gradient ascent</h2>
+        <div class="two">
+          <div class="prose">
+            <p>
+              Now the state is continuous and the policy is a neural network: π<sub>θ</sub>(a|s), two layers of
+              64, whose gradients come from the autodiff engine built in project 01. The policy-gradient theorem says
+              which way to move θ:
+            </p>
+            <p class="display-math">∇J(θ) = E[ Σ<sub>t</sub> ∇ log π<sub>θ</sub>(a<sub>t</sub>|s<sub>t</sub>) · (G<sub>t</sub> − b(s<sub>t</sub>)) ]</p>
+            <p>
+              Make the actions that came before high returns G<sub>t</sub> more likely. The baseline b(s) is any
+              function of the state; it cannot change the average, because Σ<sub>a</sub> π(a|s) ∇log π(a|s) =
+              ∇Σ<sub>a</sub> π = 0, but it cuts the noise. That is REINFORCE. PPO, the stretch goal, reuses each batch
+              for several steps and clips the probability ratio to [0.8, 1.2] so no step moves the policy too far.
+            </p>
+          </div>
+          <figure>
+            <canvas id="cart" class="cart" role="img" aria-label="A cart on a rail balancing a pole."></canvas>
+            <div class="controls">
+              <fieldset class="chips">
+                <legend>Policy</legend>
+                <label><input type="radio" name="policy" value="trained" checked /><span>Trained with PPO</span></label>
+                <label><input type="radio" name="policy" value="untrained" /><span>Untrained</span></label>
+                <label><input type="radio" name="policy" value="live" disabled /><span>Training now</span></label>
+              </fieldset>
+              <div class="buttons">
+                <button id="nudge" type="button" class="secondary">Nudge the pole</button>
+              </div>
+            </div>
+            <dl class="tally" id="cart-tally"></dl>
+          </figure>
+        </div>
+        <div class="two">
+          <figure>
+            <canvas id="cart-curve" class="chart" role="img" aria-label="CartPole learning curves for REINFORCE, PPO, and PPO with the termination bug, 20 seeds each."></canvas>
+            <figcaption id="cart-caption">
+              Episode return against environment steps, mean of 20 seeds with 95% bands. 500 is the time limit.
+            </figcaption>
+          </figure>
+          <div>
+            <div class="controls">
+              <fieldset class="chips">
+                <legend>Train a new policy here</legend>
+                <label><input type="radio" name="method" value="ppo" checked /><span>PPO</span></label>
+                <label><input type="radio" name="method" value="reinforce" /><span>REINFORCE</span></label>
+              </fieldset>
+              <div class="buttons">
+                <button id="train" type="button">Train from scratch</button>
+              </div>
+            </div>
+            <p class="note" id="train-note">
+              Training runs in a second Python worker. Its learning curve is drawn in ink on the chart, and the cart
+              switches to the policy as it learns.
+            </p>
+            <aside class="pitfall">
+              <h3>Falling is only bad because the rewards stop</h3>
+              <p>
+                CartPole pays +1 every step, failure included. The only signal that falling is bad is that a fallen
+                pole has no future: its value is 0. Bootstrap from the value network at the fallen state instead,
+                treating a fall like the 500-step time limit, and that signal blurs. The grey dashed curve is PPO with
+                that one-line bug: <span id="bug-solved">—</span>.
+              </p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap" aria-labelledby="baird-title">
+        <h2 id="baird-title">When bootstrapping explodes</h2>
+        <p class="prose">
+          Combine three reasonable ideas: approximate values with features, learn from your own estimates
+          (bootstrapping), and learn about one policy while following another (off-policy). Together they can
+          diverge. Baird's counterexample has seven states, eight weights and no rewards at all, so the right answer
+          is v ≡ 0 and the features can represent it exactly. Off-policy TD still sends the weights to infinity.
+        </p>
+        <div class="three">
+          <figure>
+            <canvas id="baird-diagram" class="diagram" role="img" aria-label="Baird's seven-state problem."></canvas>
+            <figcaption>
+              The behaviour policy takes the dashed action (to one of the top six) 6 times in 7. The target policy
+              always takes the solid one, to the bottom state. γ = 0.99.
+            </figcaption>
+          </figure>
+          <figure>
+            <canvas id="baird" class="chart" role="img" aria-label="Value error against update number for off-policy TD on Baird's counterexample."></canvas>
+            <div class="controls">
+              <fieldset class="chips">
+                <legend>Bootstrap from</legend>
+                <label><input type="radio" name="K" value="0" checked /><span>Live weights</span></label>
+                <label><input type="radio" name="K" value="25" /><span>Copy, every 25</span></label>
+                <label><input type="radio" name="K" value="50" /><span>Every 50</span></label>
+                <label><input type="radio" name="K" value="100" /><span>Every 100</span></label>
+                <label><input type="radio" name="K" value="200" /><span>Every 200</span></label>
+              </fieldset>
+            </div>
+            <figcaption id="baird-caption">RMS value error, median of 20 seeds with the 10–90% range.</figcaption>
+          </figure>
+          <figure>
+            <canvas id="radius" class="chart" role="img" aria-label="Spectral radius of one target-network phase against the refresh interval."></canvas>
+            <figcaption id="radius-caption">
+              A target network freezes the bootstrap for K updates. Each phase is then a linear map, and its largest
+              eigenvalue decides everything: above 1 it diverges, below 1 it converges.
+            </figcaption>
+          </figure>
+        </div>
+        <p class="note prose" id="baird-note">
+          With a frozen copy, each phase is ordinary gradient descent on a least-squares fit, which converges. Run it
+          long enough and the fit is exact, so one phase is one Bellman step and the rate is γ: Banach again. That
+          only works because the features can represent the target. In Tsitsiklis and Van Roy's two-state example
+          they cannot, and a target network diverges too.
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer wrap">
+      Written in Python and NumPy, running in your browser through Pyodide. The policy networks are trained with
+      project 01's autodiff engine; Gymnasium is not used, CartPole is reimplemented from its equations.
+      <span id="test-count">40</span> tests check the code; the README has the proofs and every measured number.
+    </footer>
+  </body>
+</html>

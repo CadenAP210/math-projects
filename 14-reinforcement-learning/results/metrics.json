@@ -1,0 +1,104 @@
+{
+  "vi_rate": {
+    "0.5": 0.49304858894142706,
+    "0.8": 0.7958015267175572,
+    "0.9": 0.8998899889988999,
+    "0.95": 0.9500367792678096,
+    "0.99": 0.9899862733184815
+  },
+  "vi_rate_episodic": {
+    "0.5": 0.46490742281052577,
+    "0.8": 0.7530293154959665,
+    "0.9": 0.8453931559627169,
+    "0.95": 0.8921636266345949,
+    "0.99": 0.9597531714709052
+  },
+  "contraction": {
+    "gamma": 0.9,
+    "max_ratio": 0.900000000000136,
+    "pairs": 20000,
+    "violations": 0
+  },
+  "pi_vs_vi": {
+    "policy_iteration": 15,
+    "value_iteration_sweeps_to_1e-10": 182
+  },
+  "cliff": {
+    "q-learning": {
+      "online_return_last_100": -50.532500000000006,
+      "ci95": 3.3295839777903025,
+      "falls_last_50_per_episode": 0.354
+    },
+    "sarsa": {
+      "online_return_last_100": -27.101,
+      "ci95": 2.166739140037033,
+      "falls_last_50_per_episode": 0.047
+    },
+    "expected-sarsa": {
+      "online_return_last_100": -21.0305,
+      "ci95": 1.1337299975511668,
+      "falls_last_50_per_episode": 0.035
+    },
+    "policy_iteration": {
+      "iterations": 12,
+      "returns": [
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -13.0
+      ]
+    }
+  },
+  "cartpole": {
+    "reinforce": {
+      "final_greedy_return_mean": 493.6175,
+      "seeds_solved": 18,
+      "steps_to_475_median": 40000.0,
+      "seeds_reaching_475": 20,
+      "auc_mean_return": 435.4784
+    },
+    "ppo": {
+      "final_greedy_return_mean": 500.0,
+      "seeds_solved": 20,
+      "steps_to_475_median": 38000.0,
+      "seeds_reaching_475": 20,
+      "auc_mean_return": 438.72409999999996
+    },
+    "ppo-bug": {
+      "final_greedy_return_mean": 37.525,
+      "seeds_solved": 0,
+      "steps_to_475_median": 58000.0,
+      "seeds_reaching_475": 8,
+      "auc_mean_return": 165.65690000000004
+    },
+    "seconds": 87.14525198936462
+  },
+  "baseline": {
+    "variance_plain": 13231930.963608306,
+    "variance_baseline": 7144512.322590936,
+    "ratio": 1.8520411703635757,
+    "cosine_of_means": 0.9952834499409016,
+    "relative_mean_difference": 0.1047366138043335
+  },
+  "baird": {
+    "K=0": 8.224717424797917e+62,
+    "K=50": 31303255.744977683,
+    "K=100": 3.1669125812254356e-06,
+    "K=200": 0.16756468768436922,
+    "radius_K0": 1.0023925046420277,
+    "threshold_K": 77,
+    "radius_K_inf": 0.9899999999992992
+  },
+  "w_2w": {
+    "no_target": 4838949.584900192,
+    "target_every_20": 204.8707738507428
+  }
+}
