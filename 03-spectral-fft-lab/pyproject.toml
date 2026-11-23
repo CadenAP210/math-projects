@@ -1,0 +1,14 @@
+[project]
+name = "spectral"
+version = "0.1.0"
+description = "FFT from scratch, spectral differentiation, Kuramoto–Sivashinsky chaos, 2-D Navier–Stokes and a pitch tracker."
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "matplotlib>=3.7"]
+audio = ["sounddevice>=0.4"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

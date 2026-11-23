@@ -1,0 +1,568 @@
+/* Spectral methods lab.
+ *
+ * Risograph print: two translucent inks, fluorescent pink and blue, overprinted on cool paper. Overprinting
+ * is superposition, which is what a Fourier series is. Pink always means a positive value (or the real
+ * part, or the spectral method); blue a negative value (the imaginary part, or finite differences).
+ */
+
+:root {
+  --paper: #eff0f3;
+  --card: #fafafb;
+  --ink: #1b1f3b;
+  --ink-soft: #4a4f6a;
+  --ink-faint: #6e7390;
+  --rule: #d4d6e0;
+  --rule-strong: #a9adc0;
+  --pink: #d92a82;
+  --pink-soft: #f6c3dd;
+  --blue: #1f5fbf;
+  --blue-soft: #c3d5f2;
+  --yellow: #e9b70c;
+  --focus: #1f5fbf;
+  --display: "Bricolage Grotesque", system-ui, sans-serif;
+  --text: "Petrona", Georgia, serif;
+  --measure: 68ch;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #16171d;
+    --card: #1e2029;
+    --ink: #ebebf3;
+    --ink-soft: #b6b9cc;
+    --ink-faint: #8c90a8;
+    --rule: #33364a;
+    --rule-strong: #565a74;
+    --pink: #ff5fae;
+    --pink-soft: #5a2342;
+    --blue: #6aa6ff;
+    --blue-soft: #1f3354;
+    --yellow: #ffd84a;
+    --focus: #6aa6ff;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #16171d;
+  --card: #1e2029;
+  --ink: #ebebf3;
+  --ink-soft: #b6b9cc;
+  --ink-faint: #8c90a8;
+  --rule: #33364a;
+  --rule-strong: #565a74;
+  --pink: #ff5fae;
+  --pink-soft: #5a2342;
+  --blue: #6aa6ff;
+  --blue-soft: #1f3354;
+  --yellow: #ffd84a;
+  --focus: #6aa6ff;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--text);
+  font-variant-numeric: lining-nums;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.wrap {
+  width: min(1180px, 100% - 32px);
+  margin-inline: auto;
+}
+
+a {
+  color: var(--blue);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ type */
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  line-height: 1.02;
+  margin: 0;
+  color: var(--ink);
+}
+
+h1 {
+  font-size: clamp(2.8rem, 8vw, 6.6rem);
+  font-variation-settings: "opsz" 96, "wdth" 85;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+h1 .letter {
+  display: inline-block;
+  transition: font-weight 0.16s linear;
+}
+
+h1 .word {
+  white-space: nowrap;
+}
+
+h2 {
+  font-size: clamp(1.9rem, 4.4vw, 3rem);
+  font-weight: 700;
+  font-variation-settings: "opsz" 72, "wdth" 85;
+  letter-spacing: -0.015em;
+  margin-bottom: 18px;
+}
+
+h3 {
+  font-size: 1.25rem;
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+
+p {
+  margin: 0 0 14px;
+}
+
+.prose {
+  max-width: var(--measure);
+}
+
+.display-math {
+  font-size: 1.15rem;
+  padding: 10px 0 10px 18px;
+  border-left: 3px solid var(--pink);
+  overflow-x: auto;
+}
+
+sub,
+sup {
+  line-height: 0;
+}
+
+/* ------------------------------------------------------------------ frame */
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 0;
+  font-family: var(--display);
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+.back {
+  font-weight: 600;
+}
+
+section.wrap {
+  padding: 56px 0 24px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+  gap: 40px;
+  align-items: start;
+  padding-top: 24px !important;
+}
+
+.hero-text {
+  position: sticky;
+  top: 24px;
+}
+
+.lede {
+  font-size: 1.28rem;
+  line-height: 1.5;
+  margin-top: 22px;
+  max-width: 34ch;
+}
+
+.runtime {
+  font-size: 0.92rem;
+  color: var(--ink-faint);
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+  max-width: 40ch;
+}
+
+.runtime[data-state="failed"] {
+  color: var(--pink);
+}
+
+figure {
+  margin: 0;
+  min-width: 0;
+}
+
+figcaption,
+.note {
+  font-size: 0.93rem;
+  color: var(--ink-soft);
+  margin-top: 10px;
+  max-width: 62ch;
+}
+
+/* ------------------------------------------------------------------ canvases */
+
+canvas {
+  display: block;
+  width: 100%;
+}
+
+.waterfall {
+  height: min(62vh, 560px);
+  min-height: 320px;
+  background: var(--card);
+  border-radius: 3px;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+.chart {
+  height: 320px;
+  background: var(--card);
+  border-radius: 3px;
+}
+
+.chart.small {
+  height: 150px;
+  margin-top: 14px;
+}
+
+.chart.butterfly {
+  height: 460px;
+}
+
+.field {
+  aspect-ratio: 1;
+  background: var(--card);
+  border-radius: 3px;
+}
+
+.spectrogram {
+  height: 300px;
+  background: var(--card);
+  border-radius: 3px;
+}
+
+/* ------------------------------------------------------------------ grids */
+
+.fft-grid,
+.diff-grid,
+.alias-grid,
+.ns-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 22px;
+}
+
+.fft-grid {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+
+.ns-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+/* ------------------------------------------------------------------ controls */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  align-items: end;
+  margin-top: 14px;
+}
+
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+legend,
+.slider > span {
+  font-family: var(--display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chips legend {
+  width: 100%;
+}
+
+.chips label {
+  position: relative;
+}
+
+.chips input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.chips span {
+  display: inline-block;
+  font-family: var(--display);
+  font-size: 0.92rem;
+  font-weight: 550;
+  padding: 7px 13px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 999px;
+  min-height: 38px;
+  line-height: 1.4;
+}
+
+.chips input:checked + span {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.chips input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.slider {
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  flex: 1 1 200px;
+}
+
+.slider > span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.slider output {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--pink);
+  height: 28px;
+}
+
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.97rem;
+  min-height: 38px;
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--pink);
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+button {
+  font: 600 0.95rem var(--display);
+  padding: 9px 16px;
+  min-height: 42px;
+  border-radius: 999px;
+  border: 1.5px solid var(--pink);
+  background: var(--pink);
+  color: #fff;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--rule-strong);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+/* ------------------------------------------------------------------ readouts */
+
+.tally {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px 18px;
+  margin: 16px 0 0;
+}
+
+.tally div {
+  border-top: 2px solid var(--ink);
+  padding-top: 6px;
+}
+
+.tally dt {
+  font-family: var(--display);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.tally dd {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 650;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tally dd.pink {
+  color: var(--pink);
+}
+
+.tally dd.blue {
+  color: var(--blue);
+}
+
+.pitfall {
+  margin-top: 30px;
+  max-width: var(--measure);
+  padding: 16px 20px;
+  background: var(--card);
+  border-left: 4px solid var(--yellow);
+}
+
+#nyq-imag {
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ audio */
+
+.audio-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.note-read {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  min-height: 4.6rem;
+}
+
+.note-name {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 4.2rem;
+  line-height: 1;
+  font-variation-settings: "opsz" 96, "wdth" 75;
+  min-width: 2.4ch;
+}
+
+.cents {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cents.sharp {
+  color: var(--pink);
+}
+
+.cents.flat {
+  color: var(--blue);
+}
+
+.hz {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.footer {
+  border-top: 1px solid var(--rule);
+  margin-top: 56px;
+  padding: 22px 0 48px;
+  font-size: 0.93rem;
+  color: var(--ink-soft);
+}
+
+/* ------------------------------------------------------------------ narrow */
+
+@media (max-width: 980px) {
+  .hero,
+  .fft-grid,
+  .diff-grid,
+  .alias-grid,
+  .ns-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-text {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  section.wrap {
+    padding-top: 40px;
+  }
+
+  .chart {
+    height: 260px;
+  }
+
+  .chart.butterfly {
+    height: 400px;
+  }
+
+  .note-name {
+    font-size: 3.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  h1 .letter {
+    transition: none;
+  }
+}

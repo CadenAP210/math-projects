@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spectral Methods Lab</title>
+    <meta
+      name="description"
+      content="A fast Fourier transform written from scratch, used to solve the chaotic Kuramoto–Sivashinsky equation, 2-D Navier–Stokes, and to track the pitch of your voice."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Petrona:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 26 projects</a>
+      <span class="tag">Project 03: Fourier analysis, complex numbers and chaos</span>
+    </header>
+
+    <main>
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="hero-text">
+          <h1 id="title">Spectral methods lab</h1>
+          <p class="lede">
+            A fast Fourier transform written from scratch, and three things it makes possible: derivatives
+            accurate to the last digit, a chaotic flame front, and a pitch tracker you can sing into.
+          </p>
+          <p id="runtime" class="runtime" role="status">Starting Python</p>
+        </div>
+
+        <figure class="waterfall-fig">
+          <canvas id="ks" class="waterfall" aria-label="Space-time picture of the Kuramoto–Sivashinsky equation, scrolling as it is solved"></canvas>
+          <figcaption>
+            <p>
+              <strong>The Kuramoto–Sivashinsky equation</strong>, u<sub>t</sub> = −u u<sub>x</sub> − u<sub>xx</sub> −
+              u<sub>xxxx</sub>, models a wrinkling flame front. Each row is the front at one moment; time runs down.
+              Pink is above average, blue below. Click the picture to poke the front.
+            </p>
+          </figcaption>
+          <div class="controls ks-controls">
+            <label class="slider">
+              <span>Domain length L <output id="L-out">32π</output></span>
+              <input id="L" type="range" min="12" max="160" step="1" value="100" />
+            </label>
+            <fieldset class="chips" aria-label="What to show">
+              <legend>Show</legend>
+              <label><input type="radio" name="ks-view" value="u" checked /> <span>The front</span></label>
+              <label><input type="radio" name="ks-view" value="d" /> <span>Its twin's difference</span></label>
+            </fieldset>
+            <div class="buttons">
+              <button id="ks-pause" type="button" class="secondary">Pause</button>
+              <button id="ks-restart" type="button" class="secondary">Restart</button>
+            </div>
+          </div>
+          <dl id="ks-tally" class="tally"></dl>
+          <canvas id="sep" class="chart small" aria-label="Separation between twin solutions over time, on a log scale"></canvas>
+          <p class="note" id="sep-note">
+            A twin starts one part in a million away. Their separation grows exponentially: the slope of this line is
+            the largest Lyapunov exponent, the signature of chaos.
+          </p>
+        </figure>
+      </section>
+
+      <section class="wrap" aria-labelledby="fft-title">
+        <h2 id="fft-title">The fast Fourier transform</h2>
+        <div class="prose">
+          <p>
+            The discrete Fourier transform writes N samples as a sum of N complex waves:
+            X<sub>k</sub> = Σ x<sub>n</sub> e<sup>−2πikn/N</sup>. Done directly that is a matrix times a vector,
+            N² multiplications. Cooley and Tukey noticed that the even-numbered and odd-numbered samples each make a
+            half-length transform, and the two halves combine with one multiplication per pair:
+          </p>
+          <p class="display-math">X<sub>k</sub> = E<sub>k</sub> + w<sup>k</sup>O<sub>k</sub>, &nbsp; X<sub>k+N/2</sub> = E<sub>k</sub> − w<sup>k</sup>O<sub>k</sub>, &nbsp; w = e<sup>−2πi/N</sup></p>
+          <p>
+            Repeat the split until every piece has one sample, and the work is N per level for log₂ N levels. The
+            iterative version first shuffles the input into <em>bit-reversed order</em> (sample 1 = 001 goes to
+            100 = 4), so each level combines neighbours. Each crossing pair of lines below is one of those
+            combinations, a butterfly.
+          </p>
+        </div>
+
+        <div class="fft-grid">
+          <figure>
+            <canvas id="fly" class="chart butterfly" aria-label="Butterfly diagram of a 16-point FFT, showing each stage's values"></canvas>
+            <div class="controls">
+              <fieldset class="chips" aria-label="Input signal">
+                <legend>Input</legend>
+                <label><input type="radio" name="sig" value="pulse" checked /> <span>Pulse</span></label>
+                <label><input type="radio" name="sig" value="cosine" /> <span>Cosine</span></label>
+                <label><input type="radio" name="sig" value="chirp" /> <span>Chirp</span></label>
+                <label><input type="radio" name="sig" value="random" /> <span>Noise</span></label>
+              </fieldset>
+            </div>
+            <figcaption id="fly-caption">
+              Left column: the samples, reordered by bit reversal. Each stage to the right merges blocks twice as
+              long. The bars are the real (pink) and imaginary (blue) parts.
+            </figcaption>
+          </figure>
+          <figure>
+            <canvas id="bench" class="chart" aria-label="Runtime against N for the naive DFT, recursive FFT, iterative FFT and numpy, log–log"></canvas>
+            <div class="controls">
+              <button id="bench-run" type="button">Time it in this browser</button>
+            </div>
+            <figcaption id="bench-caption">
+              Saved timings from CPython on a laptop. The naive DFT's line has slope 2.05; the iterative FFT's has
+              slope 1.03, and divided by N log N its time is flat. numpy's C implementation is about five times
+              faster again.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="wrap" aria-labelledby="diff-title">
+        <h2 id="diff-title">Derivatives by multiplication</h2>
+        <div class="prose">
+          <p>
+            On a periodic grid, differentiating e<sup>ikx</sup> just multiplies it by ik. So a derivative is three
+            steps: FFT, multiply each coefficient by ik, inverse FFT. For a smooth function the coefficients
+            shrink exponentially, and so does the error. A finite difference, however high its order, only ever
+            gains a fixed power of the grid spacing.
+          </p>
+        </div>
+        <div class="diff-grid">
+          <figure>
+            <canvas id="dplot" class="chart" aria-label="The exact derivative with spectral and finite difference values at the grid points"></canvas>
+            <div class="controls">
+              <fieldset class="chips" aria-label="Function">
+                <legend>Function</legend>
+                <label><input type="radio" name="fn" value="exp(sin x)" checked /> <span>e<sup>sin x</sup></span></label>
+                <label><input type="radio" name="fn" value="1/(2 + cos x)" /> <span>1/(2 + cos x)</span></label>
+                <label><input type="radio" name="fn" value="|sin x|³" /> <span>|sin x|³</span></label>
+              </fieldset>
+              <label class="slider">
+                <span>Grid points N <output id="N-out">12</output></span>
+                <input id="N" type="range" min="4" max="64" step="2" value="12" />
+              </label>
+              <label class="check"><input id="nyq" type="checkbox" /> Keep the Nyquist mode (the pitfall)</label>
+            </div>
+          </figure>
+          <figure>
+            <canvas id="conv" class="chart" aria-label="Maximum derivative error against N for spectral and finite differences"></canvas>
+            <dl id="d-tally" class="tally"></dl>
+            <figcaption id="conv-caption">
+              The N axis is linear, so exponential convergence is a straight line. The spectral error reaches
+              rounding error by N ≈ 40, where fourth-order differences are still at 10<sup>−4</sup>.
+            </figcaption>
+          </figure>
+        </div>
+        <aside class="pitfall" aria-label="Pitfall">
+          <h3>The Nyquist mode</h3>
+          <p>
+            With N even, the grid sees e<sup>iNx/2</sup> and e<sup>−iNx/2</sup> as the same zig-zag, cos(Nx/2). Its
+            ik factor is +iN/2 or −iN/2 depending on which one you call it, so its first derivative is undefined on
+            the grid and must be set to zero. Keep it and the derivative of a real function comes back complex:
+            <span id="nyq-imag">tick the box above to see by how much</span>.
+          </p>
+        </aside>
+      </section>
+
+      <section class="wrap" aria-labelledby="alias-title">
+        <h2 id="alias-title">Aliasing, on purpose</h2>
+        <div class="prose">
+          <p>
+            Spectral PDE solvers compute products like u u<sub>x</sub> on the grid. A product of two waves
+            contains their sum frequency, and a grid of N points can't represent anything above N/2: the wave folds
+            back and lands on a frequency that was never there. Set two waves below and watch k<sub>1</sub> +
+            k<sub>2</sub> fold.
+          </p>
+        </div>
+        <div class="alias-grid">
+          <figure>
+            <canvas id="alias" class="chart" aria-label="Spectrum of the product of two cosines on a 32-point grid"></canvas>
+            <div class="controls">
+              <label class="slider"><span>k₁ <output id="k1-out">10</output></span><input id="k1" type="range" min="1" max="15" value="10" /></label>
+              <label class="slider"><span>k₂ <output id="k2-out">9</output></span><input id="k2" type="range" min="1" max="15" value="9" /></label>
+              <label class="check"><input id="pad" type="checkbox" /> Multiply on a 3/2-size grid, then truncate</label>
+            </div>
+            <figcaption id="alias-caption"></figcaption>
+          </figure>
+          <figure>
+            <canvas id="alias-ns" class="chart" aria-label="Energy spectra of inviscid 2-D flow with and without dealiasing"></canvas>
+            <figcaption>
+              In a real solver the folded energy feeds itself. Inviscid 2-D flow must conserve energy exactly; on a
+              64² grid the aliased run gains 44% by t = 0.5 and then blows up, while the 2/3 rule (keep only modes
+              below N/3, which is what padding to 3/2 achieves) holds it to 2 × 10<sup>−8</sup>.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="wrap" aria-labelledby="ns-title">
+        <h2 id="ns-title">Two-dimensional turbulence</h2>
+        <div class="prose">
+          <p>
+            The stretch goal: incompressible Navier–Stokes in vorticity form, ω<sub>t</sub> + u·∇ω = νΔω. The
+            velocity comes from a streamfunction, ψ̂ = ω̂/|k|², one division per Fourier mode, which makes the flow
+            divergence-free automatically. Every step does 24 two-dimensional FFTs with the code above.
+          </p>
+        </div>
+        <div class="ns-grid">
+          <figure>
+            <canvas id="ns" class="field" aria-label="Vorticity field, pink counter-clockwise and blue clockwise"></canvas>
+            <div class="controls">
+              <fieldset class="chips" aria-label="Starting flow">
+                <legend>Start from</legend>
+                <label><input type="radio" name="flow" value="turbulence" checked /> <span>Random eddies</span></label>
+                <label><input type="radio" name="flow" value="merger" /> <span>Two vortices</span></label>
+                <label><input type="radio" name="flow" value="taylor-green" /> <span>Taylor–Green</span></label>
+              </fieldset>
+              <fieldset class="chips" aria-label="Grid">
+                <legend>Grid</legend>
+                <label><input type="radio" name="grid" value="64" checked /> <span>64²</span></label>
+                <label><input type="radio" name="grid" value="128" /> <span>128²</span></label>
+              </fieldset>
+              <label class="check"><input id="ns-alias" type="checkbox" /> Turn off dealiasing (and viscosity)</label>
+              <div class="buttons">
+                <button id="ns-pause" type="button" class="secondary">Pause</button>
+                <button id="ns-restart" type="button" class="secondary">Restart</button>
+              </div>
+            </div>
+          </figure>
+          <figure>
+            <canvas id="nsspec" class="chart" aria-label="Live energy spectrum of the flow, log–log, with a k to the minus 3 reference line"></canvas>
+            <dl id="ns-tally" class="tally"></dl>
+            <figcaption id="ns-caption">
+              In 2-D, energy flows to large scales and enstrophy (squared vorticity) to small ones, where it is
+              dissipated. Kraichnan predicted E(k) ∝ k<sup>−3</sup> in between. A 256² run of this solver measures
+              <span id="turb-slope">−3.2</span> early on, steepening to −4.1 as the eddies merge into isolated
+              vortices, which is what decaying 2-D turbulence is known to do.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="wrap" aria-labelledby="audio-title">
+        <h2 id="audio-title">Listen</h2>
+        <div class="prose">
+          <p>
+            The same FFT, on sound. Every frame of 2048 samples gets a Hann window and a transform, and becomes one
+            column of the spectrogram. The pitch comes from YIN: it compares the frame with copies of itself
+            shifted by every possible period, using the FFT to do all the comparisons at once, and takes the
+            shortest shift that matches well. That finds the note you sing, not its loudest overtone.
+          </p>
+        </div>
+        <figure class="audio">
+          <div class="audio-head">
+            <div class="note-read" aria-live="polite">
+              <span id="note" class="note-name"></span>
+              <span id="cents" class="cents"></span>
+              <span id="hz" class="hz"></span>
+            </div>
+            <div class="buttons">
+              <button id="mic" type="button">Use my microphone</button>
+              <button id="tune" type="button" class="secondary">Play a test tune</button>
+              <button id="stop" type="button" class="secondary" hidden>Stop</button>
+            </div>
+          </div>
+          <canvas id="spec" class="spectrogram" aria-label="Scrolling spectrogram with the detected pitch drawn over it"></canvas>
+          <figcaption id="audio-caption">
+            Nothing is recorded or sent anywhere: samples go from your microphone to Python in this tab and are
+            discarded after each frame. Frequency is on a log scale from 55 Hz to 5 kHz; the line is the tracked pitch.
+          </figcaption>
+        </figure>
+      </section>
+    </main>
+
+    <footer class="wrap footer">
+      <p>
+        Written in Python and NumPy, running in your browser through Pyodide. numpy.fft appears only in the tests
+        and the benchmark, as a reference. 51 tests check the code; the README has the derivations and every measured number.
+      </p>
+    </footer>
+  </body>
+</html>
