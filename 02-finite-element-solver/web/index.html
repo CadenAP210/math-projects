@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Finite Element Solver</title>
+    <meta
+      name="description"
+      content="A finite element solver written from scratch: Delaunay meshing, refinement, Poisson and plane-stress elasticity, convergence rates and adaptive refinement, with a bracket seen under polarised light."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="wrap masthead">
+      <a class="back" href="../../index.html">All projects</a>
+      <h1 id="title" aria-label="Finite elements">Finite elements</h1>
+      <p class="lede">
+        Cut a shape into triangles, assume the answer is flat on each one, and ask the physics to hold on
+        average instead of at every point. What's left is a large, sparse linear system, and its solution
+        gets closer to the true one at a rate theory predicts. Everything here, from the mesher to the
+        solver, is written from scratch and runs as Python in your browser.
+      </p>
+      <p class="runtime" id="runtime" role="status">Starting Python…</p>
+    </header>
+
+    <main>
+      <!-- The bracket in the polariscope ------------------------------------------------------------>
+      <section class="wrap hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h2 id="hero-title">A shelf bracket under polarised light</h2>
+          <p>
+            Engineers used to find stress by cutting a part out of clear plastic, loading it, and looking at it
+            between two polarising filters. Stressed plastic slows light polarised one way more than the other,
+            so colours appear: each band, a <em>fringe</em>, is one more wavelength of delay, and the fringes
+            crowd together where stress changes fast.
+          </p>
+          <p>
+            This picture is the finite element solution of that experiment: plane-stress elasticity on a
+            polycarbonate bracket 6 mm thick, bolted through its two holes. The colours are computed from the
+            stress, wavelength by wavelength, the way the light would produce them.
+          </p>
+          <p class="hint" id="box-help">Drag on the light box to push the tip of the bracket. The load follows
+            your pointer; arrow keys work too.</p>
+        </div>
+
+        <figure class="lightbox-wrap">
+          <div class="lightbox">
+            <canvas id="box" tabindex="0" aria-describedby="box-help"
+              aria-label="The bracket seen between crossed polarisers, with coloured stress fringes"></canvas>
+            <p class="box-status" id="box-status" aria-live="polite">Meshing the bracket…</p>
+            <output class="probe" id="probe" hidden></output>
+          </div>
+          <figcaption>
+            <fieldset class="chips" aria-label="Fillet at the inner corner">
+              <legend>Inner corner</legend>
+              <label><input type="radio" name="fillet" value="0" /> Sharp</label>
+              <label><input type="radio" name="fillet" value="4" /> 4 mm fillet</label>
+              <label><input type="radio" name="fillet" value="8" checked /> 8 mm</label>
+              <label><input type="radio" name="fillet" value="16" /> 16 mm</label>
+            </fieldset>
+            <fieldset class="chips" aria-label="Light source">
+              <legend>Light</legend>
+              <label><input type="radio" name="light" value="white" checked /> White</label>
+              <label><input type="radio" name="light" value="sodium" /> Sodium lamp</label>
+            </fieldset>
+            <div class="toggles">
+              <label><input type="checkbox" id="show-mesh" /> Show the mesh</label>
+              <label><input type="checkbox" id="show-bend" /> Exaggerate the bend ×20</label>
+            </div>
+          </figcaption>
+        </figure>
+
+        <dl class="tally hero-tally" id="hero-tally"></dl>
+        <p class="note" id="hero-note"></p>
+      </section>
+
+      <!-- The weak form and one triangle ------------------------------------------------------------>
+      <section class="wrap triangle" aria-labelledby="tri-title">
+        <h2 id="tri-title">Everything starts with one triangle</h2>
+        <div class="tri-grid">
+          <div class="derivation">
+            <p>
+              Poisson's equation, −Δu = f, asks for second derivatives at every point. The finite element
+              method weakens that demand. Multiply by any test function v that is zero on the boundary,
+              integrate over the domain Ω, and integrate by parts:
+            </p>
+            <ol class="steps">
+              <li><span class="eq">−∫<sub>Ω</sub> (Δu) v = ∫<sub>Ω</sub> f v</span></li>
+              <li><span class="eq">∫<sub>Ω</sub> ∇u · ∇v − ∫<sub>∂Ω</sub> (∂u/∂n) v = ∫<sub>Ω</sub> f v</span></li>
+              <li><span class="eq">∫<sub>Ω</sub> ∇u · ∇v = ∫<sub>Ω</sub> f v</span> for every v, because v = 0 on ∂Ω</li>
+            </ol>
+            <p>
+              Now u needs only first derivatives, so a function that is linear on each triangle will do. Write
+              u<sub>h</sub> = Σ U<sub>j</sub> φ<sub>j</sub>, where the hat function φ<sub>j</sub> is 1 at node
+              j and 0 at every other node, and test against each φ<sub>i</sub>. The equation becomes K U = F with
+              K<sub>ij</sub> = ∫ ∇φ<sub>i</sub> · ∇φ<sub>j</sub>.
+            </p>
+            <p>
+              On one triangle the three hats are its barycentric coordinates λ<sub>0</sub>, λ<sub>1</sub>,
+              λ<sub>2</sub>. Each gradient is constant, points straight at its vertex from the opposite edge, and
+              has length 1 / height. So the local matrix is just area × (∇λ<sub>i</sub> · ∇λ<sub>j</sub>).
+            </p>
+          </div>
+          <figure class="tri-figure">
+            <canvas id="tri" tabindex="0" aria-describedby="tri-help"
+              aria-label="A triangle with draggable corners and the gradients of its barycentric coordinates"></canvas>
+            <p class="hint" id="tri-help">Drag a corner. Drag one across the opposite edge to turn the triangle
+              inside out.</p>
+          </figure>
+          <div class="tri-matrix">
+            <h3>Local stiffness matrix</h3>
+            <table class="matrix" id="tri-K" aria-label="Local stiffness matrix"></table>
+            <p class="tri-facts" id="tri-facts"></p>
+            <div class="pitfall" id="tri-pitfall">
+              <h3>The classic sign bug</h3>
+              <p id="tri-pitfall-text"></p>
+              <table class="matrix ghost" id="tri-signed" aria-label="The matrix with a signed area"></table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Draw a domain ----------------------------------------------------------------------------->
+      <section class="wrap draw" aria-labelledby="draw-title">
+        <h2 id="draw-title">Mesh any shape</h2>
+        <p class="section-lede">
+          The mesher puts points along the boundary and a triangular lattice inside, then triangulates them with
+          Bowyer–Watson: insert one point at a time, remove every triangle whose circumcircle contains it, and
+          connect the point to the hole that leaves. Boundary pieces are split until no other point sits inside
+          their diametral circle, which guarantees they come out as edges. Then the solver finds the sag of a
+          membrane under pressure, −Δu = 1 with u = 0 on the edge.
+        </p>
+        <div class="draw-grid">
+          <figure class="sheet">
+            <canvas id="draw" tabindex="0" aria-describedby="draw-help"
+              aria-label="A drawing board: the domain, its mesh and the solution"></canvas>
+            <p class="hint" id="draw-help">Click to place corners and click the first one to close the shape.
+              Or start from a preset.</p>
+          </figure>
+          <div class="draw-side">
+            <fieldset class="chips" aria-label="Preset shapes">
+              <legend>Start from</legend>
+              <button type="button" data-preset="square">Square</button>
+              <button type="button" data-preset="lshape">L-shape</button>
+              <button type="button" data-preset="star">Star</button>
+              <button type="button" data-preset="washer">Washer</button>
+              <button type="button" data-preset="clear" class="quiet">Clear and draw</button>
+            </fieldset>
+            <label class="slider">Mesh size h <output id="h-out">0.040</output>
+              <input type="range" id="h" min="0.02" max="0.12" step="0.005" value="0.04" /></label>
+            <label class="slider">Uniform refinements <output id="ref-out">0</output>
+              <input type="range" id="ref" min="0" max="3" step="1" value="0" /></label>
+            <div class="toggles">
+              <label><input type="checkbox" id="draw-mesh" checked /> Show the mesh</label>
+            </div>
+            <dl class="tally" id="draw-tally"></dl>
+            <figure class="spark">
+              <canvas id="cg" aria-label="Conjugate gradient residual against iteration"></canvas>
+              <figcaption>Conjugate gradient residual ‖r‖ / ‖b‖ at each iteration, log scale.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Convergence ------------------------------------------------------------------------------>
+      <section class="wrap converge" aria-labelledby="conv-title">
+        <h2 id="conv-title">Does it converge at the promised rate?</h2>
+        <p class="section-lede">
+          Pick an answer first, u = sin πx sin πy, work out the f that produces it (f = 2π² u), and solve.
+          Halving h should divide the L² error by 4 and the H¹ error, the error in the gradient, by 2: slopes 2
+          and 1 on log–log axes. Your browser runs levels 0 to 5 below; level 6, with 53,000 unknowns, comes from
+          the saved run.
+        </p>
+        <div class="conv-grid">
+          <figure class="sheet">
+            <canvas id="conv" aria-label="Log-log plot of the L2 and H1 errors against h, with measured slopes"></canvas>
+          </figure>
+          <div>
+            <table class="data" id="conv-table">
+              <thead><tr><th>level</th><th>h</th><th>unknowns</th><th>L² error</th><th>H¹ error</th><th>CG steps</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <p class="note" id="conv-note"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Adaptive ---------------------------------------------------------------------------------->
+      <section class="wrap adapt" aria-labelledby="adapt-title">
+        <h2 id="adapt-title">Refine where it's wrong</h2>
+        <p class="section-lede">
+          On an L-shaped room the solution u = r<sup>2/3</sup> sin(2θ/3) has a gradient that becomes infinite
+          at the inside corner. Uniform refinement wastes unknowns everywhere else, and the error falls only as
+          N<sup>−1/3</sup>. The adaptive loop solves, estimates the error on each triangle from the jumps in
+          ∇u<sub>h</sub> across its edges, marks the fewest triangles that carry half the estimated error, and
+          bisects them, plus their neighbours as needed to avoid hanging nodes.
+        </p>
+        <div class="adapt-grid">
+          <figure class="sheet">
+            <canvas id="lmesh" aria-label="The adaptive mesh of the L-shaped domain, marked triangles highlighted"></canvas>
+            <figcaption class="legend-line"><span class="swatch marked"></span> marked for refinement next</figcaption>
+          </figure>
+          <div class="adapt-side">
+            <div class="buttons">
+              <button type="button" id="l-step" class="primary">Solve, estimate, refine</button>
+              <button type="button" id="l-run">Run to 10,000 unknowns</button>
+              <button type="button" id="l-reset" class="quiet">Start over</button>
+            </div>
+            <label class="slider">Fraction of error marked θ <output id="theta-out">0.5</output>
+              <input type="range" id="theta" min="0.2" max="0.9" step="0.05" value="0.5" /></label>
+            <dl class="tally" id="l-tally"></dl>
+            <figure>
+              <canvas id="lchart" aria-label="H1 error against number of unknowns, adaptive and uniform"></canvas>
+              <figcaption id="lchart-cap"></figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- The corner -------------------------------------------------------------------------------->
+      <section class="wrap corner" aria-labelledby="corner-title">
+        <h2 id="corner-title">A sharp corner has no peak stress</h2>
+        <div class="corner-grid">
+          <div>
+            <p>
+              The same refinement loop, run on the bracket with a Zienkiewicz–Zhu indicator (how far the
+              element stresses are from a smoothed version of themselves), shows why machinists round inside
+              corners. With a fillet, the peak stress settles to a value as the mesh is refined. With a sharp
+              corner it never does: elasticity says the stress there goes like r<sup>−0.46</sup>, infinite at
+              the corner, so each refinement finds a bigger number.
+            </p>
+            <p>
+              A solver can't warn you about this. It returns a number at every mesh size, and only a
+              convergence study shows that the number is meaningless.
+            </p>
+          </div>
+          <figure class="sheet">
+            <canvas id="corner" aria-label="Peak stress near the inner corner against number of unknowns for four corner shapes"></canvas>
+          </figure>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap footer">
+      <p>
+        Written in Python and NumPy: Delaunay triangulation, red and newest-vertex refinement, sparse assembly,
+        conjugate gradients, residual and Zienkiewicz–Zhu error indicators. SciPy and SymPy appear only in the
+        tests, as references. 41 tests check it, from one triangle by hand to Timoshenko beam theory. The
+        <a href="../README.md">README</a> has the derivations and results.
+      </p>
+      <a class="back" href="../../index.html">All projects</a>
+    </footer>
+  </body>
+</html>
