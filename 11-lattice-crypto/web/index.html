@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lattice Cryptography</title>
+    <meta
+      name="description"
+      content="Learning-with-errors encryption, LLL lattice reduction with exact arithmetic, an attack that recovers small secrets, and ML-KEM (Kyber) checked byte for byte against OpenSSL, all running in your browser."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Libre+Franklin:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 26 projects</a>
+      <span class="tag">Project 11: Linear algebra, number theory, security</span>
+    </header>
+
+    <main>
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="hero-text">
+          <h1 id="title">Lattice cryptography</h1>
+          <p class="lede">
+            The encryption that is meant to survive quantum computers hides a message under a little noise. Reading it
+            without the key means finding a short vector in a lattice, which is easy in two dimensions and hopeless in a
+            thousand.
+          </p>
+          <p class="runtime" id="runtime" role="status">Starting Python…</p>
+        </div>
+
+        <figure class="loom" aria-labelledby="loom-cap">
+          <div class="cloth" id="cloth-box">
+            <canvas id="cloth" role="img" aria-label="A two-dimensional lattice drawn as woven threads. The two basis vectors run from the centre."></canvas>
+            <p class="cloth-hint" id="cloth-hint">Drag either arrowhead to choose a basis.</p>
+          </div>
+          <div class="loom-panel">
+            <div class="readouts" aria-live="polite">
+              <div><span class="k b1">b₁</span><span class="v" id="r-b1">—</span></div>
+              <div><span class="k b2">b₂</span><span class="v" id="r-b2">—</span></div>
+              <div><span class="k">μ₂₁</span><span class="v" id="r-mu">—</span></div>
+              <div><span class="k">Area of one cell</span><span class="v" id="r-det">—</span></div>
+              <div><span class="k">Size-reduced, |μ| ≤ ½</span><span class="v check" id="r-size">—</span></div>
+              <div><span class="k">Lovász condition</span><span class="v check" id="r-lovasz">—</span></div>
+            </div>
+            <div class="loom-actions">
+              <button type="button" class="primary" id="reduce" disabled>Reduce with LLL</button>
+              <button type="button" id="scramble">Scramble the basis</button>
+            </div>
+            <ol class="steps" id="steps" aria-label="LLL steps"></ol>
+          </div>
+          <figcaption id="loom-cap">
+            Every crossing is a lattice point: a whole-number combination of the two arrows. Scrambling swaps the arrows
+            for longer, more slanted ones that make exactly the same crossings. The threads crowd together, but the area of
+            one cell never changes. LLL recovers short, nearly square arrows by subtracting one from the other and swapping
+            them while the second is too short.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="band wrap" aria-labelledby="enc-title">
+        <h2 id="enc-title">Hiding a bit in noise</h2>
+        <div class="split">
+          <div class="prose">
+            <p>
+              Regev's scheme (2005) publishes a random matrix <var>A</var> and <var>b</var> = <var>A</var><var>s</var> +
+              <var>e</var> mod <var>q</var>, where <var>s</var> is the secret and <var>e</var> is a little Gaussian noise.
+              Without <var>e</var>, Gaussian elimination would find <var>s</var> at once. With it, recovering
+              <var>s</var> is the learning-with-errors problem.
+            </p>
+            <p>
+              To send a bit, add up a random half of the rows and shift the total by half the modulus when the bit is 1.
+              The key holder subtracts ⟨<var>u</var>, <var>s</var>⟩ and is left with the bit's position on the circle
+              plus the sum of about 128 noise terms. The bit reads correctly while that sum stays inside a quarter turn,
+              |noise| &lt; <var>q</var>/4.
+            </p>
+            <p>
+              The hoop is ℤ<sub><var>q</var></sub> with <var>q</var> = 3329. Every bit of your message is one stitch:
+              0s should land near the top and 1s near the bottom. Widen the noise and watch them drift across the line.
+            </p>
+          </div>
+          <div class="panel">
+            <label class="field">
+              <span>Message</span>
+              <input id="msg" type="text" maxlength="40" value="Meet at the loom at noon" spellcheck="false" />
+            </label>
+            <label class="field">
+              <span>Noise width σ <output id="sigma-out">8</output></span>
+              <input id="sigma" type="range" min="1" max="80" step="1" value="8" />
+            </label>
+            <div class="hoop-wrap">
+              <canvas id="hoop" role="img" aria-label="The circle of integers mod q with each encrypted bit drawn at its decrypted position."></canvas>
+            </div>
+            <p class="decrypted" aria-live="polite">Decrypted: <span id="dec-text">—</span></p>
+            <p class="small" id="enc-stats"></p>
+          </div>
+        </div>
+        <figure class="chart-fig">
+          <canvas id="fail-chart" class="chart" role="img" aria-label="Failure rate against noise width"></canvas>
+          <figcaption id="fail-cap">
+            The chance a bit fails, exact and measured, with a bound that holds for every noise width.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="band wrap" aria-labelledby="atk-title">
+        <h2 id="atk-title">Breaking small instances with LLL</h2>
+        <div class="split">
+          <div class="prose">
+            <p>
+              The vectors <var>A</var><var>z</var> mod <var>q</var> form a lattice, and <var>b</var> lies a short
+              distance ‖<var>e</var>‖ from one of its points, <var>A</var><var>s</var>. Kannan's embedding appends
+              (<var>b</var>, 1) to the basis. That makes (<var>e</var>, 1) a lattice vector far shorter than any other.
+              If LLL finds it, <var>s</var> follows by solving a linear system mod <var>q</var>.
+            </p>
+            <p>
+              LLL only promises a vector within a factor of about 1.02<sup><var>d</var></sup> of the shortest. While the
+              planted vector beats every other lattice vector by more than that, the attack works. The chart on the
+              chart shows the basis before and after. LLL flattens the staircase of Gram–Schmidt lengths, and the
+              planted vector appears as a dip at the front.
+            </p>
+            <label class="field">
+              <span><span>Secret length <var>n</var></span> <output id="n-out">14</output></span>
+              <input id="n" type="range" min="4" max="30" step="1" value="14" />
+            </label>
+            <p class="small">
+              <var>q</var> = 257, σ = 4. The attack uses about 3<var>n</var> samples, so the lattice dimension is about
+              3<var>n</var>.
+            </p>
+            <button type="button" class="primary" id="run-attack" disabled>Run the attack</button>
+            <p class="small" id="atk-status" aria-live="polite"></p>
+          </div>
+          <div class="panel">
+            <canvas id="profile" class="chart tall" role="img" aria-label="Gram–Schmidt log-norms before and after reduction"></canvas>
+            <div class="secrets" id="secrets" aria-live="polite"></div>
+          </div>
+        </div>
+        <figure class="chart-fig">
+          <canvas id="atk-chart" class="chart" role="img" aria-label="Attack success rate against secret length"></canvas>
+          <figcaption id="atk-cap"></figcaption>
+        </figure>
+      </section>
+
+      <section class="band wrap" aria-labelledby="scale-title">
+        <h2 id="scale-title">How big is big enough</h2>
+        <div class="prose wide">
+          <p>
+            Better reduction than LLL comes from BKZ, which solves exact shortest-vector problems in blocks of
+            <var>β</var> dimensions at a cost of about 2<sup>0.292β</sup> operations. The 2016 core-SVP estimate
+            (Alkim, Ducas, Pöppelmann and Schwabe) finds the smallest <var>β</var> at which the planted vector stands out
+            in the last block. My implementation of that estimate reproduces the block sizes in Kyber's specification
+            exactly.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="ladder" id="ladder">
+            <caption class="visually-hidden">Attack cost by parameter set</caption>
+            <thead>
+              <tr><th scope="col">Instance</th><th scope="col">Secret length</th><th scope="col">What breaks it</th><th scope="col">Cost</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="band wrap" aria-labelledby="kem-title">
+        <h2 id="kem-title">ML-KEM, the standard built from this</h2>
+        <div class="split">
+          <div class="prose">
+            <p>
+              FIPS 203 (2024) standardises Kyber as ML-KEM. It makes four changes to the scheme above:
+            </p>
+            <ul class="changes">
+              <li>
+                <strong>Polynomials.</strong> The matrix of numbers becomes a small matrix of polynomials in
+                ℤ<sub>3329</sub>[<var>x</var>]/(<var>x</var><sup>256</sup> + 1). One public key carries 256 equations at
+                once.
+              </li>
+              <li>
+                <strong>The number-theoretic transform.</strong> It multiplies those polynomials in
+                <var>n</var> log <var>n</var> steps. It is the FFT run over ℤ<sub><var>q</var></sub>, and 17 is its root
+                of unity.
+              </li>
+              <li>
+                <strong>Compression.</strong> Ciphertexts are rounded to 10 or 4 bits per coefficient. That rounding is
+                one more piece of noise to budget for.
+              </li>
+              <li>
+                <strong>Re-encryption.</strong> Decapsulation re-encrypts what it decrypted and compares. A forged
+                ciphertext gets a random-looking key instead of an error message.
+              </li>
+            </ul>
+            <p class="small" id="kem-verified"></p>
+          </div>
+          <div class="panel kem">
+            <fieldset class="chips" id="kem-set">
+              <legend>Parameter set</legend>
+              <label><input type="radio" name="kemset" value="ML-KEM-512" /> 512</label>
+              <label><input type="radio" name="kemset" value="ML-KEM-768" checked /> 768</label>
+              <label><input type="radio" name="kemset" value="ML-KEM-1024" /> 1024</label>
+            </fieldset>
+            <ol class="exchange">
+              <li>
+                <div class="who">Alice</div>
+                <button type="button" id="kem-keygen" disabled>Make a key pair</button>
+                <p class="bytes" id="kem-ek"></p>
+              </li>
+              <li>
+                <div class="who">Bob</div>
+                <button type="button" id="kem-encaps" disabled>Encapsulate a shared key</button>
+                <p class="bytes" id="kem-ct"></p>
+              </li>
+              <li>
+                <div class="who">Alice</div>
+                <div class="row-buttons">
+                  <button type="button" id="kem-decaps" disabled>Decapsulate</button>
+                  <button type="button" id="kem-tamper" disabled>Flip one bit, then decapsulate</button>
+                </div>
+                <p class="bytes" id="kem-key" aria-live="polite"></p>
+              </li>
+            </ol>
+            <canvas id="kem-noise" class="chart short" role="img" aria-label="Decryption noise of each of the 256 coefficients against the quarter-modulus window"></canvas>
+            <p class="small" id="kem-noise-cap">
+              The noise in each of the 256 message coefficients during decapsulation. The band is ±<var>q</var>/4, the
+              most noise a coefficient can carry before its bit is lost.
+            </p>
+          </div>
+        </div>
+        <figure class="chart-fig">
+          <canvas id="law-chart" class="chart" role="img" aria-label="Exact distribution of the decryption noise for each ML-KEM parameter set"></canvas>
+          <figcaption>
+            The exact distribution of one coefficient's noise, from convolving the binomial noise and rounding error
+            through every term. The chance of crossing ±<var>q</var>/4, times 256 coefficients, gives the failure rate
+            FIPS 203 publishes.
+          </figcaption>
+        </figure>
+        <div class="table-wrap">
+          <table class="kem-table" id="kem-table">
+            <caption class="visually-hidden">ML-KEM parameter sets</caption>
+            <thead>
+              <tr>
+                <th scope="col">Set</th><th scope="col">Public key</th><th scope="col">Ciphertext</th>
+                <th scope="col">Encapsulate</th><th scope="col">Failure rate, computed</th><th scope="col">FIPS 203</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <p>
+        Built from scratch in Python and NumPy, with exact LLL in Python integers. <span id="test-count">96</span> tests,
+        including byte-for-byte agreement with OpenSSL's ML-KEM. Educational code: not constant time, and not for
+        protecting real data.
+      </p>
+      <p><a href="../README.md">How it works</a></p>
+    </footer>
+  </body>
+</html>
