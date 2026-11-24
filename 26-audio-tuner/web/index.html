@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Strobe Tuner and Effects</title>
+    <meta
+      name="description"
+      content="A guitar tuner and a set of audio effects designed from filter mathematics: YIN pitch detection, biquads from the bilinear transform, FFT convolution reverb and phase-vocoder pitch correction, all running in your browser."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Michroma&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 26 projects</a>
+      <span class="tag">Project 26: Signal processing</span>
+    </header>
+
+    <main>
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="hero-text">
+          <h1 id="title">Strobe tuner and effects</h1>
+          <p class="lede">
+            A guitar tuner that hears pitch the way the YIN paper does, and four effects designed from their transfer
+            functions. Pluck a string near the microphone, or play one of the test strings.
+          </p>
+          <p class="runtime" id="runtime" role="status">Starting Python…</p>
+        </div>
+
+        <div class="instrument">
+          <div class="strobe" id="strobe-box">
+            <canvas id="strobe" aria-hidden="true"></canvas>
+            <div class="readout" aria-live="polite">
+              <span class="note" id="note">–</span>
+              <span class="cents" id="cents">listening for a string</span>
+            </div>
+            <span class="hz" id="hz"></span>
+          </div>
+
+          <div class="console">
+            <div class="console-row">
+              <button class="power" id="listen" type="button" aria-pressed="false">
+                <span class="lamp" aria-hidden="true"></span><span class="power-text">Listen with the microphone</span>
+              </button>
+              <div class="strings" role="group" aria-label="Play a test string">
+                <button type="button" data-midi="40">E2</button>
+                <button type="button" data-midi="45">A2</button>
+                <button type="button" data-midi="50">D3</button>
+                <button type="button" data-midi="55">G3</button>
+                <button type="button" data-midi="59">B3</button>
+                <button type="button" data-midi="64">E4</button>
+              </div>
+            </div>
+            <p class="string-note" id="string-note">
+              Test strings are synthesised a little out of tune, so there is something to read.
+            </p>
+            <label class="check"><input type="checkbox" id="weak" /> Test strings with a weak fundamental, like a pickup on a low string</label>
+            <fieldset class="chips" id="methods">
+              <legend>Detector</legend>
+              <label><input type="radio" name="method" value="yin" checked /><span>YIN</span></label>
+              <label><input type="radio" name="method" value="autocorrelation" /><span>Autocorrelation</span></label>
+              <label><input type="radio" name="method" value="unbiased" /><span>Unbiased autocorrelation</span></label>
+              <label><input type="radio" name="method" value="fft" /><span>FFT peak</span></label>
+            </fieldset>
+          </div>
+
+          <figure class="inside">
+            <canvas id="detector" class="chart" role="img" aria-label="The curve the chosen detector reads the pitch from, for the current frame."></canvas>
+            <figcaption id="detector-caption">The curve the detector reads the pitch from appears here once it hears a note.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band wrap" aria-labelledby="strings-title">
+        <div class="cols">
+          <div class="prose">
+            <h2 id="strings-title">Six strings, four detectors</h2>
+            <p>
+              Each string was synthesised 60 times: plucked at a random point, up to 30 cents out of tune, stiff
+              enough that its upper partials run sharp, with noise 30 dB down. The wound strings got a weak
+              fundamental, as a pickup or a small body gives them. Every detector read three frames of each pluck,
+              early, middle and late in the decay.
+            </p>
+            <p>
+              The FFT peak finds the loudest partial, which on the wound strings is almost never the fundamental.
+              Plain autocorrelation never jumps an octave but reads sharp, because its sum has fewer terms at
+              longer lags. Correcting that (the unbiased version) makes the peaks at one, two and three periods
+              equally tall, and on the plain strings it picks the wrong one about half the time. YIN takes the
+              <em>first</em> lag that is periodic enough, and gets both right.
+            </p>
+          </div>
+          <div class="table-wrap">
+            <table class="accuracy" id="accuracy">
+              <caption>Median error in cents, and the share of frames off by more than 50 cents (an octave-type error)</caption>
+            </table>
+            <p class="small" id="accuracy-note"></p>
+          </div>
+        </div>
+
+        <div class="cols tune-cols">
+          <div class="prose">
+            <h3>Your guitar</h3>
+            <p>
+              With the microphone on, pluck each open string and let it ring for a second. Each row fills in with
+              the median of the steady readings and how far it is from standard tuning.
+            </p>
+          </div>
+          <table class="yours" id="yours">
+            <thead><tr><th scope="col">String</th><th scope="col">Target</th><th scope="col">Heard</th><th scope="col">Off by</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="band wrap pedal-eq" aria-labelledby="eq-title">
+        <div class="section-head">
+          <span class="swatch" aria-hidden="true"></span>
+          <h2 id="eq-title">Filters from the bilinear transform</h2>
+        </div>
+        <div class="cols">
+          <div class="prose">
+            <p>
+              Each band starts as a second-order analog filter, then the substitution
+              <span class="math">s = (1/K)(1 − z<sup>−1</sup>)/(1 + z<sup>−1</sup>)</span> turns it into a biquad: two
+              poles, two zeros, five numbers. With <span class="math">K = tan(ω₀/2)</span> the frequency you ask
+              for lands exactly where you asked.
+            </p>
+            <p>
+              Drag a handle to move a band; scroll on it or use the slider to change its width. The z-plane shows
+              the selected band: a peak sits at the poles' angle, and it gets taller as they approach the unit
+              circle. The filter is stable exactly when every pole stays inside the circle.
+            </p>
+            <p>
+              The equaliser you hear runs in the browser's audio thread, one sample at a time, from coefficients
+              Python designed. That is the same split a microcontroller port would use. <em>Measure</em> feeds that
+              code three seconds of white noise and estimates its response from what comes out.
+            </p>
+          </div>
+          <div class="eq-figure">
+            <canvas id="eq" class="chart tall" role="img" aria-label="Equaliser frequency response with draggable band handles."></canvas>
+            <div class="eq-under">
+              <canvas id="zplane" class="zplane" role="img" aria-label="Poles and zeros of the selected band in the z-plane."></canvas>
+              <div class="band-panel">
+                <div class="band-tabs" id="band-tabs" role="tablist" aria-label="Equaliser bands"></div>
+                <dl class="readout-list" id="band-readout"></dl>
+                <label class="slider"><span>Width (Q)</span><input type="range" id="band-q" min="0.3" max="8" step="0.01" /></label>
+                <div class="buttons">
+                  <button type="button" id="eq-measure">Measure the audio thread</button>
+                  <button type="button" id="eq-flat" class="quiet">Flatten</button>
+                </div>
+                <p class="small" id="eq-result"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band wrap" aria-labelledby="board-title">
+        <div class="section-head">
+          <h2 id="board-title">The pedalboard</h2>
+        </div>
+        <div class="source-row">
+          <fieldset class="chips" id="board-source">
+            <legend>Play through it</legend>
+            <label><input type="radio" name="board-source" value="riff" checked /><span>A synthesised guitar riff</span></label>
+            <label><input type="radio" name="board-source" value="recording" /><span>Your own recording</span></label>
+          </fieldset>
+          <button type="button" id="board-record" class="quiet">Record 6 seconds</button>
+          <span class="small" id="board-status"></span>
+        </div>
+
+        <div class="board">
+          <article class="pedal pedal-eq">
+            <header><h3>Equaliser</h3><label class="stomp"><input type="checkbox" id="on-eq" checked /><span class="led"></span><span class="sr">On</span></label></header>
+            <canvas id="eq-mini" class="mini" aria-hidden="true"></canvas>
+            <p class="small">The curve from the section above.</p>
+          </article>
+
+          <article class="pedal pedal-echo">
+            <header><h3>Echo</h3><label class="stomp"><input type="checkbox" id="on-echo" checked /><span class="led"></span><span class="sr">On</span></label></header>
+            <label class="slider"><span>Time <output id="echo-delay-out"></output></span><input type="range" id="echo-delay" min="0.06" max="0.8" step="0.01" value="0.33" /></label>
+            <label class="slider"><span>Repeats <output id="echo-fb-out"></output></span><input type="range" id="echo-fb" min="0" max="0.9" step="0.01" value="0.45" /></label>
+            <label class="slider"><span>Tone <output id="echo-tone-out"></output></span><input type="range" id="echo-tone" min="800" max="12000" step="50" value="3500" /></label>
+            <label class="slider"><span>Level <output id="echo-mix-out"></output></span><input type="range" id="echo-mix" min="0" max="1" step="0.01" value="0.6" /></label>
+            <canvas id="echo-z" class="mini" role="img" aria-label="Poles of the echo's feedback loop, a ring just inside the unit circle."></canvas>
+            <p class="small" id="echo-note"></p>
+          </article>
+
+          <article class="pedal pedal-verb">
+            <header><h3>Reverb</h3><label class="stomp"><input type="checkbox" id="on-verb" checked /><span class="led"></span><span class="sr">On</span></label></header>
+            <label class="slider"><span>Room <output id="verb-size-out"></output></span><input type="range" id="verb-size" min="0.4" max="2.5" step="0.05" value="1" /></label>
+            <label class="slider"><span>Decay <output id="verb-rt-out"></output></span><input type="range" id="verb-rt" min="0.2" max="3" step="0.05" value="1.1" /></label>
+            <label class="slider"><span>Mix <output id="verb-mix-out"></output></span><input type="range" id="verb-mix" min="0" max="1" step="0.01" value="0.3" /></label>
+            <canvas id="verb-ir" class="mini" role="img" aria-label="The impulse response's envelope."></canvas>
+            <div class="buttons"><button type="button" id="verb-clap" class="quiet">Record a clap as the room</button></div>
+            <p class="small" id="verb-note"></p>
+          </article>
+        </div>
+
+        <div class="transport">
+          <button type="button" id="play-dry">Play it dry</button>
+          <button type="button" id="play-wet" class="primary">Play through the pedals</button>
+          <button type="button" id="play-live" class="quiet" aria-pressed="false">Microphone through the equaliser and echo, live</button>
+          <span class="small" id="transport-note">Use headphones for the live mode.</span>
+        </div>
+
+        <div class="cols">
+          <div class="prose">
+            <h3>How the echo and reverb work</h3>
+            <p>
+              The echo is a delay line that feeds back through a gentle low-pass, so each repeat is darker than the
+              last: <span class="math">y[n] = x[n] + g·w[n − D]</span>, <span class="math">w = LP(y)</span>. Its D poles
+              sit in a ring of radius about <span class="math">g<sup>1/D</sup></span>; keep the repeats below 1 and the ring stays inside the
+              circle.
+            </p>
+            <p>
+              The reverb convolves the guitar with a room's impulse response. The room comes from the image-source
+              method: reflect the speaker in each wall, and in the reflections of the reflections, and each mirror
+              image arrives as one echo. After the first 120 ms the echoes are too dense to count, so a decaying noise
+              tail takes over. A 1-second room is 48,000 taps, so the convolution runs as FFT products: overlap-add
+              here, and uniformly partitioned for live use, where each 256-sample block costs
+              <span id="verb-cost">a fraction of a millisecond</span>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="band wrap pedal-tune" aria-labelledby="tune-title">
+        <div class="section-head">
+          <span class="swatch" aria-hidden="true"></span>
+          <h2 id="tune-title">Pitch correction with a phase vocoder</h2>
+        </div>
+        <div class="cols">
+          <div class="prose">
+            <p>
+              Track the singer with YIN, find the nearest note in the key, and shift each 11 ms frame by the ratio
+              that lands on it. The shifting is a phase vocoder. Each spectral peak's true frequency comes from how
+              far its phase moved since the last frame, much finer than the 23 Hz bin spacing. The peak and its
+              neighbouring bins move up together, and their phase advances at the new frequency, so the partial
+              sounds exactly where it should.
+            </p>
+            <p>
+              <em>Keep the voice's character</em> divides out the spectral envelope (the vocal tract's resonances,
+              found by smoothing the log spectrum's cepstrum) before the shift and puts it back after, so the voice
+              moves without turning into a chipmunk. A retune time of zero snaps to each note instantly; that is
+              the robotic effect. A longer one follows the singer more gently.
+            </p>
+          </div>
+          <div class="tune-panel">
+            <fieldset class="chips" id="tune-source">
+              <legend>Voice</legend>
+              <label><input type="radio" name="tune-source" value="demo" checked /><span>A synthetic singer, a little off key</span></label>
+              <label><input type="radio" name="tune-source" value="recording" /><span>Your voice</span></label>
+            </fieldset>
+            <div class="controls-grid">
+              <label class="select"><span>Key</span><select id="tune-key"></select></label>
+              <label class="select"><span>Scale</span>
+                <select id="tune-scale">
+                  <option value="major">major</option><option value="minor">minor</option>
+                  <option value="pentatonic">pentatonic</option><option value="chromatic">chromatic</option>
+                </select>
+              </label>
+              <label class="slider"><span>Strength <output id="tune-strength-out"></output></span><input type="range" id="tune-strength" min="0" max="1" step="0.01" value="1" /></label>
+              <label class="slider"><span>Retune time <output id="tune-retune-out"></output></span><input type="range" id="tune-retune" min="0" max="200" step="1" value="20" /></label>
+            </div>
+            <label class="check"><input type="checkbox" id="tune-formants" checked /> Keep the voice's character (formants)</label>
+            <div class="buttons">
+              <button type="button" id="tune-record" class="quiet">Record 6 seconds</button>
+              <button type="button" id="tune-run" class="primary">Correct it</button>
+              <button type="button" id="tune-play-in">Play the original</button>
+              <button type="button" id="tune-play-out">Play the corrected</button>
+              <button type="button" id="tune-live" class="quiet" aria-pressed="false">Sing live, corrected</button>
+            </div>
+            <p class="small" id="tune-status"></p>
+          </div>
+        </div>
+        <figure>
+          <canvas id="track" class="chart tall" role="img" aria-label="Pitch over time before and after correction, against the notes of the scale."></canvas>
+          <figcaption id="track-caption">The sung pitch and the corrected pitch, measured by YIN, against the notes of the scale.</figcaption>
+        </figure>
+      </section>
+    </main>
+
+    <footer class="footer wrap">
+      Written in Python and NumPy and running in your browser through Pyodide; the per-sample filters run in a Web
+      Audio worklet with coefficients from Python. <span id="test-count">73</span> tests check it, and the README has
+      the derivations and every measured number. The microcontroller port from the brief is not built.
+    </footer>
+  </body>
+</html>
