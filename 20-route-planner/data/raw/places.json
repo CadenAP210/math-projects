@@ -1,0 +1,923 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-11-23T23:32:55Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 369136195,
+  "lat": 24.5633529,
+  "lon": -81.8011019,
+  "tags": {
+    "addr:state": "FL",
+    "ele": "1",
+    "gnis:feature_id": "285083",
+    "name": "Key West Bight",
+    "natural": "bay",
+    "wikidata": "Q49381530"
+  }
+},
+{
+  "type": "node",
+  "id": 1283754992,
+  "lat": 24.5465112,
+  "lon": -81.7974964,
+  "tags": {
+    "access": "yes",
+    "addr:street": "Whitehead St &, South St, Key West, FL 33040",
+    "artist_name": "Danny Acosta",
+    "description": "Simple buoy-shaped monument located at the southernmost tip of the continental U.S. & 90 miles north of Cuba. est. 1983 the \"publicly accessible\" southernmost point in the continental United States",
+    "ele": "5.5",
+    "historic": "monument",
+    "inscription": "The Conch Republic|90 Miles to Cuba|Southernmost|Point|Continental|U.S.A.|Key West, F.L.|Home of the Sunset",
+    "is_in": "Key West, Florida, Conch Republic",
+    "material": "concrete",
+    "name": "Southernmost Point Buoy",
+    "name:es": "Boya de las 90 millas a Cuba",
+    "phone": "+1-305-809-3700",
+    "start_date": "1983",
+    "website": "https://www.cityofkeywest-fl.gov/egov/apps/locations/facilities.egov?view=detail&id=79",
+    "wheelchair": "yes",
+    "wikidata": "Q2304747",
+    "wikimedia_commons": "File:Southernmost_Point_an_der_Südküste_von_Key_West.jpg",
+    "wikipedia": "en:Southernmost point buoy"
+  }
+},
+{
+  "type": "node",
+  "id": 2858734163,
+  "lat": 24.5589689,
+  "lon": -81.8067716,
+  "tags": {
+    "information": "board",
+    "name": "Welcome to Mallory Square",
+    "tourism": "information"
+  }
+},
+{
+  "type": "node",
+  "id": 3066580784,
+  "lat": 24.5694359,
+  "lon": -81.7638840,
+  "tags": {
+    "addr:city": "Key West",
+    "addr:housenumber": "3316",
+    "addr:postcode": "33040",
+    "addr:state": "FL",
+    "addr:street": "North Roosevelt Boulevard",
+    "branch": "Searstown Shopping Center",
+    "brand": "Publix",
+    "brand:wikidata": "Q672170",
+    "name": "Publix",
+    "opening_hours": "Mo-Su 07:00-22:00",
+    "phone": "+1 305-296-2225",
+    "ref": "500",
+    "shop": "supermarket",
+    "website": "https://www.publix.com/locations/500"
+  }
+},
+{
+  "type": "node",
+  "id": 3066580962,
+  "lat": 24.5645582,
+  "lon": -81.7711588,
+  "tags": {
+    "addr:city": "Key West",
+    "addr:housenumber": "2778",
+    "addr:postcode": "33040",
+    "addr:state": "FL",
+    "addr:street": "North Roosevelt Boulevard",
+    "brand": "Winn-Dixie",
+    "brand:wikidata": "Q1264366",
+    "name": "Winn-Dixie",
+    "phone": "+1 305-294-0491",
+    "ref": "317",
+    "shop": "supermarket",
+    "website": "https://www.winndixie.com/storedetails/key%20west/fl?search=317"
+  }
+},
+{
+  "type": "node",
+  "id": 3440115247,
+  "lat": 24.5664536,
+  "lon": -81.7706250,
+  "tags": {
+    "check_date": "2023-12-17",
+    "name": "Publix Liquor",
+    "shop": "alcohol"
+  }
+},
+{
+  "type": "node",
+  "id": 4544488397,
+  "lat": 24.5632905,
+  "lon": -81.7995036,
+  "tags": {
+    "amenity": "ferry_terminal",
+    "ferry": "yes",
+    "name": "Key West Bight Ferry Terminal",
+    "public_transport": "station"
+  }
+},
+{
+  "type": "node",
+  "id": 6967755100,
+  "lat": 24.5528395,
+  "lon": -81.7561615,
+  "tags": {
+    "bench": "yes",
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Key West International Airport",
+    "name:es": "Aeropuerto Internacional de Cayo Hueso",
+    "public_transport": "platform",
+    "shelter": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 10090707692,
+  "lat": 24.5660635,
+  "lon": -81.7703455,
+  "tags": {
+    "addr:city": "Key West",
+    "addr:housenumber": "1112",
+    "addr:postcode": "33040-4076",
+    "addr:state": "FL",
+    "addr:street": "Key Plaza",
+    "branch": "Key Plaza Shopping Center",
+    "brand": "Publix",
+    "brand:wikidata": "Q672170",
+    "check_date": "2023-12-17",
+    "name": "Publix",
+    "opening_hours": "Mo-Su 07:00-22:00",
+    "phone": "+1 305-295-8045",
+    "ref": "1445",
+    "shop": "supermarket",
+    "website": "https://www.publix.com/locations/1445"
+  }
+},
+{
+  "type": "node",
+  "id": 10914779668,
+  "lat": 24.5724460,
+  "lon": -81.7491487,
+  "tags": {
+    "bus": "yes",
+    "name": "College Road at Botanical Gardens",
+    "public_transport": "stop_position"
+  }
+},
+{
+  "type": "node",
+  "id": 10914779669,
+  "lat": 24.5723908,
+  "lon": -81.7491952,
+  "tags": {
+    "bench": "no",
+    "bin": "no",
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "College Road at Botanical Gardens",
+    "network": "KWT",
+    "operator": "Key West Transit",
+    "passenger_information_display": "no",
+    "public_transport": "platform",
+    "ref": "4709",
+    "shelter": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 10914779670,
+  "lat": 24.5746429,
+  "lon": -81.7500832,
+  "tags": {
+    "bus": "yes",
+    "name": "College Road before Botanical Gardens",
+    "public_transport": "stop_position"
+  }
+},
+{
+  "type": "node",
+  "id": 10914779671,
+  "lat": 24.5746654,
+  "lon": -81.7501426,
+  "tags": {
+    "bench": "no",
+    "bin": "yes",
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "College Road before Botanical Gardens",
+    "network": "KWT",
+    "operator": "Key West Transit",
+    "passenger_information_display": "no",
+    "public_transport": "platform",
+    "ref": "4708",
+    "shelter": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 13446320314,
+  "lat": 24.5466503,
+  "lon": -81.7959280,
+  "tags": {
+    "historic": "monument",
+    "name": "Southernmost Point"
+  }
+},
+{
+  "type": "way",
+  "id": 83424979,
+  "center": {
+    "lat": 24.5562417,
+    "lon": -81.8069059
+  },
+  "tags": {
+    "building": "yes",
+    "heritage": "2",
+    "heritage:operator": "nrhp",
+    "heritage:website": "https://www.nps.gov/subjects/nationalregister/index.htm",
+    "historic": "maritime",
+    "name": "Truman Little White House",
+    "nrhp:criteria": "A",
+    "nrhp:inscription_date": "1974-02-12",
+    "old_name:1890-1946": "Quarters A",
+    "protection_title": "The Key West Harry S. Truman Foundation",
+    "ref:nrhp": "74000652",
+    "source_ref": "https://catalog.archives.gov/id/77843318",
+    "start_date": "1890",
+    "tourism": "museum",
+    "website": "https://www.trumanlittlewhitehouse.com/",
+    "wheelchair": "limited",
+    "wikidata": "Q13576887",
+    "wikipedia": "en:Harry S. Truman Little White House"
+  }
+},
+{
+  "type": "way",
+  "id": 83579780,
+  "center": {
+    "lat": 24.5619147,
+    "lon": -81.8016413
+  },
+  "tags": {
+    "leisure": "marina",
+    "name": "Key West Bight Marina",
+    "operator": "City of Key West",
+    "seamark:harbour:category": "marina",
+    "seamark:type": "harbour",
+    "website": "https://www.keywestbightmarina.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 84902718,
+  "center": {
+    "lat": 24.5729085,
+    "lon": -81.7488278
+  },
+  "tags": {
+    "addr:city": "Key West",
+    "addr:housenumber": "5210",
+    "addr:postcode": "33040",
+    "addr:street": "College Road",
+    "leisure": "park",
+    "name": "Key West Tropical Forest & Botanical Garden",
+    "operator": "City of Key West"
+  }
+},
+{
+  "type": "way",
+  "id": 84902777,
+  "center": {
+    "lat": 24.5750224,
+    "lon": -81.7485413
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Key West Tropical Forest and Botanical Garden",
+    "tourism": "museum",
+    "website": "http://www.keywestbotanicalgarden.org/",
+    "wikidata": "Q6398129",
+    "wikipedia": "en:Key West Tropical Forest & Botanical Garden"
+  }
+},
+{
+  "type": "way",
+  "id": 84929484,
+  "center": {
+    "lat": 24.5809608,
+    "lon": -81.7427402
+  },
+  "tags": {
+    "addr:city": "Key West",
+    "addr:housenumber": "5900",
+    "addr:postcode": "33040",
+    "addr:street": "College Road",
+    "amenity": "hospital",
+    "emergency": "yes",
+    "gnis:feature_id": "286167;287070;298685",
+    "name": "Lower Keys Medical Center",
+    "opening_hours": "24/7",
+    "phone": "+1 305 294 5531",
+    "website": "https://www.lkmc.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 233822439,
+  "center": {
+    "lat": 24.5587952,
+    "lon": -81.8070585
+  },
+  "tags": {
+    "addr:city": "Key West",
+    "addr:postcode": "33040",
+    "addr:state": "FL",
+    "addr:street": "Whitehead Street",
+    "building": "retail",
+    "heritage": "2",
+    "heritage:operator": "nrhp",
+    "heritage:website": "https://www.nps.gov/subjects/nationalregister/index.htm",
+    "historic": "maritime",
+    "name": "The Shops at Mallory Square",
+    "nrhp:criteria": "A;C",
+    "nrhp:inscription_date": "1973-10-15",
+    "old_name:1856-1932": "Number One Building",
+    "old_name:1932-1939": "7th Lighthouse District Headquarters",
+    "old_name:1939-1973": "U.S. Coast Guard Headquarters, Key West Station",
+    "protection_title": "Private",
+    "ref:nrhp": "73000590",
+    "source_ref": "https://catalog.archives.gov/id/77843314",
+    "website": "https://www.mallorysquare.com/shops-at-mallory-square/",
+    "wikidata": "Q7863130",
+    "wikipedia": "en:U.S. Coast Guard Headquarters, Key West Station"
+  }
+},
+{
+  "type": "way",
+  "id": 281907639,
+  "center": {
+    "lat": 24.5590739,
+    "lon": -81.8073197
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Key West Aquarium",
+    "opening_hours": "11:00-13:00, 15:00-16:30",
+    "tourism": "aquarium",
+    "website": "https://www.keywestaquarium.com/",
+    "wikidata": "Q6398109",
+    "wikipedia": "en:Key West Aquarium"
+  }
+},
+{
+  "type": "way",
+  "id": 281907643,
+  "center": {
+    "lat": 24.5591862,
+    "lon": -81.8067489
+  },
+  "tags": {
+    "landuse": "retail",
+    "name": "Mallory Square"
+  }
+},
+{
+  "type": "way",
+  "id": 302400631,
+  "center": {
+    "lat": 24.5726083,
+    "lon": -81.7487595
+  },
+  "tags": {
+    "amenity": "parking",
+    "fee": "no",
+    "name": "Key West Tropical Forest & Botanical Garden",
+    "park_ride": "no",
+    "parking": "surface",
+    "supervised": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 336594688,
+  "center": {
+    "lat": 24.5513343,
+    "lon": -81.7705668
+  },
+  "tags": {
+    "name": "Smathers Beach",
+    "natural": "beach",
+    "surface": "sand",
+    "wikidata": "Q7544289"
+  }
+},
+{
+  "type": "way",
+  "id": 337041973,
+  "center": {
+    "lat": 24.5625017,
+    "lon": -81.7989373
+  },
+  "tags": {
+    "amenity": "ferry_terminal",
+    "building": "yes",
+    "ferry": "yes",
+    "name": "Key West Bight Ferry Terminal",
+    "public_transport": "station"
+  }
+},
+{
+  "type": "way",
+  "id": 337114787,
+  "center": {
+    "lat": 24.5569148,
+    "lon": -81.7887864
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Bayview Park"
+  }
+},
+{
+  "type": "way",
+  "id": 337114808,
+  "center": {
+    "lat": 24.5526624,
+    "lon": -81.7894780
+  },
+  "tags": {
+    "addr:city": "Key West",
+    "addr:housenumber": "1300",
+    "addr:postcode": "33040",
+    "addr:state": "FL",
+    "addr:street": "White Street",
+    "amenity": "townhall",
+    "building": "yes",
+    "name": "Key West City Hall at Historic Glynn Archer",
+    "old_name": "Glynn R. Archer Elementary School",
+    "operator": "City of Key West",
+    "townhall:type": "city"
+  }
+},
+{
+  "type": "way",
+  "id": 337210643,
+  "center": {
+    "lat": 24.5471338,
+    "lon": -81.7876405
+  },
+  "tags": {
+    "name": "Higgs Beach",
+    "natural": "beach",
+    "surface": "sand"
+  }
+},
+{
+  "type": "way",
+  "id": 337210661,
+  "center": {
+    "lat": 24.5471915,
+    "lon": -81.7860889
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Harvey Rest Beach Park"
+  }
+},
+{
+  "type": "way",
+  "id": 337777089,
+  "center": {
+    "lat": 24.5511976,
+    "lon": -81.8006103
+  },
+  "tags": {
+    "addr:city": "Key West",
+    "addr:housenumber": "907",
+    "addr:state": "FL",
+    "addr:street": "Whitehead Street",
+    "alt_name": "Ernest Hemmingway House",
+    "building": "detached",
+    "fee": "yes",
+    "heritage": "2",
+    "heritage:operator": "nrhp",
+    "heritage:website": "https://npgallery.nps.gov/AssetDetail/NRIS/68000023",
+    "name": "The Ernest Hemingway Home and Museum",
+    "nrhp:criteria": "B",
+    "nrhp:inscription_date": "1968-11-24",
+    "nrhp:nhl": "yes",
+    "ref:nrhp": "68000023",
+    "tourism": "museum",
+    "website": "https://www.hemingwayhome.com/",
+    "wheelchair": "limited",
+    "wikidata": "Q280171",
+    "wikipedia": "en:Ernest Hemingway House"
+  }
+},
+{
+  "type": "way",
+  "id": 337817692,
+  "center": {
+    "lat": 24.5472966,
+    "lon": -81.7929829
+  },
+  "tags": {
+    "leisure": "beach_resort",
+    "name": "Dog Beach",
+    "natural": "beach",
+    "surface": "sand"
+  }
+},
+{
+  "type": "way",
+  "id": 337817723,
+  "center": {
+    "lat": 24.5472974,
+    "lon": -81.7967479
+  },
+  "tags": {
+    "building": "hotel",
+    "name": "Southernmost Point Guest House",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "way",
+  "id": 339414861,
+  "center": {
+    "lat": 24.5506277,
+    "lon": -81.8008763
+  },
+  "tags": {
+    "man_made": "tower",
+    "name": "Key West Lighthouse",
+    "website": "https://www.kwahs.org/",
+    "wikidata": "Q6398132",
+    "wikipedia": "en:Key West Lighthouse"
+  }
+},
+{
+  "type": "way",
+  "id": 339414863,
+  "center": {
+    "lat": 24.5504492,
+    "lon": -81.8008529
+  },
+  "tags": {
+    "addr:city": "Key West",
+    "addr:housenumber": "281",
+    "addr:postcode": "33040",
+    "addr:state": "FL",
+    "addr:street": "Front Street",
+    "check_date:opening_hours": "2025-09-24",
+    "fee": "yes",
+    "fee:conditional": "no @ (age < 7); no @ military; no @ members",
+    "name": "Key West Lighthouse & Keeper's Quarters Museum",
+    "opening_hours": "Mo-Su 10:00-17:00",
+    "operator": "The Key West Art & Historical Society",
+    "tourism": "museum",
+    "website": "https://www.kwahs.org/museums/lighthouse-keepers-quarters/visit"
+  }
+},
+{
+  "type": "way",
+  "id": 339418319,
+  "center": {
+    "lat": 24.5564295,
+    "lon": -81.7949207
+  },
+  "tags": {
+    "dog": "no",
+    "landuse": "cemetery",
+    "name": "Key West Cemetery",
+    "wikidata": "Q14686015"
+  }
+},
+{
+  "type": "way",
+  "id": 493367867,
+  "center": {
+    "lat": 24.5545308,
+    "lon": -81.7767133
+  },
+  "tags": {
+    "amenity": "school",
+    "mascot": "Conchs",
+    "name": "Key West High School",
+    "wikidata": "Q6398115"
+  }
+},
+{
+  "type": "way",
+  "id": 494952578,
+  "center": {
+    "lat": 24.5511859,
+    "lon": -81.7705814
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Smathers Beach"
+  }
+},
+{
+  "type": "way",
+  "id": 494954103,
+  "center": {
+    "lat": 24.5471750,
+    "lon": -81.7855982
+  },
+  "tags": {
+    "name": "Higgs Beach",
+    "natural": "beach",
+    "surface": "sand"
+  }
+},
+{
+  "type": "way",
+  "id": 494954112,
+  "center": {
+    "lat": 24.5480307,
+    "lon": -81.7857289
+  },
+  "tags": {
+    "access": "yes",
+    "leisure": "dog_park",
+    "name": "Higgs Beach Dog Park",
+    "operator": "City of Key West",
+    "operator:type": "public",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 494965433,
+  "center": {
+    "lat": 24.5594704,
+    "lon": -81.8072576
+  },
+  "tags": {
+    "amenity": "toilets",
+    "building": "yes",
+    "name": "Mallory Square Public Restrooms"
+  }
+},
+{
+  "type": "way",
+  "id": 495332246,
+  "center": {
+    "lat": 24.5591107,
+    "lon": -81.8049564
+  },
+  "tags": {
+    "addr:city": "Key West",
+    "addr:housenumber": "201",
+    "addr:postcode": "33040",
+    "addr:street": "Duval Street",
+    "amenity": "restaurant",
+    "building": "retail",
+    "building:levels": "1",
+    "check_date": "2026-04-02",
+    "name": "Sloppy Joe's Bar",
+    "opening_hours": "Mo-Sa 10:00-04:00; Su 12:00-04:00",
+    "phone": "+1-305-294-5717",
+    "roof:shape": "flat",
+    "website": "https://sloppyjoes.com/",
+    "wikidata": "Q2904140",
+    "wikipedia": "en:Sloppy Joe's"
+  }
+},
+{
+  "type": "way",
+  "id": 524088621,
+  "center": {
+    "lat": 24.5479160,
+    "lon": -81.8100177
+  },
+  "tags": {
+    "building": "yes",
+    "historic": "fort",
+    "layer": "-1",
+    "location": "surface",
+    "name": "Fort Zachary Taylor"
+  }
+},
+{
+  "type": "way",
+  "id": 532800538,
+  "center": {
+    "lat": 24.5623334,
+    "lon": -81.8009632
+  },
+  "tags": {
+    "area": "yes",
+    "man_made": "pier",
+    "name": "Key West Bight Marina"
+  }
+},
+{
+  "type": "way",
+  "id": 547092327,
+  "center": {
+    "lat": 24.5465358,
+    "lon": -81.7974947
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "leisure": "park",
+    "name": "Southernmost Point"
+  }
+},
+{
+  "type": "way",
+  "id": 550692723,
+  "center": {
+    "lat": 24.5525045,
+    "lon": -81.8067847
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Truman Waterfront Park"
+  }
+},
+{
+  "type": "way",
+  "id": 552159822,
+  "center": {
+    "lat": 24.5569231,
+    "lon": -81.7889148
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Bayview Park"
+  }
+},
+{
+  "type": "way",
+  "id": 556009533,
+  "center": {
+    "lat": 24.5482486,
+    "lon": -81.7839480
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "CB Harvey Rest Beach Park",
+    "wikidata": "Q34880018"
+  }
+},
+{
+  "type": "way",
+  "id": 583269624,
+  "center": {
+    "lat": 24.5495705,
+    "lon": -81.8080178
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Truman Waterfront Park Amphitheater"
+  }
+},
+{
+  "type": "relation",
+  "id": 1257993,
+  "center": {
+    "lat": 24.5483397,
+    "lon": -81.7863918
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Harvey Rest Beach Park",
+    "operator": "Monroe County",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 4759288,
+  "center": {
+    "lat": 24.5523140,
+    "lon": -81.7548249
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Fort East Martello Museum",
+    "tourism": "museum",
+    "type": "multipolygon",
+    "wikidata": "Q6774235"
+  }
+},
+{
+  "type": "relation",
+  "id": 7265185,
+  "center": {
+    "lat": 24.5599607,
+    "lon": -81.8076056
+  },
+  "tags": {
+    "highway": "pedestrian",
+    "name": "Mallory Square",
+    "name:en": "Mallory Square",
+    "tourism": "attraction",
+    "type": "multipolygon",
+    "wikidata": "Q1887609",
+    "wikipedia": "en:Mallory Square"
+  }
+},
+{
+  "type": "relation",
+  "id": 10287610,
+  "center": {
+    "lat": 24.5528360,
+    "lon": -81.7561340
+  },
+  "tags": {
+    "name": "Key West International Airport",
+    "name:es": "Aeropuerto Internacional de Cayo Hueso",
+    "network": "City Routes",
+    "operator": "Key West Transit",
+    "public_transport": "stop_area",
+    "type": "public_transport"
+  }
+},
+{
+  "type": "relation",
+  "id": 20111974,
+  "center": {
+    "lat": 24.5472534,
+    "lon": -81.8106016
+  },
+  "tags": {
+    "addr:city": "Key West",
+    "addr:housenumber": "601",
+    "addr:postcode": "33040",
+    "addr:state": "FL",
+    "addr:street": "Howard England Way",
+    "heritage": "2",
+    "heritage:operator": "nrhp",
+    "heritage:website": "https://npgallery.nps.gov/AssetDetail/NRIS/71000244",
+    "leisure": "park",
+    "name": "Fort Zachary Taylor Historic State Park",
+    "name:etymology:wikidata": "Q11896",
+    "nrhp:criteria": "A;C",
+    "nrhp:inscription_date": "1971-03-11",
+    "nrhp:nhl": "yes",
+    "operator": "Florida State Parks",
+    "operator:short": "FSP",
+    "operator:type": "public",
+    "operator:wikidata": "Q5461615",
+    "ref:nrhp": "71000244",
+    "type": "multipolygon",
+    "website": "https://www.floridastateparks.org/park/Fort-Taylor",
+    "wikidata": "Q1162281",
+    "wikipedia": "en:Fort Zachary Taylor"
+  }
+},
+{
+  "type": "relation",
+  "id": 20417735,
+  "center": {
+    "lat": 24.5554499,
+    "lon": -81.7600672
+  },
+  "tags": {
+    "FAA:LFSN": "03263.*A",
+    "addr:city": "Key West",
+    "addr:housenumber": "3491",
+    "addr:postcode": "33040",
+    "addr:state": "FL",
+    "addr:street": "South Roosevelt Boulevard",
+    "aerodrome:type": "international",
+    "aeroway": "aerodrome",
+    "alt_name": "Meacham Field",
+    "diagram:url": "http://aeronav.faa.gov/d-tpp/2204/00606AD.PDF",
+    "ele": "1",
+    "iata": "EYW",
+    "icao": "KEYW",
+    "name": "Key West International Airport",
+    "name:de": "Key West International Airport",
+    "name:es": "Aeropuerto Internacional de Cayo Hueso",
+    "name:fa": "فرودگاه بین‌المللی کی وست",
+    "name:fr": "Aéroport de Key West",
+    "name:ja": "キーウェスト国際空港",
+    "name:pl": "Port lotniczy Key West",
+    "name:pt": "Aeroporto Internacional de Key West",
+    "name:ur": "کی ویسٹ انٹرنیشنل ایئرپورٹ",
+    "operator": "Monroe County",
+    "phone": "+13058095200",
+    "type": "multipolygon",
+    "website": "https://eyw.com",
+    "wikidata": "Q1321158",
+    "wikipedia": "en:Key West International Airport"
+  }
+}
+
+  ]
+}

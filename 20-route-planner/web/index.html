@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Key West, Routed</title>
+    <meta
+      name="description"
+      content="A navigation engine on real OpenStreetMap data for Key West: Dijkstra, A*, bidirectional search and contraction hierarchies, multi-stop trips solved exactly with Held–Karp, and routing around streets the sea has closed. All running in your browser."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,400..800;1,400..600&family=Charis+SIL:ital,wght@0,400;0,700;1,400&display=swap"
+    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 26 projects</a>
+      <span class="tag">Project 20: Graph theory and algorithms</span>
+    </header>
+
+    <main>
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="sign">
+          <h1 id="title">Key West, routed</h1>
+          <p class="sign-sub">Every street on the island, as a graph</p>
+        </div>
+        <div class="hero-text">
+          <p class="lede">
+            A navigation engine built from OpenStreetMap: the fastest way between two places, the best order to
+            visit a dozen, and the way round when the sea comes up the streets. Click the map.
+          </p>
+          <p class="runtime" id="runtime" role="status">Starting Python…</p>
+        </div>
+      </section>
+
+      <section class="atlas wrap" aria-label="Map">
+        <div class="map-frame">
+          <div id="map" class="map" role="application" aria-label="Map of Key West. Click to place points."></div>
+          <div class="map-legend" aria-hidden="true">
+            <span><i class="key route"></i>route</span>
+            <span><i class="key frontier"></i>searched</span>
+            <span><i class="key back"></i>searched from the end</span>
+            <span><i class="key closed"></i>flooded, closed</span>
+            <span><i class="key water"></i>water</span>
+          </div>
+        </div>
+
+        <aside class="panel" aria-label="Controls">
+          <fieldset class="chips profile">
+            <legend>Travelling by</legend>
+            <label><input type="radio" name="profile" value="car" checked /><span>Car</span></label>
+            <label><input type="radio" name="profile" value="bike" /><span>Bike</span></label>
+            <label><input type="radio" name="profile" value="walk" /><span>On foot</span></label>
+          </fieldset>
+
+          <div class="tabs" role="tablist" aria-label="Mode">
+            <button role="tab" id="tab-route" aria-controls="pane-route" aria-selected="true">Route</button>
+            <button role="tab" id="tab-stops" aria-controls="pane-stops" aria-selected="false" tabindex="-1">Many stops</button>
+            <button role="tab" id="tab-flood" aria-controls="pane-flood" aria-selected="false" tabindex="-1">Flooding</button>
+          </div>
+
+          <div class="pane" id="pane-route" role="tabpanel" aria-labelledby="tab-route">
+            <div class="ends">
+              <label class="end"><span class="pin a">A</span>
+                <select id="from" aria-label="Start"></select></label>
+              <label class="end"><span class="pin b">B</span>
+                <select id="to" aria-label="Destination"></select></label>
+            </div>
+            <p class="hint" id="click-hint">Click the map to move B, or drag either pin. Shift-click moves A.</p>
+            <fieldset class="chips">
+              <legend>Search with</legend>
+              <label><input type="radio" name="method" value="dijkstra" /><span>Dijkstra</span></label>
+              <label><input type="radio" name="method" value="astar" /><span>A*</span></label>
+              <label><input type="radio" name="method" value="bidirectional" /><span>Bidirectional</span></label>
+              <label><input type="radio" name="method" value="ch" checked /><span>Hierarchy</span></label>
+            </fieldset>
+            <dl class="tally" id="route-tally"></dl>
+            <table class="race" id="race" aria-label="All four algorithms on this trip">
+              <thead><tr><th scope="col">Algorithm</th><th scope="col">Segments settled</th><th scope="col">Time</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <div class="buttons">
+              <button id="replay">Replay the search</button>
+              <button class="secondary" id="swap">Swap A and B</button>
+            </div>
+            <details class="directions">
+              <summary>Directions</summary>
+              <ol id="directions"></ol>
+            </details>
+          </div>
+
+          <div class="pane" id="pane-stops" role="tabpanel" aria-labelledby="tab-stops" hidden>
+            <p class="hint">Click the map to add stops; the first is where you start. Drag a stop to move it, right-click to remove it. Up to 15 are ordered exactly.</p>
+            <fieldset class="chips">
+              <legend>Trip</legend>
+              <label><input type="radio" name="shape" value="loop" checked /><span>Back to the start</span></label>
+              <label><input type="radio" name="shape" value="open" /><span>End anywhere</span></label>
+            </fieldset>
+            <div class="buttons">
+              <button id="tour">A day of sights</button>
+              <button class="secondary" id="clear-stops">Clear stops</button>
+            </div>
+            <dl class="tally" id="stops-tally"></dl>
+            <ol class="stop-list" id="stop-list"></ol>
+          </div>
+
+          <div class="pane" id="pane-flood" role="tabpanel" aria-labelledby="tab-flood" hidden>
+            <label class="slider">
+              <span>Water level <output id="water-out">0.55 m</output></span>
+              <input type="range" id="water" min="0.4" max="1.7" step="0.01" value="0.55" aria-describedby="water-note" />
+            </label>
+            <p class="hint" id="water-note">Height of the sea at the Key West tide gauge, above mean lower low water.</p>
+            <div class="events" id="events"></div>
+            <dl class="tally" id="flood-tally"></dl>
+            <p class="flood-trip" id="flood-trip" role="status"></p>
+            <div class="tides">
+              <h3>Highest tides of the coming year</h3>
+              <p class="hint">Predicted by the harmonic model from project 19. Click one to raise the sea to it.</p>
+              <ol id="highs"></ol>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="wrap" id="search" aria-labelledby="search-title">
+        <h2 id="search-title">Four searches, one answer</h2>
+        <div class="two">
+          <div class="prose">
+            <p>
+              The graph has a vertex for each direction of each street segment, and an edge for each turn you are
+              allowed to make. A turn's weight is the time to drive the segment it turns onto, from its speed limit
+              or a default for its class of road. One-way streets are segments with only one direction. A
+              forbidden turn is a missing edge.
+            </p>
+            <h3>Dijkstra</h3>
+            <p>
+              Keep a set of settled segments whose distances are final. Always settle the unsettled one with the
+              smallest tentative distance next. That is safe: any other route to it leaves the settled set through
+              some unsettled segment whose distance is already at least as large, and weights are never negative.
+              So the first time the destination is settled, its route is optimal.
+            </p>
+            <h3>A*</h3>
+            <p>
+              Add to each key a guess of the time still to go: the straight-line distance to the destination divided
+              by the fastest speed on the island. No road is shorter than a straight line and nobody drives faster
+              than that, so the guess never overestimates. It is also consistent, because a single turn can't
+              shorten the remaining straight line by more than the segment just driven. Dijkstra's argument then
+              goes through unchanged, and the search leans towards the goal.
+            </p>
+            <h3>Bidirectional and contraction hierarchies</h3>
+            <p>
+              Search from both ends and stop when the two queue fronts add up to the best meeting found. A
+              contraction hierarchy goes further. Once, ahead of time, remove segments one at a time from least to
+              most important, adding a shortcut whenever removing one would break a shortest path. Every shortest
+              path then climbs the hierarchy and comes back down, so both searches only ever go up.
+            </p>
+          </div>
+          <div>
+            <table class="bench" id="bench" aria-label="Benchmark of the four algorithms"></table>
+            <p class="note" id="bench-note"></p>
+            <table class="bench" id="weighted" aria-label="Inflating the A* heuristic"></table>
+            <p class="note">
+              Multiply the A* guess by more than 1 and it searches less, but it may overestimate, and then it can
+              return a slower route. On these trips that happens as soon as the guess is inflated at all.
+            </p>
+          </div>
+        </div>
+        <figure class="wide-figure">
+          <img src="../results/search_spaces.png" alt="Four maps of Miami showing the road segments each algorithm settled for the same long trip: Dijkstra covers a large disc, A* an ellipse towards the goal, bidirectional two discs, and the hierarchy a few scattered lines." loading="lazy" />
+          <figcaption id="spaces-caption">The same long trip across Miami, searched four ways. Coloured: every road segment the search settled.</figcaption>
+        </figure>
+      </section>
+
+      <section class="wrap" id="turns" aria-labelledby="turns-title">
+        <h2 id="turns-title">Turns are part of the map</h2>
+        <div class="two">
+          <div class="prose">
+            <p>
+              The easy mistake in building a road graph is to make intersections the vertices. Then "no left turn
+              from this street onto that one" can't be written down: the graph knows you can reach the intersection
+              and leave it by either street, but not which pairs are allowed. Making the street segments the
+              vertices puts the turns on the edges, where a restriction is just an edge that isn't there.
+            </p>
+            <p>
+              Some restrictions span more than one junction: "no U-turn from the northbound carriageway, across
+              the median, onto the southbound". No single turn is banned there, only the sequence. The fix is to
+              split states. The turn into the median goes to a copy of the median segment that remembers how it
+              was entered, and that copy has every exit except the forbidden one.
+            </p>
+          </div>
+          <dl class="facts" id="turn-facts"></dl>
+        </div>
+      </section>
+
+      <section class="wrap" id="stops" aria-labelledby="stops-title">
+        <h2 id="stops-title">Ordering the stops</h2>
+        <div class="two">
+          <div class="prose">
+            <p>
+              With n stops there are (n − 1)! orders. Held–Karp avoids trying them all. Let C(S, j) be the
+              quickest way to leave the start, visit exactly the stops in S, and stand at j:
+            </p>
+            <p class="display-math">C(S, j) = min<sub>k ∈ S∖{j}</sub> C(S∖{j}, k) + d(k, j)</p>
+            <p>
+              The route before the last step must itself be optimal for what it covers, or swapping in a better one
+              would improve the whole trip. That makes n² 2ⁿ work instead of n!. Fifteen stops take a fraction of a
+              second here, where trying every order would mean 87 billion routes.
+            </p>
+            <p>
+              Beyond that, build an order greedily (always go to the nearest unvisited stop) and repair it. 2-opt
+              reverses a stretch of the route. Or-opt lifts out one to three consecutive stops and puts them back
+              somewhere better. On one-way streets a reversed stretch is driven the other way, so its inside cost
+              changes too.
+            </p>
+          </div>
+          <figure>
+            <canvas id="gap-chart" class="chart" role="img" aria-label="Average gap of each heuristic to the exact optimum, by number of stops."></canvas>
+            <figcaption id="gap-caption"></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="wrap" id="flood" aria-labelledby="flood-title">
+        <h2 id="flood-title">When the sea comes in</h2>
+        <div class="two">
+          <div class="prose">
+            <p>
+              Key West's streets are a metre or two above the sea. Ground heights here come from the US Geological
+              Survey's 3DEP elevation model. Water fills inward from the open sea, so a hollow behind a ridge stays dry until the
+              sea tops the ridge. The level at which each spot first gets wet is its spill level:
+            </p>
+            <p class="display-math">spill(c) = max( height(c), min<sub>neighbour n</sub> spill(n) )</p>
+            <p>
+              That is a shortest-path problem with max in place of +, solved the way Dijkstra solves the usual one:
+              settle the lowest cell first. A street closes when water on any part of it is more than 15 cm deep,
+              the depth the National Weather Service says can stall a car. Bridges stay open.
+            </p>
+            <p>
+              Closing streets only removes options, so no trip can get faster. That means the dry route is still the
+              best one whenever none of its streets is closed, and the hierarchy built for the dry island can keep
+              answering. Only a route that runs into water has to be searched again.
+            </p>
+          </div>
+          <figure>
+            <canvas id="flood-chart" class="chart" role="img" aria-label="Share of road length closed, trips still possible, and places that can still reach the hospital, against water level."></canvas>
+            <figcaption id="flood-caption"></figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer wrap">
+      Roads © OpenStreetMap contributors (ODbL). Ground heights: USGS 3DEP via the AWS Terrain Tiles. Tide datums and
+      flood thresholds: NOAA station 8724580, Key West. Written in Python and NumPy, running in your browser through
+      Pyodide; <span id="test-count">43</span> tests check it, and the README has the proofs and every measured number.
+    </footer>
+  </body>
+</html>

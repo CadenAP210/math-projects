@@ -1,0 +1,1547 @@
+{
+ "flood_fill_seconds": 2.5809577079489827,
+ "terrain_cells": 3145728,
+ "keywest_car": {
+  "intersections": 2122,
+  "states": 5365,
+  "turns": 10679,
+  "restricted_turns": 14,
+  "banned_sequences": 1,
+  "ch_seconds": 1.3756415834650397,
+  "shortcuts": 23291,
+  "km": 211.29329943477484
+ },
+ "keywest_bike": {
+  "intersections": 2337,
+  "states": 5919,
+  "turns": 11845,
+  "restricted_turns": 7,
+  "banned_sequences": 1,
+  "ch_seconds": 1.8022349998354912,
+  "shortcuts": 27862,
+  "km": 240.66520439334698
+ },
+ "keywest_walk": {
+  "intersections": 2313,
+  "states": 6392,
+  "turns": 19656,
+  "restricted_turns": 0,
+  "banned_sequences": 0,
+  "ch_seconds": 2.391038667410612,
+  "shortcuts": 32761,
+  "km": 224.59011071520231
+ },
+ "terrain": {
+  "bounds": [
+   [
+    24.542594846493316,
+    -81.81299686431885
+   ],
+   [
+    24.585919607591173,
+    -81.72956943511963
+   ]
+  ],
+  "width": 1944,
+  "height": 1110,
+  "spill": "R*256+G = centimetres + 1000",
+  "elev": "B / 20 - 2 metres",
+  "cell_m": 4.345193895059094
+ },
+ "highest_predicted": {
+  "date": "2026-11-25",
+  "time": "21:50",
+  "mllw": 0.952
+ },
+ "bench_keywest": {
+  "dijkstra": {
+   "settled": {
+    "mean": 2577.233,
+    "median": 2578.5,
+    "p90": 4740
+   },
+   "ms": {
+    "mean": 1.0265626842156053,
+    "median": 1.016333233565092,
+    "p90": 1.8691662698984146
+   },
+   "settled_speedup": 1.0,
+   "time_speedup": 1.0
+  },
+  "astar": {
+   "settled": {
+    "mean": 1560.742,
+    "median": 1230.0,
+    "p90": 3583
+   },
+   "ms": {
+    "mean": 0.7952915467321873,
+    "median": 0.6325417198240757,
+    "p90": 1.640542410314083
+   },
+   "settled_speedup": 1.6512870160474955,
+   "time_speedup": 1.2908004472494388
+  },
+  "bidirectional": {
+   "settled": {
+    "mean": 1881.814,
+    "median": 1640.0,
+    "p90": 4071
+   },
+   "ms": {
+    "mean": 0.9993801787495613,
+    "median": 0.8595632389187813,
+    "p90": 2.1252911537885666
+   },
+   "settled_speedup": 1.3695471497183038,
+   "time_speedup": 1.0271993642099797
+  },
+  "ch": {
+   "settled": {
+    "mean": 81.366,
+    "median": 83.0,
+    "p90": 115
+   },
+   "ms": {
+    "mean": 0.18542009964585304,
+    "median": 0.1896037720143795,
+    "p90": 0.2782922238111496
+   },
+   "settled_speedup": 31.674569230391075,
+   "time_speedup": 5.536415341035356
+  },
+  "queries": 1000,
+  "cost_mismatches": 0
+ },
+ "weighted_astar": {
+  "1.0": {
+   "mean_gap": 0.0,
+   "max_gap": 0.0,
+   "suboptimal": 0.0,
+   "settled": 1523.3866666666668
+  },
+  "1.25": {
+   "mean_gap": 0.00014170137559278058,
+   "max_gap": 0.015269616150603627,
+   "suboptimal": 0.03333333333333333,
+   "settled": 1207.83
+  },
+  "1.5": {
+   "mean_gap": 0.00041585620844268866,
+   "max_gap": 0.037623169307799964,
+   "suboptimal": 0.05333333333333334,
+   "settled": 863.05
+  },
+  "2.0": {
+   "mean_gap": 0.007659248986033873,
+   "max_gap": 0.16046931001498432,
+   "suboptimal": 0.19333333333333333,
+   "settled": 427.3933333333333
+  },
+  "3.0": {
+   "mean_gap": 0.06693564017309596,
+   "max_gap": 0.4529212950503001,
+   "suboptimal": 0.7066666666666667,
+   "settled": 166.02666666666667
+  }
+ },
+ "miami_car": {
+  "intersections": 22453,
+  "states": 52644,
+  "turns": 103764,
+  "restricted_turns": 1315,
+  "banned_sequences": 370,
+  "ch_seconds": 38.11016104090959,
+  "shortcuts": 320621,
+  "skipped_restrictions": 24
+ },
+ "bench_miami": {
+  "dijkstra": {
+   "settled": {
+    "mean": 26474.573333333334,
+    "median": 26760.5,
+    "p90": 47578
+   },
+   "ms": {
+    "mean": 12.968988874927163,
+    "median": 13.05072894319892,
+    "p90": 23.502124473452568
+   },
+   "settled_speedup": 1.0,
+   "time_speedup": 1.0
+  },
+  "astar": {
+   "settled": {
+    "mean": 13721.146666666667,
+    "median": 11059.0,
+    "p90": 27857
+   },
+   "ms": {
+    "mean": 8.254693845907846,
+    "median": 6.553896237164736,
+    "p90": 16.0585418343544
+   },
+   "settled_speedup": 1.9294723667409721,
+   "time_speedup": 1.571104769846354
+  },
+  "bidirectional": {
+   "settled": {
+    "mean": 15412.453333333333,
+    "median": 14234.5,
+    "p90": 29618
+   },
+   "ms": {
+    "mean": 9.833504452059666,
+    "median": 8.937167003750801,
+    "p90": 19.184082746505737
+   },
+   "settled_speedup": 1.7177390750683,
+   "time_speedup": 1.3188572739407016
+  },
+  "ch": {
+   "settled": {
+    "mean": 204.34666666666666,
+    "median": 215.5,
+    "p90": 272
+   },
+   "ms": {
+    "mean": 1.27669724325339,
+    "median": 1.3232291676104069,
+    "p90": 1.7217500135302544
+   },
+   "settled_speedup": 129.55715777110794,
+   "time_speedup": 10.158233632492593
+  },
+  "queries": 300,
+  "cost_mismatches": 0
+ },
+ "tsp": {
+  "4": {
+   "nearest": {
+    "mean": 0.01404301593088778,
+    "max": 0.11271634180837342,
+    "optimal": 0.475
+   },
+   "two_opt": {
+    "mean": 0.00041333144005592515,
+    "max": 0.014816341512340792,
+    "optimal": 0.95
+   },
+   "local": {
+    "mean": 0.0,
+    "max": 0.0,
+    "optimal": 1.0
+   },
+   "ms": {
+    "exact": 0.06390423513948917,
+    "local": 0.6246178178116679
+   }
+  },
+  "5": {
+   "nearest": {
+    "mean": 0.034239155206493,
+    "max": 0.17839341516749685,
+    "optimal": 0.15
+   },
+   "two_opt": {
+    "mean": 0.0013368020008068526,
+    "max": 0.02926906882674407,
+    "optimal": 0.825
+   },
+   "local": {
+    "mean": 2.2204460492503132e-17,
+    "max": 4.440892098500626e-16,
+    "optimal": 1.0
+   },
+   "ms": {
+    "exact": 0.10724682360887527,
+    "local": 0.10269067715853453
+   }
+  },
+  "6": {
+   "nearest": {
+    "mean": 0.040890217118358885,
+    "max": 0.19613030705054446,
+    "optimal": 0.25
+   },
+   "two_opt": {
+    "mean": 0.0036237484801469435,
+    "max": 0.04695334662864736,
+    "optimal": 0.75
+   },
+   "local": {
+    "mean": 8.229488114542826e-05,
+    "max": 0.0030967682387177398,
+    "optimal": 0.95
+   },
+   "ms": {
+    "exact": 0.1707103569060564,
+    "local": 0.18423753790557384
+   }
+  },
+  "7": {
+   "nearest": {
+    "mean": 0.05645899128054725,
+    "max": 0.18571214511743483,
+    "optimal": 0.1
+   },
+   "two_opt": {
+    "mean": 0.004395146453307552,
+    "max": 0.036048201630688004,
+    "optimal": 0.65
+   },
+   "local": {
+    "mean": 0.001046764408682932,
+    "max": 0.021598925083441634,
+    "optimal": 0.9
+   },
+   "ms": {
+    "exact": 0.2535729669034481,
+    "local": 0.3491761162877083
+   }
+  },
+  "8": {
+   "nearest": {
+    "mean": 0.07921510393609181,
+    "max": 0.28141054506930896,
+    "optimal": 0.075
+   },
+   "two_opt": {
+    "mean": 0.006382334225106756,
+    "max": 0.095052285468052,
+    "optimal": 0.575
+   },
+   "local": {
+    "mean": 0.0013346861384281373,
+    "max": 0.020353191387202818,
+    "optimal": 0.775
+   },
+   "ms": {
+    "exact": 0.36483751609921455,
+    "local": 0.5246073473244905
+   }
+  },
+  "9": {
+   "nearest": {
+    "mean": 0.09475505260511902,
+    "max": 0.32420607673891455,
+    "optimal": 0.0
+   },
+   "two_opt": {
+    "mean": 0.007434293564406414,
+    "max": 0.07242580857509351,
+    "optimal": 0.725
+   },
+   "local": {
+    "mean": 0.002392090513979267,
+    "max": 0.03214087969300605,
+    "optimal": 0.8
+   },
+   "ms": {
+    "exact": 0.498542794957757,
+    "local": 0.786056206561625
+   }
+  },
+  "10": {
+   "nearest": {
+    "mean": 0.09116395568214046,
+    "max": 0.20161639638593454,
+    "optimal": 0.0
+   },
+   "two_opt": {
+    "mean": 0.00932630247696784,
+    "max": 0.0728529738688024,
+    "optimal": 0.55
+   },
+   "local": {
+    "mean": 0.0029311363285619897,
+    "max": 0.02934302435988334,
+    "optimal": 0.75
+   },
+   "ms": {
+    "exact": 0.7065509911626577,
+    "local": 1.1536885518580675
+   }
+  },
+  "11": {
+   "nearest": {
+    "mean": 0.10912433879384476,
+    "max": 0.2668028661152877,
+    "optimal": 0.0
+   },
+   "two_opt": {
+    "mean": 0.008214373939485925,
+    "max": 0.1144997270887178,
+    "optimal": 0.55
+   },
+   "local": {
+    "mean": 0.0006729022920689609,
+    "max": 0.0069749303218380465,
+    "optimal": 0.775
+   },
+   "ms": {
+    "exact": 1.0262655327096581,
+    "local": 1.681782305240631
+   }
+  },
+  "12": {
+   "nearest": {
+    "mean": 0.10176103716824554,
+    "max": 0.28987716481726866,
+    "optimal": 0.025
+   },
+   "two_opt": {
+    "mean": 0.008431252995551409,
+    "max": 0.04877129237309763,
+    "optimal": 0.4
+   },
+   "local": {
+    "mean": 0.0018871147540986122,
+    "max": 0.038977284157404535,
+    "optimal": 0.625
+   },
+   "ms": {
+    "exact": 1.648075133562088,
+    "local": 2.1577749168500304
+   }
+  },
+  "13": {
+   "nearest": {
+    "mean": 0.094040208419742,
+    "max": 0.2508068291589569,
+    "optimal": 0.0
+   },
+   "two_opt": {
+    "mean": 0.010026213975881205,
+    "max": 0.04535325503050336,
+    "optimal": 0.35
+   },
+   "local": {
+    "mean": 0.0032913514748379113,
+    "max": 0.012991155757403172,
+    "optimal": 0.5
+   },
+   "ms": {
+    "exact": 2.7922418899834156,
+    "local": 2.6794440113008022
+   }
+  },
+  "14": {
+   "nearest": {
+    "mean": 0.11728714242202423,
+    "max": 0.2642112741171616,
+    "optimal": 0.0
+   },
+   "two_opt": {
+    "mean": 0.014633991643984778,
+    "max": 0.08230804677626513,
+    "optimal": 0.3
+   },
+   "local": {
+    "mean": 0.004701295106564351,
+    "max": 0.019595039316050666,
+    "optimal": 0.6
+   },
+   "ms": {
+    "exact": 5.309458309784532,
+    "local": 3.4051455557346344
+   }
+  },
+  "15": {
+   "nearest": {
+    "mean": 0.10533960034533667,
+    "max": 0.2136706854181265,
+    "optimal": 0.0
+   },
+   "two_opt": {
+    "mean": 0.011392376221801625,
+    "max": 0.03999141898463332,
+    "optimal": 0.45
+   },
+   "local": {
+    "mean": 0.0036135607485889287,
+    "max": 0.023376685818060183,
+    "optimal": 0.65
+   },
+   "ms": {
+    "exact": 10.686083463951945,
+    "local": 4.138070857152343
+   }
+  }
+ },
+ "tsp_large": {
+  "20": {
+   "single": 2065.69355135503,
+   "best_of_41": 2020.1300832094496,
+   "gap_to_best": 0.022554719878826957
+  },
+  "30": {
+   "single": 2397.837948619581,
+   "best_of_41": 2380.5417951412082,
+   "gap_to_best": 0.007265637391317803
+  },
+  "50": {
+   "single": 3624.926150430526,
+   "best_of_41": 3624.926150430526,
+   "gap_to_best": 0.0
+  }
+ },
+ "flood_curve": [
+  {
+   "navd88": -0.1,
+   "mllw": 0.43800000000000006,
+   "closed_length": 0.0,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": -0.08,
+   "mllw": 0.458,
+   "closed_length": 0.0,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": -0.06,
+   "mllw": 0.47800000000000004,
+   "closed_length": 0.0,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": -0.04,
+   "mllw": 0.49800000000000005,
+   "closed_length": 0.0,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": -0.02,
+   "mllw": 0.518,
+   "closed_length": 0.0,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.0,
+   "mllw": 0.538,
+   "closed_length": 0.0,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.013,
+   "mllw": 0.551,
+   "closed_length": 0.0,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.02,
+   "mllw": 0.558,
+   "closed_length": 7.83133379667942e-05,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.04,
+   "mllw": 0.5780000000000001,
+   "closed_length": 7.83133379667942e-05,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.06,
+   "mllw": 0.5980000000000001,
+   "closed_length": 7.83133379667942e-05,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.08,
+   "mllw": 0.618,
+   "closed_length": 7.83133379667942e-05,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.1,
+   "mllw": 0.638,
+   "closed_length": 7.83133379667942e-05,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.12,
+   "mllw": 0.658,
+   "closed_length": 7.83133379667942e-05,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.14,
+   "mllw": 0.678,
+   "closed_length": 7.83133379667942e-05,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.16,
+   "mllw": 0.6980000000000001,
+   "closed_length": 7.83133379667942e-05,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.18,
+   "mllw": 0.718,
+   "closed_length": 7.83133379667942e-05,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.2,
+   "mllw": 0.738,
+   "closed_length": 7.83133379667942e-05,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.22,
+   "mllw": 0.758,
+   "closed_length": 7.83133379667942e-05,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.24,
+   "mllw": 0.778,
+   "closed_length": 7.83133379667942e-05,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.26,
+   "mllw": 0.798,
+   "closed_length": 0.0004056333201646374,
+   "connected": 1.0,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.28,
+   "mllw": 0.8180000000000001,
+   "closed_length": 0.0010430485201241898,
+   "connected": 0.9933333333333333,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.3,
+   "mllw": 0.8380000000000001,
+   "closed_length": 0.0013588936182789045,
+   "connected": 0.9933333333333333,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.32,
+   "mllw": 0.8580000000000001,
+   "closed_length": 0.0013588936182789045,
+   "connected": 0.9933333333333333,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.34,
+   "mllw": 0.8780000000000001,
+   "closed_length": 0.002140716520430852,
+   "connected": 0.9933333333333333,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.348,
+   "mllw": 0.886,
+   "closed_length": 0.002140716520430852,
+   "connected": 0.9933333333333333,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.36,
+   "mllw": 0.898,
+   "closed_length": 0.002236671377280813,
+   "connected": 0.9933333333333333,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.38,
+   "mllw": 0.918,
+   "closed_length": 0.002236671377280813,
+   "connected": 0.9933333333333333,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.4,
+   "mllw": 0.9380000000000001,
+   "closed_length": 0.002236671377280813,
+   "connected": 0.9933333333333333,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.42,
+   "mllw": 0.958,
+   "closed_length": 0.002236671377280813,
+   "connected": 0.9933333333333333,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.44,
+   "mllw": 0.978,
+   "closed_length": 0.002236671377280813,
+   "connected": 0.9933333333333333,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.46,
+   "mllw": 0.998,
+   "closed_length": 0.0030807477380263393,
+   "connected": 0.9933333333333333,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.48,
+   "mllw": 1.018,
+   "closed_length": 0.0031373698545356724,
+   "connected": 0.9933333333333333,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.5,
+   "mllw": 1.038,
+   "closed_length": 0.007202145049471244,
+   "connected": 0.9933333333333333,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.501,
+   "mllw": 1.0390000000000001,
+   "closed_length": 0.007202145049471244,
+   "connected": 0.9933333333333333,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.52,
+   "mllw": 1.058,
+   "closed_length": 0.010918119575836306,
+   "connected": 0.9866666666666667,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.54,
+   "mllw": 1.078,
+   "closed_length": 0.010918119575836306,
+   "connected": 0.9866666666666667,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.56,
+   "mllw": 1.098,
+   "closed_length": 0.01615644271038957,
+   "connected": 0.9866666666666667,
+   "detour": 1.000080517284472,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.58,
+   "mllw": 1.1179999999999999,
+   "closed_length": 0.024014882090093878,
+   "connected": 0.98,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.6,
+   "mllw": 1.138,
+   "closed_length": 0.029345494863837713,
+   "connected": 0.96,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.62,
+   "mllw": 1.158,
+   "closed_length": 0.03134969959051367,
+   "connected": 0.96,
+   "detour": 1.0,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.64,
+   "mllw": 1.178,
+   "closed_length": 0.03966755397484321,
+   "connected": 0.96,
+   "detour": 1.0000375368431844,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.653,
+   "mllw": 1.191,
+   "closed_length": 0.03966755397484321,
+   "connected": 0.96,
+   "detour": 1.0000375368431844,
+   "hospital_reachable": 1.0
+  },
+  {
+   "navd88": 0.66,
+   "mllw": 1.198,
+   "closed_length": 0.0679575644947271,
+   "connected": 0.9266666666666666,
+   "detour": 1.0003242646212458,
+   "hospital_reachable": 0.9473684210526315
+  },
+  {
+   "navd88": 0.68,
+   "mllw": 1.218,
+   "closed_length": 0.07447374327468914,
+   "connected": 0.9066666666666666,
+   "detour": 1.0003911075266414,
+   "hospital_reachable": 0.9473684210526315
+  },
+  {
+   "navd88": 0.7,
+   "mllw": 1.238,
+   "closed_length": 0.08596110979109538,
+   "connected": 0.8933333333333333,
+   "detour": 1.0015934002965614,
+   "hospital_reachable": 0.9473684210526315
+  },
+  {
+   "navd88": 0.72,
+   "mllw": 1.258,
+   "closed_length": 0.09790250371391808,
+   "connected": 0.8733333333333333,
+   "detour": 1.001300922594802,
+   "hospital_reachable": 0.9473684210526315
+  },
+  {
+   "navd88": 0.74,
+   "mllw": 1.278,
+   "closed_length": 0.10699103162063835,
+   "connected": 0.8333333333333334,
+   "detour": 1.0632664850225504,
+   "hospital_reachable": 0.8947368421052632
+  },
+  {
+   "navd88": 0.76,
+   "mllw": 1.298,
+   "closed_length": 0.3550597718311093,
+   "connected": 0.22666666666666666,
+   "detour": 1.03126514749549,
+   "hospital_reachable": 0.10526315789473684
+  },
+  {
+   "navd88": 0.78,
+   "mllw": 1.318,
+   "closed_length": 0.39074821043672203,
+   "connected": 0.15333333333333332,
+   "detour": 1.0448625552399493,
+   "hospital_reachable": 0.10526315789473684
+  },
+  {
+   "navd88": 0.8,
+   "mllw": 1.338,
+   "closed_length": 0.41682168159059874,
+   "connected": 0.14666666666666667,
+   "detour": 1.0489505368254721,
+   "hospital_reachable": 0.10526315789473684
+  },
+  {
+   "navd88": 0.82,
+   "mllw": 1.358,
+   "closed_length": 0.44937988787669103,
+   "connected": 0.11333333333333333,
+   "detour": 1.0445994831491516,
+   "hospital_reachable": 0.05263157894736842
+  },
+  {
+   "navd88": 0.84,
+   "mllw": 1.3780000000000001,
+   "closed_length": 0.4660485219532736,
+   "connected": 0.11333333333333333,
+   "detour": 1.047123500505299,
+   "hospital_reachable": 0.05263157894736842
+  },
+  {
+   "navd88": 0.86,
+   "mllw": 1.3980000000000001,
+   "closed_length": 0.48469590043095245,
+   "connected": 0.10666666666666667,
+   "detour": 1.0208573747847656,
+   "hospital_reachable": 0.05263157894736842
+  },
+  {
+   "navd88": 0.88,
+   "mllw": 1.4180000000000001,
+   "closed_length": 0.507843565437664,
+   "connected": 0.1,
+   "detour": 1.0225989734391159,
+   "hospital_reachable": 0.0
+  },
+  {
+   "navd88": 0.9,
+   "mllw": 1.4380000000000002,
+   "closed_length": 0.5253736160348588,
+   "connected": 0.09333333333333334,
+   "detour": 1.0209597187748558,
+   "hospital_reachable": 0.0
+  },
+  {
+   "navd88": 0.92,
+   "mllw": 1.4580000000000002,
+   "closed_length": 0.548211300384911,
+   "connected": 0.09333333333333334,
+   "detour": 1.0209597187748558,
+   "hospital_reachable": 0.0
+  },
+  {
+   "navd88": 0.94,
+   "mllw": 1.478,
+   "closed_length": 0.5722869772633846,
+   "connected": 0.09333333333333334,
+   "detour": 1.0209895507388926,
+   "hospital_reachable": 0.0
+  },
+  {
+   "navd88": 0.96,
+   "mllw": 1.498,
+   "closed_length": 0.5862246940157781,
+   "connected": 0.09333333333333334,
+   "detour": 1.0209895507388926,
+   "hospital_reachable": 0.0
+  },
+  {
+   "navd88": 0.969,
+   "mllw": 1.5070000000000001,
+   "closed_length": 0.5929858928512663,
+   "connected": 0.09333333333333334,
+   "detour": 1.0209895507388926,
+   "hospital_reachable": 0.0
+  },
+  {
+   "navd88": 0.98,
+   "mllw": 1.518,
+   "closed_length": 0.5999979929224165,
+   "connected": 0.09333333333333334,
+   "detour": 1.0209895507388926,
+   "hospital_reachable": 0.0
+  },
+  {
+   "navd88": 1.0,
+   "mllw": 1.538,
+   "closed_length": 0.6155045789778821,
+   "connected": 0.08666666666666667,
+   "detour": 1.1118270208847931,
+   "hospital_reachable": 0.0
+  },
+  {
+   "navd88": 1.02,
+   "mllw": 1.558,
+   "closed_length": 0.6300930271938978,
+   "connected": 0.08666666666666667,
+   "detour": 1.1186391175184338,
+   "hospital_reachable": 0.0
+  },
+  {
+   "navd88": 1.04,
+   "mllw": 1.578,
+   "closed_length": 0.6515128862972182,
+   "connected": 0.06666666666666667,
+   "detour": 1.1225536657118949,
+   "hospital_reachable": 0.0
+  },
+  {
+   "navd88": 1.06,
+   "mllw": 1.598,
+   "closed_length": 0.6666547011192026,
+   "connected": 0.05333333333333334,
+   "detour": 1.0179584181755739,
+   "hospital_reachable": 0.0
+  },
+  {
+   "navd88": 1.08,
+   "mllw": 1.618,
+   "closed_length": 0.6827875439198882,
+   "connected": 0.05333333333333334,
+   "detour": 1.0179584181755739,
+   "hospital_reachable": 0.0
+  },
+  {
+   "navd88": 1.1,
+   "mllw": 1.6380000000000001,
+   "closed_length": 0.6927078711348227,
+   "connected": 0.05333333333333334,
+   "detour": 1.0179584181755739,
+   "hospital_reachable": 0.0
+  }
+ ],
+ "default_trip_vs_water": [
+  {
+   "navd88": -0.1,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": -0.09,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": -0.08,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": -0.07,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": -0.06,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": -0.05,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": -0.04,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": -0.03,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": -0.02,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": -0.01,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": -0.0,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.01,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.02,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.03,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.04,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.05,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.06,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.07,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.08,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.09,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.1,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.11,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.12,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.13,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.14,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.15,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.16,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.17,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.18,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.19,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.2,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.21,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.22,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.23,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.24,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.25,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.26,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.27,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.28,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.29,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.3,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.31,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.32,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.33,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.34,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.35,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.36,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.37,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.38,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.39,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.4,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.41,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.42,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.43,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.44,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.45,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.46,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.47,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.48,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.49,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.5,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.51,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.52,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.53,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.54,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.55,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.56,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.57,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.58,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.59,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.6,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.61,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.62,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.63,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.64,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.65,
+   "minutes": 9.606225680114315
+  },
+  {
+   "navd88": 0.66,
+   "minutes": null
+  },
+  {
+   "navd88": 0.67,
+   "minutes": null
+  },
+  {
+   "navd88": 0.68,
+   "minutes": null
+  },
+  {
+   "navd88": 0.69,
+   "minutes": null
+  },
+  {
+   "navd88": 0.7,
+   "minutes": null
+  },
+  {
+   "navd88": 0.71,
+   "minutes": null
+  },
+  {
+   "navd88": 0.72,
+   "minutes": null
+  },
+  {
+   "navd88": 0.73,
+   "minutes": null
+  },
+  {
+   "navd88": 0.74,
+   "minutes": null
+  },
+  {
+   "navd88": 0.75,
+   "minutes": null
+  },
+  {
+   "navd88": 0.76,
+   "minutes": null
+  },
+  {
+   "navd88": 0.77,
+   "minutes": null
+  },
+  {
+   "navd88": 0.78,
+   "minutes": null
+  },
+  {
+   "navd88": 0.79,
+   "minutes": null
+  },
+  {
+   "navd88": 0.8,
+   "minutes": null
+  },
+  {
+   "navd88": 0.81,
+   "minutes": null
+  },
+  {
+   "navd88": 0.82,
+   "minutes": null
+  },
+  {
+   "navd88": 0.83,
+   "minutes": null
+  },
+  {
+   "navd88": 0.84,
+   "minutes": null
+  },
+  {
+   "navd88": 0.85,
+   "minutes": null
+  },
+  {
+   "navd88": 0.86,
+   "minutes": null
+  },
+  {
+   "navd88": 0.87,
+   "minutes": null
+  },
+  {
+   "navd88": 0.88,
+   "minutes": null
+  },
+  {
+   "navd88": 0.89,
+   "minutes": null
+  },
+  {
+   "navd88": 0.9,
+   "minutes": null
+  },
+  {
+   "navd88": 0.91,
+   "minutes": null
+  },
+  {
+   "navd88": 0.92,
+   "minutes": null
+  },
+  {
+   "navd88": 0.93,
+   "minutes": null
+  },
+  {
+   "navd88": 0.94,
+   "minutes": null
+  },
+  {
+   "navd88": 0.95,
+   "minutes": null
+  },
+  {
+   "navd88": 0.96,
+   "minutes": null
+  },
+  {
+   "navd88": 0.97,
+   "minutes": null
+  },
+  {
+   "navd88": 0.98,
+   "minutes": null
+  },
+  {
+   "navd88": 0.99,
+   "minutes": null
+  },
+  {
+   "navd88": 1.0,
+   "minutes": null
+  },
+  {
+   "navd88": 1.01,
+   "minutes": null
+  },
+  {
+   "navd88": 1.02,
+   "minutes": null
+  },
+  {
+   "navd88": 1.03,
+   "minutes": null
+  },
+  {
+   "navd88": 1.04,
+   "minutes": null
+  },
+  {
+   "navd88": 1.05,
+   "minutes": null
+  },
+  {
+   "navd88": 1.06,
+   "minutes": null
+  },
+  {
+   "navd88": 1.07,
+   "minutes": null
+  },
+  {
+   "navd88": 1.08,
+   "minutes": null
+  },
+  {
+   "navd88": 1.09,
+   "minutes": null
+  },
+  {
+   "navd88": 1.1,
+   "minutes": null
+  }
+ ],
+ "events": {
+  "Mean higher high water": {
+   "mllw": 0.5510000000000002,
+   "navd88": 0.013000000000000123,
+   "closed_states": 0,
+   "closed_length": 0.0,
+   "connected": 1.0,
+   "hospital_reachable": 1.0
+  },
+  "NWS minor flooding": {
+   "mllw": 0.8859999999999999,
+   "navd88": 0.34799999999999986,
+   "closed_states": 10,
+   "closed_length": 0.002140716520430852,
+   "connected": 0.9933333333333333,
+   "hospital_reachable": 1.0
+  },
+  "NWS moderate flooding": {
+   "mllw": 1.039,
+   "navd88": 0.5009999999999999,
+   "closed_states": 23,
+   "closed_length": 0.007202145049471244,
+   "connected": 0.9933333333333333,
+   "hospital_reachable": 1.0
+  },
+  "NWS major flooding": {
+   "mllw": 1.191,
+   "navd88": 0.653,
+   "closed_states": 105,
+   "closed_length": 0.03966755397484321,
+   "connected": 0.96,
+   "hospital_reachable": 1.0
+  },
+  "Hurricane Wilma, 24 Oct 2005 (record)": {
+   "mllw": 1.507,
+   "navd88": 0.9689999999999999,
+   "closed_states": 2873,
+   "closed_length": 0.5929858928512663,
+   "connected": 0.09333333333333334,
+   "hospital_reachable": 0.0
+  }
+ }
+}
