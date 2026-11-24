@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Persistent Homology</title>
+    <meta
+      name="description"
+      content="Persistent homology computed from scratch in Python in your browser: Vietoris–Rips filtrations, barcodes by column reduction over Z/2, loops in handwritten digits and in a chaotic attractor, and the Mapper graph."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 26 projects</a>
+      <span class="tag">Project 08: Algebraic topology, linear algebra over ℤ/2, data science</span>
+    </header>
+
+    <main>
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="hero-text">
+          <h1 id="title">Persistent homology</h1>
+          <p class="lede">
+            Put a drop of ink on every data point and let the drops spread. A loop in the data shows up as a pale island
+            the ink surrounds and, later, floods. How long the island survives tells you whether the loop is real.
+          </p>
+          <p class="runtime" id="runtime" role="status">Starting Python…</p>
+        </div>
+
+        <figure class="sheet" aria-labelledby="sheet-cap">
+          <div class="paper-box">
+            <canvas id="paper" role="img" aria-label="Data points with ink spreading from each one; loops that are currently open are outlined."></canvas>
+            <p class="paper-hint" id="paper-hint" hidden>Click to drop a point. Shift-click removes the nearest.</p>
+          </div>
+          <div class="sheet-panel">
+            <div class="scale-row">
+              <label for="r" class="scale-label">Ink spread <var>r</var></label>
+              <output id="r-out" for="r" class="scale-out">0.00</output>
+            </div>
+            <input type="range" id="r" min="0" max="1000" value="180" aria-describedby="r-help" />
+            <p class="help" id="r-help">Two points join once they are <var>r</var> apart, so each drop has radius <var>r</var>/2.</p>
+            <div class="row-buttons">
+              <button type="button" id="play" class="primary">Spread the ink</button>
+              <label class="check"><input type="checkbox" id="show-complex" /> Show the edges and triangles</label>
+            </div>
+            <fieldset class="segmented" id="shape">
+              <legend>Data</legend>
+              <label><input type="radio" name="shape" value="circle" checked /> Circle</label>
+              <label><input type="radio" name="shape" value="eight" /> Figure eight</label>
+              <label><input type="radio" name="shape" value="two" /> Two rings</label>
+              <label><input type="radio" name="shape" value="blob" /> Filled disc</label>
+              <label><input type="radio" name="shape" value="own" /> Your points</label>
+            </fieldset>
+            <div class="slider-row" id="noise-row">
+              <label for="noise">Noise</label>
+              <input type="range" id="noise" min="0" max="30" value="5" />
+              <output id="noise-out" for="noise">0.05</output>
+            </div>
+            <div class="count" aria-live="polite" id="live-count"></div>
+            <canvas id="barcode" class="barcode" role="img" aria-label="Barcode: one bar per connected piece and per loop, spanning the scales at which it exists."></canvas>
+          </div>
+          <figcaption id="sheet-cap">
+            The barcode has a bar for every feature: a thin ink bar for each separate piece (H₀) and a thick green bar
+            for each loop (H₁), from the scale where it appears to the scale where it fills in. A real loop gives one
+            long green bar. Noise gives short ones. Hover a green bar to outline its loop, or click the barcode to jump to
+            that scale.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="band wrap" aria-labelledby="count-title">
+        <h2 id="count-title">Counting holes with linear algebra</h2>
+        <div class="split">
+          <div class="prose">
+            <p>
+              Cut a shape into triangles. The boundary of a triangle is its three edges, the boundary of an edge its two
+              ends. Write those as matrices ∂ with entries 0 and 1, adding modulo 2, so that each column lists one
+              simplex's faces.
+            </p>
+            <p>
+              A <em>k</em>-cycle is a set of <em>k</em>-simplices whose boundaries cancel, like a ring of edges. Some
+              cycles are boundaries of something one dimension up and so fill in. The holes are the cycles left over:
+            </p>
+            <p class="formula">β<sub><em>k</em></sub> = <em>n</em><sub><em>k</em></sub> − rank ∂<sub><em>k</em></sub> − rank ∂<sub><em>k</em>+1</sub></p>
+            <p>
+              β₀ counts pieces, β₁ loops, β₂ enclosed cavities. Every rank here comes from Gaussian elimination
+              over ℤ/2, written from scratch.
+            </p>
+          </div>
+          <div class="panel">
+            <fieldset class="segmented" id="space">
+              <legend>Space</legend>
+              <label><input type="radio" name="space" value="circle" /> Circle</label>
+              <label><input type="radio" name="space" value="sphere" /> Sphere</label>
+              <label><input type="radio" name="space" value="torus" checked /> Torus</label>
+              <label><input type="radio" name="space" value="klein" /> Klein bottle</label>
+              <label><input type="radio" name="space" value="rp2" /> Projective plane</label>
+            </fieldset>
+            <div class="space-body">
+              <canvas id="net" class="net" role="img" aria-label="How the space is glued from a square or polygon."></canvas>
+              <div class="table-wrap">
+                <table class="calc" id="calc">
+                  <caption id="calc-cap">Torus</caption>
+                  <thead>
+                    <tr><th scope="col"><em>k</em></th><th scope="col"><em>k</em>-simplices</th><th scope="col">rank ∂<sub><em>k</em></sub></th><th scope="col">rank ∂<sub><em>k</em>+1</sub></th><th scope="col">β<sub><em>k</em></sub></th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <p class="note" id="space-note"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="band wrap" aria-labelledby="noise-title">
+        <h2 id="noise-title">Long bars are signal, short bars are noise</h2>
+        <div class="split">
+          <div class="prose">
+            <p>
+              A persistence diagram plots each bar as a point: where it starts across, where it ends up. Points near the
+              diagonal lived briefly. The two loops of a figure eight sit far above it.
+            </p>
+            <p>
+              The stability theorem says that moving the points can't move the diagram by much. If no distance between
+              points changes by more than δ, the diagrams can be matched point to point with no point moving more than δ.
+              That smallest possible worst move is the bottleneck distance.
+            </p>
+            <p>Shake the points and compare the noisy diagram (filled) with the clean one (hollow).</p>
+          </div>
+          <div class="panel">
+            <div class="slider-row">
+              <label for="shake">Shake σ</label>
+              <input type="range" id="shake" min="0" max="35" value="10" />
+              <output id="shake-out" for="shake">0.10</output>
+            </div>
+            <div class="pair">
+              <canvas id="shake-points" class="square" role="img" aria-label="Clean and noisy figure-eight samples."></canvas>
+              <canvas id="diagram" class="square" role="img" aria-label="Persistence diagram of the loops, clean and noisy."></canvas>
+            </div>
+            <dl class="facts" aria-live="polite">
+              <div><dt>Bottleneck distance</dt><dd id="db">—</dd></div>
+              <div><dt>Largest change in any distance</dt><dd id="dbound">—</dd></div>
+            </dl>
+          </div>
+        </div>
+        <figure class="chart-figure">
+          <canvas id="noise-chart" class="chart" role="img" aria-label="Share of noisy samples whose loops are found, against noise."></canvas>
+          <figcaption id="noise-cap">
+            Twenty noisy samples at each level. A loop counts as found when the right number of bars stand at least twice
+            as long as the next one.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="band wrap" aria-labelledby="digits-title">
+        <h2 id="digits-title">Loops in handwriting</h2>
+        <div class="split">
+          <div class="prose">
+            <p>
+              A handwritten 0 has one loop, an 8 two, a 1 none. Treat each inked pixel of an MNIST digit as a point and
+              compute its barcode. The pixel grid makes tiny loops of its own: each square of four pixels is a loop that
+              lives from 1 to √2. So any loop that lasts a full pixel or more is real ink.
+            </p>
+            <p>The table counts loops for 200 test digits of each kind. Nothing here was trained.</p>
+          </div>
+          <div class="panel">
+            <fieldset class="segmented digits-pick" id="digit-pick">
+              <legend>Digit</legend>
+            </fieldset>
+            <div class="digit-grid" id="digit-grid" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="loops" id="loop-table">
+            <caption>Loops found in 200 test images of each digit</caption>
+            <thead><tr><th scope="col">Digit</th><th scope="col">No loops</th><th scope="col">One</th><th scope="col">Two</th><th scope="col">Three or more</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="band wrap" aria-labelledby="lorenz-title">
+        <h2 id="lorenz-title">The two wings of a chaotic attractor</h2>
+        <div class="split">
+          <div class="prose">
+            <p>
+              The Lorenz system circles one of two centres for a while, then jumps to the other, never repeating. Its
+              attractor has two loops, one round each centre.
+            </p>
+            <p>
+              Suppose you could only record <var>x</var>. Takens' theorem says the vectors
+              (<var>x</var>(<var>t</var>), <var>x</var>(<var>t</var>+τ), <var>x</var>(<var>t</var>+2τ)) trace out a
+              copy of the attractor with the same topology. Persistent homology finds the two loops in that
+              reconstruction. Too long a delay τ folds the copy over itself and the loops blur.
+            </p>
+            <p>Drag the picture to turn it.</p>
+          </div>
+          <div class="panel">
+            <fieldset class="segmented" id="lorenz-mode">
+              <legend>Points</legend>
+              <label><input type="radio" name="lorenz-mode" value="embed" checked /> <span>Rebuilt from <var>x</var> alone</span></label>
+              <label><input type="radio" name="lorenz-mode" value="true" /> The real attractor</label>
+            </fieldset>
+            <div class="slider-row" id="tau-row">
+              <label for="tau">Delay τ</label>
+              <input type="range" id="tau" min="1" max="12" value="3" />
+              <output id="tau-out" for="tau">0.12</output>
+            </div>
+            <div class="pair">
+              <canvas id="lorenz" class="square grab" role="img" aria-label="The Lorenz attractor or its delay reconstruction, with landmark points."></canvas>
+              <canvas id="lorenz-bars" class="square" role="img" aria-label="Lengths of the longest loop bars."></canvas>
+            </div>
+            <p class="note" id="lorenz-note" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="band wrap" aria-labelledby="mapper-title">
+        <h2 id="mapper-title">Mapper: a sketch of the shape</h2>
+        <div class="split">
+          <div class="prose">
+            <p>
+              Mapper (Singh, Mémoli and Carlsson, 2007) draws a graph instead of a barcode. Choose a height on the data,
+              cut the heights into overlapping bands, and split each band's points into clusters. Each cluster becomes a
+              node, and clusters that share points are joined.
+            </p>
+            <p>
+              Because the bands overlap, a loop in the data closes into a cycle in the graph. Too few bands and a loop
+              fits inside one band and disappears.
+            </p>
+          </div>
+          <div class="panel">
+            <fieldset class="segmented" id="mapper-data">
+              <legend>Data</legend>
+              <label><input type="radio" name="mapper-data" value="lorenz" checked /> Lorenz attractor</label>
+              <label><input type="radio" name="mapper-data" value="eight" /> Figure eight</label>
+              <label><input type="radio" name="mapper-data" value="circle" /> Circle</label>
+            </fieldset>
+            <div class="slider-row">
+              <label for="bands">Bands</label>
+              <input type="range" id="bands" min="3" max="20" value="12" />
+              <output id="bands-out" for="bands">12</output>
+            </div>
+            <div class="slider-row">
+              <label for="overlap">Overlap</label>
+              <input type="range" id="overlap" min="10" max="70" value="50" />
+              <output id="overlap-out" for="overlap">50%</output>
+            </div>
+            <canvas id="mapper" class="wide" role="img" aria-label="The Mapper graph drawn over the data."></canvas>
+            <p class="note" id="mapper-note" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="band wrap" aria-labelledby="speed-title">
+        <h2 id="speed-title">Making it fast</h2>
+        <div class="split">
+          <div class="prose">
+            <p>
+              The standard algorithm reduces the boundary matrix column by column. For loops in a Rips complex nearly all
+              the work goes into triangles, and almost every triangle reduces to nothing. The clearing trick skips
+              columns that are known to vanish. Here it saves almost nothing, because what would clear a triangle is a
+              tetrahedron, and they were never built.
+            </p>
+            <p>
+              Reduce the transposed matrix instead, which computes persistent cohomology. The bars are the same, but now
+              clearing works upward from the vertices and the triangles are never reduced at all. Most of the remaining
+              columns are paired at their very first entry, so they are never even built. Ripser gets its speed from the
+              same idea.
+            </p>
+          </div>
+          <figure class="chart-figure tight">
+            <canvas id="speed-chart" class="chart" role="img" aria-label="Running time against the number of simplices for three methods."></canvas>
+            <figcaption id="speed-cap"></figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap footer">
+      <p>
+        Every barcode on this page comes from code written from scratch in Python and NumPy, running in this tab through
+        Pyodide. It is checked against independent rank computations and minimum spanning trees, and by
+        <span id="test-count">59</span> tests. The derivations and measurements are in the
+        <a href="../README.md">README</a>.
+      </p>
+    </footer>
+  </body>
+</html>

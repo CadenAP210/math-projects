@@ -1,0 +1,1 @@
+"""Persistent homology from scratch."""

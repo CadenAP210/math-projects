@@ -1,0 +1,533 @@
+{
+ "betti": [
+  {
+   "space": "Circle (7 edges)",
+   "counts": [
+    7,
+    7,
+    0
+   ],
+   "betti": [
+    1,
+    1
+   ],
+   "expected": [
+    1,
+    1
+   ]
+  },
+  {
+   "space": "Sphere (octahedron)",
+   "counts": [
+    6,
+    12,
+    8
+   ],
+   "betti": [
+    1,
+    0,
+    1
+   ],
+   "expected": [
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "space": "Torus (3\u00d73 grid)",
+   "counts": [
+    9,
+    27,
+    18
+   ],
+   "betti": [
+    1,
+    2,
+    1
+   ],
+   "expected": [
+    1,
+    2,
+    1
+   ]
+  },
+  {
+   "space": "Klein bottle (4\u00d74)",
+   "counts": [
+    16,
+    48,
+    32
+   ],
+   "betti": [
+    1,
+    2,
+    1
+   ],
+   "expected": [
+    1,
+    2,
+    1
+   ]
+  },
+  {
+   "space": "Projective plane (6 vertices)",
+   "counts": [
+    6,
+    15,
+    10
+   ],
+   "betti": [
+    1,
+    1,
+    1
+   ],
+   "expected": [
+    1,
+    1,
+    1
+   ]
+  }
+ ],
+ "crosscheck": {
+  "persistent_betti": 25,
+  "kruskal": 50
+ },
+ "noise": {
+  "circle": [
+   {
+    "sigma": 0.0,
+    "detected": 1.0,
+    "gap": 1.4181525021199126,
+    "longest": 1.4181525021199126,
+    "bottleneck": 0.0,
+    "bound": 0.0,
+    "bottleneck_le_bound": true
+   },
+   {
+    "sigma": 0.05,
+    "detected": 1.0,
+    "gap": 1.2744711851041857,
+    "longest": 1.289752126602851,
+    "bottleneck": 0.10271638606343574,
+    "bound": 0.2738572574289575,
+    "bottleneck_le_bound": true
+   },
+   {
+    "sigma": 0.1,
+    "detected": 1.0,
+    "gap": 1.0723211058170876,
+    "longest": 1.1181667498085799,
+    "bottleneck": 0.25855727373356513,
+    "bound": 0.5453983182402418,
+    "bottleneck_le_bound": true
+   },
+   {
+    "sigma": 0.15,
+    "detected": 1.0,
+    "gap": 0.8629058607605667,
+    "longest": 0.9366999464577639,
+    "bottleneck": 0.4300107911227139,
+    "bound": 0.8065615288058792,
+    "bottleneck_le_bound": true
+   },
+   {
+    "sigma": 0.2,
+    "detected": 1.0,
+    "gap": 0.6611867091900713,
+    "longest": 0.7716644159650187,
+    "bottleneck": 0.5487062154695181,
+    "bound": 1.0246112780635013,
+    "bottleneck_le_bound": true
+   },
+   {
+    "sigma": 0.25,
+    "detected": 1.0,
+    "gap": 0.44060785842176386,
+    "longest": 0.581356205414308,
+    "bottleneck": 0.6589517733639468,
+    "bound": 1.28424439186965,
+    "bottleneck_le_bound": true
+   },
+   {
+    "sigma": 0.3,
+    "detected": 0.8,
+    "gap": 0.2756201625396687,
+    "longest": 0.45400035598162913,
+    "bottleneck": 0.6787809981576979,
+    "bound": 1.5440437463545593,
+    "bottleneck_le_bound": true
+   },
+   {
+    "sigma": 0.35,
+    "detected": 0.45,
+    "gap": 0.1867871635994658,
+    "longest": 0.3836978530321891,
+    "bottleneck": 0.6787809981576979,
+    "bound": 1.8039721503758237,
+    "bottleneck_le_bound": true
+   },
+   {
+    "sigma": 0.4,
+    "detected": 0.4,
+    "gap": 0.17155885781689167,
+    "longest": 0.37042028331679633,
+    "bottleneck": 0.6787809981576979,
+    "bound": 2.064003225513332,
+    "bottleneck_le_bound": true
+   },
+   {
+    "sigma": 0.5,
+    "detected": 0.15,
+    "gap": 0.11001380470875073,
+    "longest": 0.33433981568493165,
+    "bottleneck": 0.6787809981576979,
+    "bound": 2.5843004297663743,
+    "bottleneck_le_bound": true
+   }
+  ],
+  "figure eight": [
+   {
+    "sigma": 0.0,
+    "detected": 1.0,
+    "gap": 1.3530818237386169,
+    "longest": 1.4226175697902355,
+    "bottleneck": 0.0,
+    "bound": 0.0,
+    "bottleneck_le_bound": true
+   },
+   {
+    "sigma": 0.05,
+    "detected": 1.0,
+    "gap": 1.2108054080714956,
+    "longest": 1.3126387732155052,
+    "bottleneck": 0.12240292884021739,
+    "bound": 0.28471714411972315,
+    "bottleneck_le_bound": true
+   },
+   {
+    "sigma": 0.1,
+    "detected": 1.0,
+    "gap": 1.0004630119635542,
+    "longest": 1.1700100047783804,
+    "bottleneck": 0.27806744114161025,
+    "bound": 0.5648973607251309,
+    "bottleneck_le_bound": true
+   },
+   {
+    "sigma": 0.15,
+    "detected": 1.0,
+    "gap": 0.8043148550595406,
+    "longest": 1.0177131775676151,
+    "bottleneck": 0.449036526776157,
+    "bound": 0.822278693379122,
+    "bottleneck_le_bound": true
+   },
+   {
+    "sigma": 0.2,
+    "detected": 1.0,
+    "gap": 0.5968225067486315,
+    "longest": 0.8755878646387627,
+    "bottleneck": 0.5745307649049494,
+    "bound": 1.0937980210808056,
+    "bottleneck_le_bound": true
+   },
+   {
+    "sigma": 0.25,
+    "detected": 0.9,
+    "gap": 0.39557214575693794,
+    "longest": 0.7168146209762816,
+    "bottleneck": 0.6512851792253931,
+    "bound": 1.356903620997372,
+    "bottleneck_le_bound": true
+   },
+   {
+    "sigma": 0.3,
+    "detected": 0.8,
+    "gap": 0.2749485269289677,
+    "longest": 0.5840278659118707,
+    "bottleneck": 0.6842469008501624,
+    "bound": 1.5926862700747884,
+    "bottleneck_le_bound": true
+   },
+   {
+    "sigma": 0.35,
+    "detected": 0.2,
+    "gap": 0.15749112784091915,
+    "longest": 0.4867553236058768,
+    "bottleneck": 0.7076608802887803,
+    "bound": 1.861097053514759,
+    "bottleneck_le_bound": true
+   },
+   {
+    "sigma": 0.4,
+    "detected": 0.1,
+    "gap": 0.061098499019207296,
+    "longest": 0.3971993819178579,
+    "bottleneck": 0.7076608802887803,
+    "bound": 2.129972621651837,
+    "bottleneck_le_bound": true
+   },
+   {
+    "sigma": 0.5,
+    "detected": 0.0,
+    "gap": 0.04408958709373071,
+    "longest": 0.3558673145561349,
+    "bottleneck": 0.6978349252286918,
+    "bound": 2.670004120447543,
+    "bottleneck_le_bound": true
+   }
+  ]
+ },
+ "runtime": [
+  {
+   "n": 50,
+   "simplices": 1324,
+   "rips": 0.0011256253346800804,
+   "plain": 0.001253332942724228,
+   "plain_additions": 4144,
+   "clearing": 0.001108124852180481,
+   "clearing_additions": 3186,
+   "cohomology": 0.0007925005629658699,
+   "cohomology_additions": 58
+  },
+  {
+   "n": 100,
+   "simplices": 9702,
+   "rips": 0.006265792064368725,
+   "plain": 0.012107707560062408,
+   "plain_additions": 52050,
+   "clearing": 0.011101583950221539,
+   "clearing_additions": 46239,
+   "cohomology": 0.005594833754003048,
+   "cohomology_additions": 178
+  },
+  {
+   "n": 200,
+   "simplices": 76874,
+   "rips": 0.026371999643743038,
+   "plain": 0.13828545901924372,
+   "plain_additions": 663518,
+   "clearing": 0.13327945861965418,
+   "clearing_additions": 633192,
+   "cohomology": 0.049787916243076324,
+   "cohomology_additions": 498
+  },
+  {
+   "n": 300,
+   "simplices": 251896,
+   "rips": 0.1049618748947978,
+   "plain": 0.6124745411798358,
+   "plain_additions": 2382481,
+   "clearing": 0.6263353750109673,
+   "clearing_additions": 2314001,
+   "cohomology": 0.1856787921860814,
+   "cohomology_additions": 746
+  },
+  {
+   "n": 400,
+   "simplices": 570057,
+   "rips": 0.2796979583799839,
+   "plain": 1.779059000313282,
+   "plain_additions": 5926210,
+   "clearing": 1.7878519585356116,
+   "clearing_additions": 5780257,
+   "cohomology": 0.5992518747225404,
+   "cohomology_additions": 1751
+  },
+  {
+   "n": 600,
+   "simplices": 1883215,
+   "rips": 1.127926291897893,
+   "plain": null,
+   "clearing": 9.234389750286937,
+   "clearing_additions": 23434354,
+   "cohomology": 2.8326307497918606,
+   "cohomology_additions": 3967
+  },
+  {
+   "n": 800,
+   "simplices": 4390344,
+   "rips": 3.0703011248260736,
+   "plain": null,
+   "clearing": 31.585436916910112,
+   "clearing_additions": 56607597,
+   "cohomology": 9.834917125292122,
+   "cohomology_additions": 6142
+  }
+ ],
+ "lorenz": {
+  "attractor": {
+   "diameter": 58.652739359643896,
+   "top": [
+    0.11109062979088904,
+    0.10042909318716282,
+    0.03186234792769524,
+    0.031016415244546736,
+    0.02972933005211483,
+    0.02947127375283422
+   ]
+  },
+  "delay embedding of x": {
+   "diameter": 38.778005928802955,
+   "top": [
+    0.11113137134805107,
+    0.0954012298462343,
+    0.04654310009086594,
+    0.03588015942673529,
+    0.03469256890235356,
+    0.029309732822500868
+   ]
+  },
+  "tau_sweep": [
+   {
+    "tau": 1,
+    "top": [
+     0.048893291724619876,
+     0.04315079180847077,
+     0.018853281215220046,
+     0.015176150142851369
+    ],
+    "separation": 2.28876826881655
+   },
+   {
+    "tau": 2,
+    "top": [
+     0.08063663824927561,
+     0.07724541570287574,
+     0.022754138426301623,
+     0.02260252646266895
+    ],
+    "separation": 3.394785346545461
+   },
+   {
+    "tau": 3,
+    "top": [
+     0.11189551300933658,
+     0.10872320880454386,
+     0.03189182043857296,
+     0.026326240191841398
+    ],
+    "separation": 3.409125202305599
+   },
+   {
+    "tau": 4,
+    "top": [
+     0.1053194195516789,
+     0.10366895328219061,
+     0.03906427324857054,
+     0.03827871703520375
+    ],
+    "separation": 2.6538047341245266
+   },
+   {
+    "tau": 6,
+    "top": [
+     0.11296505526463857,
+     0.0864614980492856,
+     0.04434690059074456,
+     0.03625391112999046
+    ],
+    "separation": 1.9496627024106075
+   },
+   {
+    "tau": 8,
+    "top": [
+     0.06105167509445092,
+     0.04955724710424315,
+     0.047324755051298295,
+     0.03938885712280381
+    ],
+    "separation": 1.047173874445307
+   },
+   {
+    "tau": 12,
+    "top": [
+     0.06518596758329252,
+     0.05292025216308042,
+     0.049782548761176916,
+     0.048350216346753565
+    ],
+    "separation": 1.0630281791508123
+   }
+  ],
+  "mapper_cycles_by_intervals": {
+   "8": 0,
+   "10": 1,
+   "12": 2,
+   "14": 2,
+   "16": 2
+  }
+ },
+ "mnist": {
+  "per_digit": 200,
+  "table": [
+   [
+    3,
+    188,
+    8,
+    1
+   ],
+   [
+    200,
+    0,
+    0,
+    0
+   ],
+   [
+    117,
+    66,
+    15,
+    2
+   ],
+   [
+    136,
+    57,
+    6,
+    1
+   ],
+   [
+    147,
+    48,
+    3,
+    2
+   ],
+   [
+    121,
+    64,
+    11,
+    4
+   ],
+   [
+    17,
+    173,
+    9,
+    1
+   ],
+   [
+    181,
+    19,
+    0,
+    0
+   ],
+   [
+    1,
+    29,
+    166,
+    4
+   ],
+   [
+    4,
+    189,
+    5,
+    2
+   ]
+  ]
+ },
+ "mapper": {
+  "circle": 20,
+  "eight_y": 20,
+  "eight_x": 20,
+  "seeds": 20
+ }
+}
