@@ -5,25 +5,25 @@ NumPy. The page runs all of it in the browser through Pyodide, with a strobe tun
 
 What's built:
 
-- **Test signals:** an equal-tempered note library, sine tones, exponential sweeps, and a plucked-string model.
+- Test signals: an equal-tempered note library, sine tones, exponential sweeps, and a plucked-string model.
   The string model includes stiffness (inharmonicity), pluck position and a weak fundamental.
-- **Pitch detection:**
+- Pitch detection:
   - FFT peak;
   - autocorrelation, both plain and unbiased;
   - YIN, with all four of its steps;
   - a block-by-block tuner with median smoothing.
-- **Filters:** low-pass, high-pass, peaking and shelf biquads from analog prototypes by the prewarped bilinear
+- Filters: low-pass, high-pass, peaking and shelf biquads from analog prototypes by the prewarped bilinear
   transform. They are checked against the Audio EQ Cookbook and `scipy.signal.bilinear`. A block state-space
   filter runs them about 30× faster than a per-sample loop, matching `scipy.signal.lfilter` to 1e-13.
-- **Effects:**
+- Effects:
   - a five-band parametric equaliser;
   - a feedback echo with a darkening low-pass in the loop;
   - convolution reverb, by FFT overlap-add and by uniformly partitioned convolution for live use;
   - room impulse responses from the image-source method, or from a clap you record.
-- **Measurement:** frequency response from white noise (Welch H1 estimator) and from an exponential sweep (Farina).
-- **Stretch goal, pitch correction:** a phase-locked phase vocoder (Laroche–Dolson) with formant preservation,
+- Measurement: frequency response from white noise (Welch H1 estimator) and from an exponential sweep (Farina).
+- Stretch goal, pitch correction: a phase-locked phase vocoder (Laroche–Dolson) with formant preservation,
   YIN tracking, scale snapping with hysteresis, and a streaming version that runs live.
-- **Live tools:** a terminal tuner and live pitch correction with `sounddevice`.
+- Live tools: a terminal tuner and live pitch correction with `sounddevice`.
 
 The microcontroller port (step 5 of the brief) is not built.
 
@@ -91,10 +91,10 @@ more than 50 cents):
 
 YIN put 100% of frames on every string within 5 cents.
 
-- **The FFT peak** is precise when it finds the fundamental, but on a weak fundamental it reads the 2nd or 3rd
+- The FFT peak is precise when it finds the fundamental, but on a weak fundamental it reads the 2nd or 3rd
   harmonic.
-- **Plain autocorrelation** never jumped an octave here but is biased sharp.
-- **The unbiased version** fixes the bias but makes octave-low errors on half the frames of the plain strings.
+- Plain autocorrelation never jumped an octave here but is biased sharp.
+- The unbiased version fixes the bias but makes octave-low errors on half the frames of the plain strings.
 
 YIN's remaining 0.5–1.3 cents is not detector error. A stiff string's upper partials run sharp, so the waveform
 really does repeat slightly faster than its first partial. On ideal, perfectly flexible strings YIN reads within
@@ -221,24 +221,24 @@ tune. The microphone (or a synthesised test string) feeds 1024-sample chunks to 
 shows the curve the chosen detector decided on. Turning on "weak fundamental" and choosing the FFT peak shows the
 octave error happen live.
 
-- **Accuracy:** the table above, plus a "your guitar" table that fills in as you pluck each open string.
-- **Equaliser:** handles you drag on the response curve, the selected band's poles and zeros, and a button that
+- Accuracy: the table above, plus a "your guitar" table that fills in as you pluck each open string.
+- Equaliser: handles you drag on the response curve, the selected band's poles and zeros, and a button that
   measures the audio thread with white noise.
-- **Pedalboard:** the EQ, echo and reverb rendered in Python, with a live microphone mode for the EQ and echo, and a
+- Pedalboard: the EQ, echo and reverb rendered in Python, with a live microphone mode for the EQ and echo, and a
   "record a clap" room.
-- **Pitch correction:** works on the synthetic singer or your own recording, with a live mode.
+- Pitch correction: works on the synthetic singer or your own recording, with a live mode.
 
 The design is panel steel with a smoked strobe window, and one enamel colour per effect, like a pedalboard. Fonts
 are Michroma and Atkinson Hyperlegible.
 
 ## Bugs worth remembering
 
-- **The sweep measurement read up to 40 dB wrong on a high-pass.** Its window started exactly at the deconvolved
+- The sweep measurement read up to 40 dB wrong on a high-pass. Its window started exactly at the deconvolved
   impulse, which cut off the band-limited pulse's pre-ringing. Starting 50 ms earlier fixed it. Harmonic distortion
   arrives about 300 ms early, so it stays out.
-- **The phase vocoder wasn't the identity at ratio 1.** The synthesis phases started at zero. A peak with no
+- The phase vocoder wasn't the identity at ratio 1. The synthesis phases started at zero. A peak with no
   predecessor (the first frame, or after silence) now keeps its analysis phase. The DC and Nyquist bins were also
   being dropped.
-- **Correction flipped between E and F** on a note sung near the midpoint. Hysteresis fixed it.
-- **In the browser, the measurement passes coefficients through `processorOptions`, not the port.** With an
+- Correction flipped between E and F on a note sung near the midpoint. Hysteresis fixed it.
+- In the browser, the measurement passes coefficients through `processorOptions`, not the port. With an
   `OfflineAudioContext`, a port message can arrive after rendering has started.

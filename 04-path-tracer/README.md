@@ -28,25 +28,25 @@ also compiled with Numba. Every claim below is measured by `scripts/analyze.py` 
 
 ## How it works
 
-1. **Rays and geometry** (`tracer/geometry.py`). Spheres by the quadratic `t² + 2b′t + c′ = 0`, taking the near root
+1. Rays and geometry (`tracer/geometry.py`). Spheres by the quadratic `t² + 2b′t + c′ = 0`, taking the near root
    if it is ahead of the ray and the far one if the ray starts inside. Planes by `t = (k − n·o)/(n·d)`. Triangles by
    Möller–Trumbore, which solves `o + t d = v₀ + u e₁ + v e₂` by Cramer's rule. The tests aim rays at known
    barycentric points and get them back.
-2. **The path tracer** (`tracer/render.py`). It runs wavefront style: every path advances one bounce at a time as
+2. The path tracer (`tracer/render.py`). It runs wavefront style: every path advances one bounce at a time as
    NumPy arrays, and finished paths drop out. Each path carries a throughput, the product of `f_r cos θ / pdf` so
-   far, which multiplies any light it meets. **Russian roulette** starts at the third bounce: continue with
+   far, which multiplies any light it meets. Russian roulette starts at the third bounce: continue with
    probability `q` (the throughput's largest channel, at most 0.95) and divide by `q`. It stays unbiased because
    `E = q·(X/q) + (1 − q)·0 = X`. Long paths cost less, and the variance rises a little.
-3. **Importance sampling** (`tracer/sampling.py`).
+3. Importance sampling (`tracer/sampling.py`).
    - Uniform hemisphere sampling has `pdf = 1/2π`.
    - Cosine-weighted sampling has `pdf = cos θ/π`, which cancels the cosine. For a diffuse surface
      `f_r cos/pdf = albedo`, a constant.
-4. **Next-event estimation and MIS.** At each diffuse bounce, a point on a light is also sampled by area and tested
+4. Next-event estimation and MIS. At each diffuse bounce, a point on a light is also sampled by area and tested
    with a shadow ray. Its area pdf becomes a solid-angle pdf through `pdf_ω = pdf_A · r² / cos θ_light`; the tests
    check this against the closed-form solid angle of a triangle. The light sample and the BSDF sample are combined
    with the power heuristic `w = p_a² / (p_a² + p_b²)`. So when a BSDF-sampled path hits a light, it counts only by
    its share, and every path is counted exactly once.
-5. **A BVH** (`tracer/bvh.py`). It is built top-down with the binned surface area heuristic: 12 candidate planes per
+5. A BVH (`tracer/bvh.py`). It is built top-down with the binned surface area heuristic: 12 candidate planes per
    axis, each scored as `1 + Σ area(child)/area(parent) · triangles(child)` against the cost of a leaf. The tree is
    stored flat and traversed two ways:
    - in NumPy, a bundle of rays per node;
@@ -57,12 +57,12 @@ also compiled with Numba. Every claim below is measured by `scripts/analyze.py` 
 
 ## Stretch goal: glass and depth of field
 
-- **Glass.** A smooth dielectric with the exact unpolarised Fresnel reflectance. Each path reflects with probability
+- Glass. A smooth dielectric with the exact unpolarised Fresnel reflectance. Each path reflects with probability
   `F` and otherwise refracts by Snell's law, `sin θ_t = sin θ_i / η`. Past the critical angle it always reflects.
   Choosing by `F` instead of weighting by it samples the delta BSDF exactly, so the glass furnace returns 1 at every
   pixel. The tests check Snell's law both ways through a slab (the ray leaves parallel to how it entered), total
   internal reflection at 50°, and the 4% reflection at normal incidence.
-- **Depth of field.** A thin-lens camera. Each ray leaves a random point on the lens disc and aims at the point where
+- Depth of field. A thin-lens camera. Each ray leaves a random point on the lens disc and aims at the point where
   the pinhole ray crosses the plane of focus. The tests confirm that rays through different lens points meet on that
   plane and spread apart off it. On the web page you click the picture to focus.
 
@@ -70,12 +70,12 @@ also compiled with Numba. Every claim below is measured by `scripts/analyze.py` 
 
 ## Two bugs worth recording
 
-- **Shadow rays blocked by their own light.** A shadow ray starts a small offset off the surface. Its length limit
+- Shadow rays blocked by their own light. A shadow ray starts a small offset off the surface. Its length limit
   was still measured from the surface point, minus a relative 10⁻⁴ margin. In a 100 m scene that offset is 1 mm,
   larger than the margin, so the ray reached the light and counted it as a blocker. Direct light came out as 0. The
   fix measures the shadow ray from its real start and stops it one offset short of the light. The closed-form Lambert
   test caught it; the Cornell box, at a smaller scale, didn't.
-- **A misleading variance plot.** In the first short runs, cosine sampling looked worse than uniform. The paths that
+- A misleading variance plot. In the first short runs, cosine sampling looked worse than uniform. The paths that
   find a small light are rare and very bright, so a few hundred samples underestimate the variance, uniform's most of
   all. Measured properly over 1,024 samples, cosine is 0.68 of uniform. The analysis now:
   - takes each estimator's constant from a long run's per-sample variance;

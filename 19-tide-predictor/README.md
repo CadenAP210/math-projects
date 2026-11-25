@@ -10,10 +10,10 @@ The tide is modelled as a sum of cosines whose frequencies come from astronomy:
 h(t) = Z₀ + Σᵢ fᵢ(t) Hᵢ cos(Vᵢ(t) + uᵢ(t) − κᵢ)
 ```
 
-- **V** is the constituent's equilibrium argument: an integer combination of the mean sun's hour angle and the mean
+- V is the constituent's equilibrium argument: an integer combination of the mean sun's hour angle and the mean
   longitudes of the moon, sun, lunar perigee and solar perigee (Schureman's convention, which NOAA uses).
-- **f** and **u** are the node factor and phase correction for the 18.61-year precession of the moon's orbit.
-- **H** (amplitude) and **κ** (Greenwich phase lag) are the unknowns.
+- f and **u** are the node factor and phase correction for the 18.61-year precession of the moon's orbit.
+- H (amplitude) and **κ** (Greenwich phase lag) are the unknowns.
 
 Expanding the cosine makes the model linear in `Hᵢ cos κᵢ` and `Hᵢ sin κᵢ`, so fitting is a single linear
 least-squares problem. It is solved with Householder QR written from scratch, which avoids the normal equations and the
@@ -33,7 +33,7 @@ Trained on 2021–2023 (26,280 hours, no gaps), 37 constituents. 2024 was held o
 | This fit vs NOAA's prediction, mean level removed | 2.3 cm RMS |
 
 Why does the fit beat NOAA's official prediction? NOAA predicts around mean sea level for the 1983–2001 datum epoch.
-The fit measures the mean level of 2021–2023, which is **15.9 cm higher**. Once that offset is removed, the two
+The fit measures the mean level of 2021–2023, which is 15.9 cm higher. Once that offset is removed, the two
 predictions agree to 2.3 cm, and nearly all of that difference is in the weather-driven seasonal terms (SA, SSA), which
 NOAA fits from 20 years of monthly means.
 
@@ -52,9 +52,8 @@ The model includes the shallow-water constituents (M4, MS4, MN4, M6, M8, S4, S6,
 the tide sits a surge model, `tides/weather.py`, fitted by least squares to the training residual (gauge minus tide).
 It uses the gauge's own anemometer and barometer:
 
-- **Pressure** relative to 1013.25 hPa, now and smoothed over 24 hours. The two coefficients sum to **−0.91 cm per
-  hPa**. A sea in hydrostatic balance (the inverse barometer) would give −0.99, and nothing in the fit was told that.
-- **Wind stress** ∝ |U|U, split east and north, through causal exponential filters with 6, 24 and 72-hour memory.
+- Pressure relative to 1013.25 hPa, now and smoothed over 24 hours. The two coefficients sum to −0.91 cm per hPa. A sea in hydrostatic balance (the inverse barometer) would give −0.99, and nothing in the fit was told that.
+- Wind stress ∝ |U|U, split east and north, through causal exponential filters with 6, 24 and 72-hour memory.
   The sea needs days to set up, so a constant wind keeps raising the water for about three days.
 
 On held-out 2024 it explains 20% of the residual variance (7.5 → 6.7 cm RMS). It reproduces the timing and shape of
@@ -102,14 +101,14 @@ autumn's, gets applied to the whole year, and in autumn the mean level happens t
 
 ## Two things that took debugging
 
-1. **Matching NOAA to the millimetre.** The first version reproduced NOAA's predictions only to 7 mm. A spectrum of the
+1. Matching NOAA to the millimetre. The first version reproduced NOAA's predictions only to 7 mm. A spectrum of the
    error put it in the diurnal band and in a 13.7-day ripple. Two causes accounted for most of it:
    - The model left out M1, whose amplitude is 4 mm.
    - NOAA holds f and u fixed for each calendar year at their mid-year values, rather than letting them vary
      continuously.
 
    `equilibrium(..., nodal="yearly")` now follows NOAA's convention, and `"continuous"` is still available.
-2. **Schureman's exact node factors.** The truncated cosine series for f and u is accurate, but swapping in the exact
+2. Schureman's exact node factors. The truncated cosine series for f and u is accurate, but swapping in the exact
    spherical-trigonometry formulas (with I, ν, ξ, ν′, 2ν″) first made things worse. Comparing u against the series
    showed ν and ξ coming out exactly twice their true size: the half-angle from Napier's analogies had been applied
    twice.
@@ -142,8 +141,7 @@ live: the page fits three years of data and tests on the following year.
 | `tides/cli.py` | Command-line tide table |
 | `web/` | The browser demo (`bridge.py` is the Python side) |
 
-All times inside the code are hours since 1970-01-01 UTC. Local time appears only at display, which is the project
-slide's main pitfall (mixed time zones and datums) designed out.
+All times inside the code are hours since 1970-01-01 UTC. Local time appears only at display. That removes the main pitfall the brief warns about, mixed time zones and datums.
 
 Reference: Schureman, *Manual of Harmonic Analysis and Prediction of Tides* (1958); Pugh, *Tides, Surges and Mean
 Sea-Level*.

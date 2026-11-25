@@ -143,7 +143,7 @@
         <p class="prose">
           ECDSA needs a fresh secret <i>k</i> for every signature. Sign two messages with the same one and both
           signatures share <i>r</i>. Subtracting them cancels the key, which gives <i>k</i>; then the key follows with
-          one division. No search at all, on the full-size curve. Sony's PlayStation 3 signing key leaked this way in 2010.
+          one division. It needs no search, even on the full-size curve. Sony's PlayStation 3 signing key leaked this way in 2010.
         </p>
         <div class="nonce-grid">
           <label class="field"><span>First message</span><input id="m1" value="Pay Alice 1 BTC" /></label>
@@ -159,7 +159,7 @@
 
     <footer class="wrap colophon">
       <p>
-        Written to learn from, not to protect anything. Python's big integers take different amounts of time for
+        Written for learning; don't use it to protect anything. Python's big integers take different amounts of time for
         different keys, so this code leaks through timing, and homegrown cryptography should never guard real data.
         The README has the derivations and test results; the security note covers real nonce failures.
       </p>

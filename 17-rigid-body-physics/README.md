@@ -6,17 +6,17 @@ polyhedron with friction, restitution, resting contact and stacking, plus hinge 
 
 One step of the world does this:
 
-1. **Integrate velocities.** Apply gravity, then the gyroscopic term `−ω × Iω`. Orientation is a unit quaternion, and
+1. Integrate velocities. Apply gravity, then the gyroscopic term `−ω × Iω`. Orientation is a unit quaternion, and
    the world-frame inertia is `R I Rᵀ`.
-2. **Find contacts.** A bounding-sphere broadphase, then exact narrowphase tests. Box–box uses the separating axis
+2. Find contacts. A bounding-sphere broadphase, then exact narrowphase tests. Box–box uses the separating axis
    theorem over 15 axes: 3 face normals from each box and 9 edge–edge cross products. Face contacts come from
    Sutherland–Hodgman clipping of the incident face against the reference face, reduced to at most 4 points.
-3. **Solve.** Sequential impulses, which is projected Gauss–Seidel on the contact and joint rows `J v = b`. Each row's
+3. Solve. Sequential impulses, which is projected Gauss–Seidel on the contact and joint rows `J v = b`. Each row's
    impulse is `λ = (b − Jv) / (J M⁻¹ Jᵀ)`.
    - The normal impulse's running total is clamped at zero or more.
    - Friction is a box clamped at `μ` times the normal impulse.
    - Joint rows are left unclamped.
-4. **Integrate positions** with the new velocities. This is semi-implicit Euler, which is symplectic.
+4. Integrate positions with the new velocities. This is semi-implicit Euler, which is symplectic.
 
 ## Results
 
@@ -48,11 +48,11 @@ formula and a regular tetrahedron against `m a²/20`.
 `rigid/gjk.py` handles collision between any two of these, or with boxes and spheres, through the Minkowski
 difference `D = A − B`. D is never built. Both algorithms only call its support function `s_A(d) − s_B(−d)`.
 
-- **GJK** walks a simplex toward the origin and returns the distance between the shapes. That distance also feeds the
+- GJK walks a simplex toward the origin and returns the distance between the shapes. That distance also feeds the
   speculative contacts.
-- **EPA** takes over when D contains the origin. It grows a polytope out to D's boundary, and the nearest face gives
+- EPA takes over when D contains the origin. It grows a polytope out to D's boundary, and the nearest face gives
   the penetration depth and normal.
-- **Spheres** enter as a centre point plus a radius, so GJK and EPA only ever see polyhedra and points and stay exact.
+- Spheres enter as a centre point plus a radius, so GJK and EPA only ever see polyhedra and points and stay exact.
 
 EPA gives a single deepest point, and a polyhedron resting on one point pivots about it. So the EPA normal picks a
 reference face and an incident face, and the incident face is clipped against the reference face. This is the same
@@ -93,17 +93,17 @@ Baumgarte push-out (β = 0.2, 5 mm slop) doesn't leave velocity behind that make
 
 ## Three things that took debugging
 
-1. **A bounce of zero glued bodies together.** The normal row's target velocity was `max(bounce, bias)`. For a
+1. A bounce of zero glued bodies together. The normal row's target velocity was `max(bounce, bias)`. For a
    speculative contact the bias is negative: "you may approach at up to gap/dt." With no bounce, `bounce = 0` won the
    `max`, which said "you may not approach at all." Bodies 1 cm apart then stuck across the gap. The symptom was a
    Newton's cradle in which all five balls left at 0.2 m/s together. Bounce now applies only when the contact
    actually closes during the step.
-2. **The cradle needed time of impact.** A bounce inside a speculative gap moved the ball at the bounce velocity for
+2. The cradle needed time of impact. A bounce inside a speculative gap moved the ball at the bounce velocity for
    the whole step, so it reversed up to one step's travel short of touching. Over a few collisions that error went
    into the wrong ball. The target for the step is now the true average velocity: close the gap at `|vn|` for
    `τ = gap/|vn|`, then leave at `e|vn|` for the rest. Energy over 4 s went from 75% to 99.5%. A test drops a ball
    1 mm from a wall and checks it lands exactly where the analytic bounce puts it.
-3. **Dominoes that wouldn't fall.** Giving the first domino a spin about its centre of mass drove its back corner
+3. Dominoes that wouldn't fall. Giving the first domino a spin about its centre of mass drove its back corner
    into the floor, and the contact cancelled the spin. A finger push rotates it about its front bottom edge, so the
    start condition is `v = ω × (x − pivot)`.
 

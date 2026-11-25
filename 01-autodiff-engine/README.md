@@ -4,11 +4,11 @@ A reverse-mode automatic differentiation library written with NumPy and nothing 
 
 ## Try it in the browser
 
-`web/` is an interactive page that runs this Python package in the browser through [Pyodide](https://pyodide.org). It is not a JavaScript port. It has three parts:
+`web/` is an interactive page that runs this same Python package in the browser through [Pyodide](https://pyodide.org). It has three parts:
 
-- **Follow a gradient through the graph.** Type any function of x, y and z to see its computation graph, with forward values in blue and adjoints ∂f/∂node in amber. You can step through the backward pass node by node. Tables compare backprop with finite differences and show the Hessian from double backward.
-- **Train a network and watch it learn.** A small MLP learns moons, circles, XOR or a spiral live. The page shows the decision regions, the loss, and the sharpness λ<sub>max</sub> from Hessian-vector power iteration.
-- **Draw a digit.** The MNIST model above reads your drawing, and a heat map shows pixel × ∂score/∂pixel.
+- Follow a gradient through the graph. Type any function of x, y and z to see its computation graph, with forward values in blue and adjoints ∂f/∂node in amber. You can step through the backward pass node by node. Tables compare backprop with finite differences and show the Hessian from double backward.
+- Train a network and watch it learn. A small MLP learns moons, circles, XOR or a spiral live. The page shows the decision regions, the loss, and the sharpness λ<sub>max</sub> from Hessian-vector power iteration.
+- Draw a digit. The MNIST model above reads your drawing, and a heat map shows pixel × ∂score/∂pixel.
 
 From the repository root (`math_projects/`):
 
@@ -57,7 +57,7 @@ Two more checks run in the test suite against PyTorch in float64. The gradients 
 |---|---|---|
 | 1 | 96.85% | 96.36% |
 | 4 | 99.16% | 97.67% |
-| 8 | 99.63% | **98.02%** |
+| 8 | 99.63% | 98.02% |
 
 The right panel is the largest-magnitude eigenvalue of the loss Hessian on a fixed batch of 1,000 training images, estimated every 200 steps by 20 rounds of power iteration on Hessian-vector products. It peaks early in training, drops by about a factor of four, and then levels off near 2–3.
 

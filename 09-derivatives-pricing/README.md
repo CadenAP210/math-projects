@@ -61,86 +61,86 @@ All 18 rows are in `results/metrics.json`.
 
 ## How it works
 
-1. **Black–Scholes** (`pricer/black_scholes.py`).
-   - **The setting.** Under the risk-neutral measure the stock follows `dS = (r − q) S dt + σ S dW`.
-   - **The PDE.** Itô's lemma on V(S, t), plus a portfolio that holds −∂V/∂S shares, removes the randomness. A riskless
+1. Black–Scholes (`pricer/black_scholes.py`).
+   - The setting. Under the risk-neutral measure the stock follows `dS = (r − q) S dt + σ S dW`.
+   - The PDE. Itô's lemma on V(S, t), plus a portfolio that holds −∂V/∂S shares, removes the randomness. A riskless
      portfolio must earn r, which gives
      `V_t + (r − q) S V_S + ½ σ² S² V_SS − r V = 0`.
-   - **The closed form.** Solving it with the payoff as the final condition gives
+   - The closed form. Solving it with the payoff as the final condition gives
      `C = S e^{−qT} N(d₁) − K e^{−rT} N(d₂)`, and the Greeks are its derivatives.
-   - **Tests.** They check Hull's textbook example and put–call parity. They check that the Greeks match finite
+   - Tests. They check Hull's textbook example and put–call parity. They check that the Greeks match finite
      differences, and that the Greeks satisfy the PDE.
-   - **Implied volatility.** It inverts the formula by Newton's method, kept inside a bisection bracket.
-2. **Monte Carlo** (`pricer/monte_carlo.py`).
-   - **Simulation.** It draws `S_T = S e^{(r − q − σ²/2)T + σ√T Z}` exactly and averages the discounted payoff.
-   - **Antithetic variates.** Each Z is paired with −Z. Because the payoff is monotone in Z, the pair's two payoffs
+   - Implied volatility. It inverts the formula by Newton's method, kept inside a bisection bracket.
+2. Monte Carlo (`pricer/monte_carlo.py`).
+   - Simulation. It draws `S_T = S e^{(r − q − σ²/2)T + σ√T Z}` exactly and averages the discounted payoff.
+   - Antithetic variates. Each Z is paired with −Z. Because the payoff is monotone in Z, the pair's two payoffs
      are negatively correlated, and the variance falls.
-   - **Control variate.** The discounted stock price has the known mean `S e^{−qT}`. Subtracting `b(X − E[X])`, with
+   - Control variate. The discounted stock price has the known mean `S e^{−qT}`. Subtracting `b(X − E[X])`, with
      the best coefficient `b = cov/var`, removes the part of the payoff that moves with the stock.
-   - **Tests.** One checks that the stated standard error is honest: across 400 independent runs, the spread of the
+   - Tests. One checks that the stated standard error is honest: across 400 independent runs, the spread of the
      estimates matches it.
-3. **Crank–Nicolson** (`pricer/pde.py`).
-   - **The grid.** It runs in time to expiry on an even S grid, with the spot on a node.
-   - **The scheme.** Central differences make the operator L tridiagonal. Crank–Nicolson,
+3. Crank–Nicolson (`pricer/pde.py`).
+   - The grid. It runs in time to expiry on an even S grid, with the spot on a node.
+   - The scheme. Central differences make the operator L tridiagonal. Crank–Nicolson,
      `(I − ½Δt L) Vⁿ⁺¹ = (I + ½Δt L) Vⁿ`, is second order and unconditionally stable. Each step is one tridiagonal
      solve by the Thomas algorithm.
-   - **Keeping it second order.** The payoff's kink spoils second-order convergence, so two fixes keep it:
+   - Keeping it second order. The payoff's kink spoils second-order convergence, so two fixes keep it:
      - each node's payoff is averaged exactly over its cell;
      - the first two steps are replaced by four implicit-Euler half-steps (Rannacher), which damps the high-frequency
        ringing that Crank–Nicolson leaves in gamma.
-4. **American options.**
-   - **The complementarity problem.** An American option has to stay at or above its payoff. At each step the PDE
+4. American options.
+   - The complementarity problem. An American option has to stay at or above its payoff. At each step the PDE
      becomes `AV ≥ b, V ≥ g, (AV − b)·(V − g) = 0`.
-   - **Projected SOR** solves it with Gauss–Seidel sweeps that are over-relaxed by ω and clipped to the payoff.
+   - Projected SOR solves it with Gauss–Seidel sweeps that are over-relaxed by ω and clipped to the payoff.
      ω = 1.6 was measured best: 2,751 sweeps against 7,357 at ω = 1.
-   - **The binomial tree.** An independent check is a Cox–Ross–Rubinstein tree (`pricer/binomial.py`). Its price
+   - The binomial tree. An independent check is a Cox–Ross–Rubinstein tree (`pricer/binomial.py`). Its price
      zigzags with the parity of the step count, so the averages of n and n+1 steps are used.
-   - **Longstaff–Schwartz** (`pricer/lsm.py`) works backwards along simulated paths. On the paths that are in the
+   - Longstaff–Schwartz (`pricer/lsm.py`) works backwards along simulated paths. On the paths that are in the
      money, it regresses the discounted future cash flow on 1, x, x², x³ (with x = S/K), and exercises where exercising
      beats that fitted continuation value. The rule is learned on one set of paths and priced on a fresh set, so
      regression overfitting can't bias the price upwards. What remains is a small low bias, because the learned rule
      is not quite optimal.
-5. **Heston** (`pricer/heston.py`).
-   - **The model.** Variance follows `dv = κ(θ − v)dt + ξ√v dW₂`, correlated ρ with the stock.
-   - **The characteristic function.** It is written in Albrecher's "little trap" form, which never crosses the
+5. Heston (`pricer/heston.py`).
+   - The model. Variance follows `dv = κ(θ − v)dt + ξ√v dW₂`, correlated ρ with the stock.
+   - The characteristic function. It is written in Albrecher's "little trap" form, which never crosses the
      complex logarithm's branch cut.
-   - **Pricing.** Lewis's formula gives a call as one real integral. That integral is done by 160-point Gauss–Legendre
+   - Pricing. Lewis's formula gives a call as one real integral. That integral is done by 160-point Gauss–Legendre
      after mapping (0, ∞) to (0, 1), for every strike at once.
-   - **Tests.** The integral matches SciPy's adaptive quadrature to 10⁻⁸. A full-truncation Euler simulation of the
+   - Tests. The integral matches SciPy's adaptive quadrature to 10⁻⁸. A full-truncation Euler simulation of the
      SDE matches the Fourier price. With ξ → 0 the model reduces to Black–Scholes.
-6. **Market data** (`scripts/fetch_chain.py`, `pricer/market.py`).
-   - **Sources.** Cboe's delayed SPY chain at the close of 18 Nov 2026, and the Treasury par yield curve for the same
+6. Market data (`scripts/fetch_chain.py`, `pricer/market.py`).
+   - Sources. Cboe's delayed SPY chain at the close of 18 Nov 2026, and the Treasury par yield curve for the same
      day, are saved in `data/`.
-   - **Rates.** Each expiry's rate is the yield curve interpolated to that date.
-   - **Forwards.** Each expiry's forward comes from put–call parity at the six strikes nearest the money, and the
+   - Rates. Each expiry's rate is the yield curve interpolated to that date.
+   - Forwards. Each expiry's forward comes from put–call parity at the six strikes nearest the money, and the
      dividend yield follows from it (about 1.2% beyond three months, as SPY's actually is).
-   - **Implied volatilities** come from out-of-the-money mids only, within a spread filter.
-   - **Calibration.** `scipy.optimize.least_squares` fits the five parameters to implied volatilities rather than
+   - Implied volatilities come from out-of-the-money mids only, within a spread filter.
+   - Calibration. `scipy.optimize.least_squares` fits the five parameters to implied volatilities rather than
      prices, so a far-out-of-the-money option counts as much as an expensive one near the money.
-7. **Autodiff Greeks** (`pricer/ad_greeks.py`, the stretch goal).
-   - **Building the graph.** Every path gets its own copies of S, σ, r and T as leaves of the project 01 autodiff
+7. Autodiff Greeks (`pricer/ad_greeks.py`, the stretch goal).
+   - Building the graph. Every path gets its own copies of S, σ, r and T as leaves of the project 01 autodiff
      graph.
-   - **One backward pass** seeded with ones then returns each path's exact derivative of its discounted payoff. The
+   - One backward pass seeded with ones then returns each path's exact derivative of its discounted payoff. The
      averages are the pathwise Greeks, and their spread gives the standard errors.
-   - **Gamma fails.** The payoff is linear on each side of the strike, so the second derivative autodiff returns is
+   - Gamma fails. The payoff is linear on each side of the strike, so the second derivative autodiff returns is
      exactly zero. The real gamma lives at the kink, which no sample lands on.
-   - **The fix** is the likelihood-ratio method: differentiate the density of S_T instead of the payoff.
+   - The fix is the likelihood-ratio method: differentiate the density of S_T instead of the payoff.
 
 ## Bugs worth remembering
 
-- **The deep-in-the-money put that never exercised.** Longstaff–Schwartz priced a put with S = 60, K = 100 at
+- The deep-in-the-money put that never exercised. Longstaff–Schwartz priced a put with S = 60, K = 100 at
   39.84 instead of its exercise value of 40, because exercise was only allowed on the simulated dates after today.
   Comparing the held value against exercising at t = 0 fixed it.
-- **Discount factors above 1.** The first market loader fitted C − P against K for both the discount factor and the
+- Discount factors above 1. The first market loader fitted C − P against K for both the discount factor and the
   forward. The early-exercise premium of in-the-money American puts, plus bid–ask noise, bent that line until the
   implied rates came out at −20%. The fix took rates from the Treasury curve and used parity only for the forward,
   at the strikes nearest the money.
-- **The after-hours spot.** Cboe's `current_price` was an evening print, 735.61, while the quotes were from the close
+- The after-hours spot. Cboe's `current_price` was an evening print, 735.61, while the quotes were from the close
   at 730.20. Every implied volatility was off until the snapshot used the close.
-- **An implied-volatility test that asked the impossible.** Deep in the money, the option's time value was below
+- An implied-volatility test that asked the impossible. Deep in the money, the option's time value was below
   rounding error, so no volatility could be recovered. The test now checks that the price round-trips, and checks σ
   only where vega is large enough for it to be identifiable.
-- **A slow PSOR.** Indexing NumPy arrays one element at a time inside Gauss–Seidel was 5× slower than plain Python
+- A slow PSOR. Indexing NumPy arrays one element at a time inside Gauss–Seidel was 5× slower than plain Python
   lists. Switching to lists and tuning ω took an American price from 1.2 s to 0.16 s.
 
 ## Run it

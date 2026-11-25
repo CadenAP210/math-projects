@@ -12,23 +12,23 @@ mismatches. Along the way the script found 6 integrals where SymPy 1.14 is the o
 
 What's built:
 
-- **Expression trees** (`cas/expr.py`): immutable nodes for numbers, symbols, the constants i and π, sums, products,
+- Expression trees (`cas/expr.py`): immutable nodes for numbers, symbols, the constants i and π, sums, products,
   powers and the functions sin, cos, tan, exp, log and atan. The canonicalizer comes with a measure that proves it
   terminates (below).
-- **Printing** (`cas/printing.py`): plain text and LaTeX, highest degree first, with negative powers shown as
+- Printing (`cas/printing.py`): plain text and LaTeX, highest degree first, with negative powers shown as
   fractions.
-- **Parser** (`cas/parse.py`): precedence climbing with implicit multiplication, so `2x(x+1)^2` and `xy` work.
-- **Differentiation** (`cas/diff.py`), which names the rule used at each step.
-- **Polynomials over ℚ** (`cas/poly.py`): division, gcd and extended gcd, Yun's square-free decomposition, the
+- Parser (`cas/parse.py`): precedence climbing with implicit multiplication, so `2x(x+1)^2` and `xy` work.
+- Differentiation (`cas/diff.py`), which names the rule used at each step.
+- Polynomials over ℚ (`cas/poly.py`): division, gcd and extended gcd, Yun's square-free decomposition, the
   resultant, and two complete factorization algorithms over ℚ: Berlekamp–Zassenhaus (`cas/zassenhaus.py`) and
   Kronecker.
-- **Rational functions** (`cas/rational.py`), plus exact equality of expressions as rational functions over atoms
+- Rational functions (`cas/rational.py`), plus exact equality of expressions as rational functions over atoms
   (radicals included).
-- **Partial fractions and integration** (`cas/integrate.py`).
-- **Solving** (`cas/solve.py`): the quadratic formula, Cardano and Ferrari, applied to each irreducible factor.
-- **Taylor series** (`cas/series.py`) by power-series arithmetic.
-- **Gröbner bases** (`cas/groebner.py`) in lex, grlex and grevlex order, and solving polynomial systems with them.
-- **Operations with steps** (`cas/ops.py`), which is what the web page calls.
+- Partial fractions and integration (`cas/integrate.py`).
+- Solving (`cas/solve.py`): the quadratic formula, Cardano and Ferrari, applied to each irreducible factor.
+- Taylor series (`cas/series.py`) by power-series arithmetic.
+- Gröbner bases (`cas/groebner.py`) in lex, grlex and grevlex order, and solving polynomial systems with them.
+- Operations with steps (`cas/ops.py`), which is what the web page calls.
 
 ## Running it
 
@@ -81,22 +81,21 @@ would change only the size of a number.
 
 `integrate` follows the rational case of the Risch algorithm:
 
-1. **Divide.** f = S + A/D with deg A < deg D; S integrates term by term.
-2. **Hermite reduction.** Split A/D over the square-free factorization D = Π Dᵢⁱ. For a block B/Vᵏ with k ≥ 2, write
+1. Divide. f = S + A/D with deg A < deg D; S integrates term by term.
+2. Hermite reduction. Split A/D over the square-free factorization D = Π Dᵢⁱ. For a block B/Vᵏ with k ≥ 2, write
    B = s·V + t·V′ (possible because gcd(V, V′) = 1), so
    ∫ B/Vᵏ = −t/((k−1)Vᵏ⁻¹) + ∫ (s + t′/(k−1))/Vᵏ⁻¹. Repeating this produces the whole rational part of the answer
    using only gcds.
-3. **Rothstein–Trager.** What's left is ∫ A/D with D square-free. The coefficients of its logarithms are exactly the
+3. Rothstein–Trager. What's left is ∫ A/D with D square-free. The coefficients of its logarithms are exactly the
    roots of R(t) = res_x(D, A − t·D′), and each root c contributes c·log gcd(A − c·D′, D). Rational roots give
    logarithms with rational coefficients, without factoring D. R is computed by evaluation at deg D + 1 points and
    interpolation.
-4. **Irrational residues.** The remainder is split by partial fractions. Quadratic factors give arctan (complex
+4. Irrational residues. The remainder is split by partial fractions. Quadratic factors give arctan (complex
    roots) or a pair of logs with a square root (real roots). An irreducible factor p of degree three or more
    becomes Σ_{p(α)=0} c(α)/p′(α)·log(x − α), which is exact but not expressible in radicals in general.
 
 Answers are checked by differentiating them. A root sum differentiates to c(x)/p(x), the partial-fraction expansion
-of c/p over its simple roots, so even those answers are proved equal to the integrand exactly, not just at sample
-points. 403 of the 1,000 random integrals needed a root sum.
+of c/p over its simple roots, so even those answers are proved equal to the integrand by exact algebra. 403 of the 1,000 random integrals needed a root sum.
 
 ## Factoring over ℚ
 
@@ -168,32 +167,32 @@ the real line, which matches SymPy's own value of the function at 0; SymPy's ser
 
 ![Comparison results](results/differential.png)
 
-## Honest notes
+## Notes and limitations
 
-- **SymPy 1.14 is wrong on 6 of the 200 integrals** in the sympy.integrate row. For example, for
+- SymPy 1.14 is wrong on 6 of the 200 integrals in the sympy.integrate row. For example, for
   ∫ (6x³ − 4x² − x − 1)/(−4x³ − x² − 2x + 1) dx it returns −3x/2 plus a single log term at one root of the cubic,
   and differentiating that does not give back the integrand. `sympy.integrals.rationaltools.ratint` gives the same
   wrong answer. This engine's answers for all 6 differentiate back to the integrand exactly. The cases are listed in
   `results/differential.json`.
-- **Casus irreducibilis.** A cubic with three real roots has no expression in real radicals, so Cardano's formula
+- Casus irreducibilis. A cubic with three real roots has no expression in real radicals, so Cardano's formula
   goes through complex cube roots even when every root is real.
-- **Root sums are not radicals.** For an irreducible denominator factor of degree three or more the log part is
+- Root sums are not radicals. For an irreducible denominator factor of degree three or more the log part is
   left as a sum over its roots.
-- **The integrator handles rational functions only.** Anything else is refused with a message rather than guessed.
-- **Simplification is canonicalization, not "simplest form".** √8·√2 stays as written because no rule combines
+- The integrator handles rational functions only. Anything else is refused with a message rather than guessed.
+- Simplification is canonicalization, not "simplest form". √8·√2 stays as written because no rule combines
   different numeric bases under one root.
 
 ## Bugs worth remembering
 
-- **expand looped forever** on a power of a sum: the power became a product of copies, which canonicalized back into
+- expand looped forever on a power of a sum: the power became a product of copies, which canonicalized back into
   a power. Expansion now multiplies out directly instead of going through the canonicalizer.
-- **x/(2x) did not cancel.** That needed the distribute rule, and the distribute rule needed a new measure: its
+- x/(2x) did not cancel. That needed the distribute rule, and the distribute rule needed a new measure: its
   output has more nodes, so the old (W, M, N, X) didn't go down. The E component was added for it.
-- **x²/exp(x)² looped.** Exponential factors were being collected in two places, as power bases and as functions,
+- x²/exp(x)² looped. Exponential factors were being collected in two places, as power bases and as functions,
   and the two passes undid each other. Every factor is now collected by its base in one pass.
-- **The resultant's sign.** R(t) = res(A − t·D′, D) carries a sign (−1)^(deg·deg) that flips at the values of t where
+- The resultant's sign. R(t) = res(A − t·D′, D) carries a sign (−1)^(deg·deg) that flips at the values of t where
   A − t·D′ drops degree, which corrupted the interpolation. res(D, A − t·D′) with D monic is just the product of
   A − t·D′ over D's roots, with no sign. Separately, SymPy's `resultant` uses a different sign convention from the
   Sylvester determinant, so the tests check against the determinant itself.
-- **Checking root sums numerically was fragile.** Comparing derivatives at sample points next to huge coefficients
+- Checking root sums numerically was fragile. Comparing derivatives at sample points next to huge coefficients
   produced false alarms. Differentiating the root sum symbolically to c(x)/p(x) made the check exact.

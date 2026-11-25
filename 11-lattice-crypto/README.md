@@ -7,17 +7,17 @@ principles. The web page runs all of it in the browser through Pyodide.
 
 What's built:
 
-- **ℤ_q arithmetic** (`lattice/zq.py`): modular inverse matrices and a discrete Gaussian sampler. The sampler
+- ℤ_q arithmetic (`lattice/zq.py`): modular inverse matrices and a discrete Gaussian sampler. The sampler
   inverts a cumulative table, so it is exact up to a tail cut at 12σ.
-- **Regev encryption** (`lattice/regev.py`), plus three predictions of its failure rate: exact, Gaussian, and a
+- Regev encryption (`lattice/regev.py`), plus three predictions of its failure rate: exact, Gaussian, and a
   guaranteed bound.
-- **LLL** (`lattice/lll.py`) in three versions: textbook with `Fraction`s, Cohen's integer-only version, and
+- LLL (`lattice/lll.py`) in three versions: textbook with `Fraction`s, Cohen's integer-only version, and
   floating-point Schnorr–Euchner. An exact checker certifies all three.
-- **The attack** (`lattice/attack.py`): Kannan's embedding, and the core-SVP estimate of what real parameters would
+- The attack (`lattice/attack.py`): Kannan's embedding, and the core-SVP estimate of what real parameters would
   need.
-- **Ring-LWE** (`lattice/ntt.py`) with a negacyclic number-theoretic transform.
-- **ML-KEM-512/768/1024** (`lattice/kyber.py`), written from FIPS 203.
-- **Exact decryption-failure probabilities for ML-KEM** (`lattice/failure.py`).
+- Ring-LWE (`lattice/ntt.py`) with a negacyclic number-theoretic transform.
+- ML-KEM-512/768/1024 (`lattice/kyber.py`), written from FIPS 203.
+- Exact decryption-failure probabilities for ML-KEM (`lattice/failure.py`).
 
 Educational code: nothing here is constant time, and none of it should protect real data.
 
@@ -44,13 +44,13 @@ x must lie in [−831, 832] (`window` finds the exact range for both bits by bru
 
 I derived three bounds, from loosest to exact:
 
-1. **Worst case.** If every |eᵢ| ≤ B, then |x| ≤ mB, so mB < q/4 guarantees decryption. With the sampler's cut at
-   B = ⌈12σ⌉, this holds only for σ < 0.27 at m = 256. It is true but useless.
-2. **A guaranteed tail bound.** A centred discrete Gaussian is σ-subgaussian: E[e^{tX}] ≤ e^{σ²t²/2}
+1. Worst case. If every |eᵢ| ≤ B, then |x| ≤ mB, so mB < q/4 guarantees decryption. With the sampler's cut at
+   B = ⌈12σ⌉, this holds only for σ < 0.27 at m = 256, which is far too little noise to be secure.
+2. A guaranteed tail bound. A centred discrete Gaussian is σ-subgaussian: E[e^{tX}] ≤ e^{σ²t²/2}
    (Micciancio–Peikert 2012, Lemma 2.8). A sum of k of them is √k·σ-subgaussian, so P(|x| ≥ t) ≤ 2exp(−t²/2kσ²).
    Averaging over k ~ Binomial(m, ½) gives a bound that holds for every σ. At σ = 10 it already guarantees fewer
    than one failure in 10¹⁰.
-3. **Exact.** Given |S| = k, x is the k-fold convolution of the error distribution. Convolving step by step and
+3. Exact. Given |S| = k, x is the k-fold convolution of the error distribution. Convolving step by step and
    weighting by the binomial gives the exact failure probability over keys, messages and coins.
 
 The measurements used n = 64, m = 256, q = 3329, with 100,000 bits under 400 different keys at each σ. Failures
@@ -76,8 +76,8 @@ uses that for σ > 10, because the exact convolution costs time proportional to 
 
 A basis b₁…b_d is LLL-reduced (with parameter δ) when it is
 
-- **size-reduced:** |μᵢⱼ| ≤ ½ for all j < i;
-- **Lovász:** ‖b*ₖ‖² ≥ (δ − μ²ₖ,ₖ₋₁)‖b*ₖ₋₁‖².
+- size-reduced: |μᵢⱼ| ≤ ½ for all j < i;
+- Lovász: ‖b*ₖ‖² ≥ (δ − μ²ₖ,ₖ₋₁)‖b*ₖ₋₁‖².
 
 The algorithm size-reduces b_k against earlier vectors and swaps b_k with b_{k−1} whenever the Lovász condition
 fails. Each swap multiplies the potential Π‖b*ᵢ‖^{2(d−i)} by less than δ, which proves termination, and the test
@@ -188,15 +188,15 @@ three, which suggests a small difference in how the designers' script treats the
 
 ## The page
 
-- **Loom (hero).** A two-dimensional lattice is drawn as woven threads, one family of threads along each basis
+- Loom (hero). A two-dimensional lattice is drawn as woven threads, one family of threads along each basis
   vector, with the lattice points at the crossings. Drag either arrow, scramble the basis (the same crossings with
   long, slanted threads), or reduce it with exact LLL step by step. The readouts show μ, the cell area, and both LLL
   conditions.
-- **Hiding a bit in noise.** Encrypt a message and see each bit as a stitch on ℤ_q drawn as an embroidery hoop.
+- Hiding a bit in noise. Encrypt a message and see each bit as a stitch on ℤ_q drawn as an embroidery hoop.
   Raising σ pushes stitches across the decision line, and the corrupted characters are marked.
-- **Breaking small instances.** Run the attack at any n and see the Gram–Schmidt profile before and after, with the
+- Breaking small instances. Run the attack at any n and see the Gram–Schmidt profile before and after, with the
   planted (e, 1) circled, and the recovered secret.
-- **ML-KEM.** A key exchange at any security level, a one-bit forgery that triggers implicit rejection, and the
+- ML-KEM. A key exchange at any security level, a one-bit forgery that triggers implicit rejection, and the
   decryption noise of each coefficient against its ±q/4 budget.
 
 The colours are indigo-dyed cloth with ecru thread. Madder red marks noise and errors, and weld yellow marks keys
@@ -204,11 +204,11 @@ and secrets. The fonts are Zilla Slab, Libre Franklin, and IBM Plex Mono (for he
 
 ## Bugs worth remembering
 
-- **The simulated failure rate missed the prediction by 6 standard errors.** The error was in the standard error,
+- The simulated failure rate missed the prediction by 6 standard errors. The error was in the standard error,
   not the prediction. Bits encrypted under one key share that key's e, so they aren't independent.
-- **The worst-case bound was useless**, guaranteeing correctness only for σ < 0.27. Since the noise is subgaussian,
+- The worst-case bound was useless, guaranteeing correctness only for σ < 0.27. Since the noise is subgaussian,
   a Chernoff bound replaced it and is tight to within about 10×.
-- **My first extrapolation to Kyber used Kannan's uniform-secret lattice and overestimated β.** Kyber's secret is
+- My first extrapolation to Kyber used Kannan's uniform-secret lattice and overestimated β. Kyber's secret is
   short, so the right lattice includes it (Bai–Galbraith). With the ADPS criterion, the block sizes come out exactly.
-- **The loom drew lattice points in only a diagonal band.** I had transposed the inverse basis when working out
+- The loom drew lattice points in only a diagonal band. I had transposed the inverse basis when working out
   which coefficients are visible.

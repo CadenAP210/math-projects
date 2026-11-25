@@ -40,60 +40,60 @@ codewords at their edges, so it spoils more bytes than its area alone suggests.
 
 ## How it works
 
-1. **The field** (`codes/gf256.py`). Bytes are polynomials over GF(2) taken modulo x⁸ + x⁴ + x³ + x² + 1
+1. The field (`codes/gf256.py`). Bytes are polynomials over GF(2) taken modulo x⁸ + x⁴ + x³ + x² + 1
    (0x11d). Addition is XOR. Multiplication goes through log and antilog tables of the generator α = 2.
-2. **Reed–Solomon** (`codes/rs.py`).
-   - **Encoding.** The message is a polynomial; the check bytes are its remainder modulo
+2. Reed–Solomon (`codes/rs.py`).
+   - Encoding. The message is a polynomial; the check bytes are its remainder modulo
      g(x) = (x − α⁰)(x − α¹)…(x − α^(n−k−1)). The codeword is then divisible by g, so it vanishes at each αʲ.
-   - **Syndromes.** Evaluating the received word at those roots gives zero for a clean word. Otherwise the values
+   - Syndromes. Evaluating the received word at those roots gives zero for a clean word. Otherwise the values
      depend only on the error positions and sizes.
-   - **Locator.** Berlekamp–Massey finds the shortest linear recurrence that produces the syndromes. Its
+   - Locator. Berlekamp–Massey finds the shortest linear recurrence that produces the syndromes. Its
      polynomial Λ(x) has one root for each damaged position. Known gaps (erasures) seed the algorithm with
      their own locator, which is why a gap costs half as much as an unknown error.
-   - **Positions and values.** Chien search tries every position as a root of Λ. Forney's formula,
+   - Positions and values. Chien search tries every position as a root of Λ. Forney's formula,
      Ω(X⁻¹)/Λ′(X⁻¹), gives the size of each error.
-3. **QR codes** (`codes/qr.py`). The writer splits the data into blocks, adds Reed–Solomon check bytes per block
+3. QR codes (`codes/qr.py`). The writer splits the data into blocks, adds Reed–Solomon check bytes per block
    and interleaves them. It then walks the two-column zigzag around the fixed patterns, tries all eight masks
    and keeps the one with the lowest penalty score. Format and version information carry their own BCH
    protection, so the reader picks the nearest valid codeword. The reader returns a report for every block, and
    modules it isn't sure of mark their codewords as erasures.
-4. **Reading a photo** (`codes/reader.py`).
-   - **Threshold.** Each pixel is compared with the mean of its neighbourhood, computed from an integral image, so
+4. Reading a photo (`codes/reader.py`).
+   - Threshold. Each pixel is compared with the mean of its neighbourhood, computed from an integral image, so
      uneven light doesn't matter.
-   - **Finders.** Rows are scanned for dark–light–dark–light–dark runs in the ratio 1 : 1 : 3 : 1 : 1, confirmed
+   - Finders. Rows are scanned for dark–light–dark–light–dark runs in the ratio 1 : 1 : 3 : 1 : 1, confirmed
      down the column, and clustered. The cross product of the three finders fixes their order. Module size is
      corrected for rotation.
-   - **The fourth corner.** Three points fix an affine map, but perspective needs a fourth. The reader searches
+   - The fourth corner. Three points fix an affine map, but perspective needs a fourth. The reader searches
      for the corner whose homography reproduces the most known modules: timing patterns, alignment patterns and
      the quiet zone. The search runs coarse to fine over the best few basins. A sharpness term breaks ties
      between maps that fit equally well.
-5. **LDPC** (`codes/ldpc.py`). A Gallager (3, 6) parity-check matrix, with short 4-cycles removed by swapping
+5. LDPC (`codes/ldpc.py`). A Gallager (3, 6) parity-check matrix, with short 4-cycles removed by swapping
    columns. The generator comes from Gaussian elimination over GF(2). Decoding is sum-product belief propagation
    in the log-tanh domain, vectorised over edges and over frames.
-6. **Polar codes** (`codes/polar.py`). Bhattacharyya parameters, tracked in log space, rank the 1024 synthetic
+6. Polar codes (`codes/polar.py`). Bhattacharyya parameters, tracked in log space, rank the 1024 synthetic
    channels; the 512 best carry data. The successive-cancellation decoder walks the butterfly tree using the
    exact f rule (min-sum plus its log correction) and skips all-frozen subtrees.
-7. **The channel** (`codes/channel.py`). Uncoded BPSK error rate, the BPSK-input capacity by Gauss–Hermite
+7. The channel (`codes/channel.py`). Uncoded BPSK error rate, the BPSK-input capacity by Gauss–Hermite
    quadrature, and both Shannon limits by bisection.
 
 ## Bugs worth remembering
 
-- **segno pads differently.** The first whole-symbol comparison with segno failed on some symbols. segno always
+- segno pads differently. The first whole-symbol comparison with segno failed on some symbols. segno always
   appends at least one padding bit, so when the terminator already ends on a byte boundary it adds a stray zero
   byte before the 0xEC/0x11 padding; ISO 18004 §7.4.10 pads only when the stream doesn't end on a boundary.
   Both symbols decode to the same text. The test now gives segno's own codewords to our placement and masking code
   and compares the symbols module for module.
-- **The fourth corner was 10–14 modules from the guess.** At strong tilt, the corner predicted from the other
+- The fourth corner was 10–14 modules from the guess. At strong tilt, the corner predicted from the other
   three is far off, and the first search window was too small. The window now scales with symbol size, and the
   fit leaves out the finder modules, which match under any map and diluted the score.
-- **Version 1 had a plateau.** With few fixed modules, many maps fit equally well. A sharpness score breaks the
+- Version 1 had a plateau. With few fixed modules, many maps fit equally well. A sharpness score breaks the
   tie, measured as how far sampled module centres sit from the threshold.
-- **Rotation inflated module size.** Run lengths along a pixel row grow with 1/cos θ. Scaling by
+- Rotation inflated module size. Run lengths along a pixel row grow with 1/cos θ. Scaling by
   max(|cos θ|, |sin θ|) fixed the version guess at 30–60°.
-- **An apparent polar error floor was noise.** A handful of failed frames had been read as a floor. Points are
+- An apparent polar error floor was noise. A handful of failed frames had been read as a floor. Points are
   now simulated until they collect enough failed frames, and the plots drop points with fewer than five. The
   10⁻⁵ crossing is fitted over the last three trusted points, because two can be nearly level by chance.
-- **The page waited behind LDPC.** Damage on the label is decoded on the page's main Python worker. When that
+- The page waited behind LDPC. Damage on the label is decoded on the page's main Python worker. When that
   worker also ran the channel demo, each drag waited seconds for a decode. The channel demo now runs on separate
   workers (`sharePrimary: false` in `shared/runtime.js`).
 

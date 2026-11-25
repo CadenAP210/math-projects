@@ -40,12 +40,12 @@ many warmup.
 | | HMC | 1,652 | 106 | 21 | 1.011 |
 | | NUTS | **2,699** | **120** | **26** | 1.004 |
 
-- **When the dimension grows, gradients win.** NUTS gets 11 times as many effective samples per second as the
+- When the dimension grows, gradients win. NUTS gets 11 times as many effective samples per second as the
   random walk on the 100-D Gaussian and 32 times as many on the credit posterior. On the credit posterior the
   random walk still hasn't converged after 160,000 draws (R̂ 1.04).
-- **In two dimensions they don't.** A random-walk step costs a few microseconds and wins the banana outright.
-- **NUTS is slowest per second in 2-D**, because building its tree in Python costs more than the gradients do.
-- **HMC's 14,408 effective samples from 4,000 draws is not a bug.** With 20 steps of the tuned size, a
+- In two dimensions they don't. A random-walk step costs a few microseconds and wins the banana outright.
+- NUTS is slowest per second in 2-D, because building its tree in Python costs more than the gradients do.
+- HMC's 14,408 effective samples from 4,000 draws is not a bug. With 20 steps of the tuned size, a
   trajectory on the Gaussian ends near the far side of where it began. Neighbouring draws are then negatively
   correlated, and the effective sample size exceeds the number of draws. Change the step count and the figure
   falls, which is why fixed-length HMC needs hand tuning and NUTS exists.
@@ -156,20 +156,20 @@ Run `python3 serve.py` from the repository root and open
 
 ## Bugs worth remembering
 
-- **NUTS looked wrong on a banana and was right.** On a more sharply curved banana, NUTS underestimated
+- NUTS looked wrong on a banana and was right. On a more sharply curved banana, NUTS underestimated
   one variance by 25%. One-step invariance tests passed, both from exact draws and after 30 steps, so the
   transition kernel was correct. The fault was the target. Trajectories into the narrow tips diverge and get
   truncated, so the chain rarely reaches them in finite time. That makes the banana a funnel in miniature,
   so the tests use a gentler one (b = 0.25) and the funnel gets a section of its own.
-- **Acceptance of 0.94 when the target was 0.8 was also right.** On a Gaussian, acceptance stays near 1
+- Acceptance of 0.94 when the target was 0.8 was also right. On a Gaussian, acceptance stays near 1
   until the step size reaches the stability limit, then collapses. Dual averaging only adjusts the step size
   through average acceptance, so it settles on the high side of that cliff.
-- **Random walk failed from a cold start in 100 dimensions.** Robbins–Monro adaptation shrinks its gain as
+- Random walk failed from a cold start in 100 dimensions. Robbins–Monro adaptation shrinks its gain as
   1/t^0.6, so when the windowed scale changed, the step size couldn't catch up. The gain now restarts at each
   window.
-- **ArviZ 1.x needs `prob=(0.05, 0.95)` for tail ESS.** Without it the result doesn't match the 2021 paper's
+- ArviZ 1.x needs `prob=(0.05, 0.95)` for tail ESS. Without it the result doesn't match the 2021 paper's
   definition, which looked like a bug in this code at first.
-- **The animation froze in a background tab.** `requestAnimationFrame` doesn't fire when a page is hidden,
+- The animation froze in a background tab. `requestAnimationFrame` doesn't fire when a page is hidden,
   so the hero now applies every step at once when the tab isn't visible.
 
 ## Running it

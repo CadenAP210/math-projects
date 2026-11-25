@@ -26,11 +26,11 @@ The obvious design, with intersections as vertices, cannot express "no left turn
 one". The intersection is reachable, both streets leave it, and the graph has nowhere to record
 which pairs are allowed. With segments as vertices:
 
-- **A one-way street** has only one state.
-- **A banned turn** (`no_left_turn`, etc.) is a missing edge. **A mandatory turn** (`only_straight_on`) deletes
+- A one-way street has only one state.
+- A banned turn (`no_left_turn`, etc.) is a missing edge. **A mandatory turn** (`only_straight_on`) deletes
   every other edge out of the from-segment at that junction.
-- **U-turns** are allowed only at dead ends, with a 20 s penalty. Pedestrians may turn round anywhere, for free.
-- **A ban that spans several junctions** (a via-way restriction, such as "no U-turn across this median") bans a
+- U-turns are allowed only at dead ends, with a 20 s penalty. Pedestrians may turn round anywhere, for free.
+- A ban that spans several junctions (a via-way restriction, such as "no U-turn across this median") bans a
   sequence of turns, not any single one. The fix is to split states. Entering the median from the forbidden
   from-segment leads to a copy of the median state that remembers how it was entered. The copy has every exit
   except the banned one. Longer via-chains build a trie of copies. Copies keep their original's geometry and
@@ -72,9 +72,9 @@ heap with lazy deletion: stale entries are skipped when popped.
 A\* settles states in order of d(u) + h(u), where h guesses the time still to go. Here
 h(u) = (straight-line distance from u's end to the goal) / v_max, with v_max the fastest speed in the network.
 
-- **Admissible:** no route is shorter than the straight line, and none is driven faster than v_max, so h never
+- Admissible: no route is shorter than the straight line, and none is driven faster than v_max, so h never
   overestimates.
-- **Consistent:** h(u) ≤ w(u, v) + h(v) for every edge. By the triangle inequality the straight line from u's end
+- Consistent: h(u) ≤ w(u, v) + h(v) for every edge. By the triangle inequality the straight line from u's end
   to the goal is at most the length of segment v plus the straight line from v's end. Dividing by v_max, the first
   term is at most v's driving time.
 
@@ -164,10 +164,10 @@ they are asymmetric: one-way streets make d(i, j) ≠ d(j, i).
 
 Nearest neighbour, then local search:
 
-- **2-opt** reverses a stretch of the tour. With asymmetric distances the reversed stretch is driven the other
+- 2-opt reverses a stretch of the tour. With asymmetric distances the reversed stretch is driven the other
   way, so its inside cost changes too. Prefix sums of the forward and backward costs make each move's change
   O(1) to evaluate.
-- **Or-opt** moves a run of one to three stops elsewhere, in either direction.
+- Or-opt moves a run of one to three stops elsewhere, in either direction.
 
 Optimality gaps against exact Held–Karp on random Key West trips (40 trials per size up to 12 stops, 20 above):
 
@@ -201,8 +201,7 @@ fixed-point iteration of the equation above.
 
 ### Which streets close
 
-Points are sampled every few metres along each segment. A segment closes once the water at any of them is more
-than **0.15 m** deep. That is the National Weather Service's "six inches of water can reach the bottom of most
+Points are sampled every few metres along each segment. A segment closes once the water at any of them is more than 0.15 m deep. That is the National Weather Service's "six inches of water can reach the bottom of most
 passenger cars". So a segment's closure level is min over its points of max(spill, height + 0.15). Bridges never
 close, and bike and walk use the same threshold.
 
@@ -211,7 +210,7 @@ low water.
 
 ### Routing around closures
 
-Closing streets only removes edges, so **no trip can get faster**. Hence if the dry route uses no closed state,
+Closing streets only removes edges, so no trip can get faster. Hence if the dry route uses no closed state,
 it is still optimal, and the hierarchy built for the dry network can answer. Only when the dry route runs
 through water does the search run again, on the graph with the closed states removed. Multi-stop tables under
 flooding use one Dijkstra per stop, since the hierarchy's shortcuts may pass through closed streets. A test
@@ -240,16 +239,16 @@ the minor-flood threshold. Wind and pressure (storm surge) are not in a tide pre
 
 ## Bugs worth remembering
 
-- **Silently skipped restrictions.** The first parser ignored via-way restrictions, 393 of them in Miami, and
+- Silently skipped restrictions. The first parser ignored via-way restrictions, 393 of them in Miami, and
   routes happily made the forbidden median U-turns. State splitting now handles 370. The other 24 are
   malformed in OSM (a broken via-chain, or a from-way that doesn't touch the via) and are counted, not guessed at.
-- **Sidewalks twice over.** Many Key West streets also have their sidewalks mapped as separate footways. The
+- Sidewalks twice over. Many Key West streets also have their sidewalks mapped as separate footways. The
   walking graph had both, so the hierarchy file hit 5.5 MB. Walkers now use the street itself and skip
   `footway=sidewalk|crossing`.
-- **A 2-opt that assumed symmetry.** Reversing a stretch on one-way streets changes its inside cost, not just the
+- A 2-opt that assumed symmetry. Reversing a stretch on one-way streets changes its inside cost, not just the
   two edges at its ends. The asymmetric delta, with forward and backward prefix sums, is now tested against
   recomputing the whole tour.
-- **Land in the sea.** The terrain tiles hold coarse, noisy bathymetry offshore, which drew as a rectangle of
+- Land in the sea. The terrain tiles hold coarse, noisy bathymetry offshore, which drew as a rectangle of
   low "land" around the island. The map now draws land only within 250 m of a street. This is display only: the
   closure levels use the full grid, and the open sea still floods in from its edge.
 
@@ -258,12 +257,12 @@ the minor-flood threshold. Wind and pressure (storm surge) are not in a tide pre
 `web/` runs everything in the browser with Pyodide: the graphs and hierarchies are loaded from `data/web/`,
 and every query runs in Python, in a worker.
 
-- **Route:** drag A and B, or choose landmarks. All four algorithms run on every trip. The map animates the
+- Route: drag A and B, or choose landmarks. All four algorithms run on every trip. The map animates the
   chosen one's search, forward in yellow and backward in blue, and a table compares their settled counts and
   times. Turn-by-turn directions are included.
-- **Many stops:** click to add stops, or load a 12-place day of sights. The stops are ordered exactly by
+- Many stops: click to add stops, or load a 12-place day of sights. The stops are ordered exactly by
   Held–Karp, with the heuristic orders' extra time shown beside it.
-- **Flooding:** a water-level slider, the NWS thresholds, and the year's highest predicted tides. The terrain
+- Flooding: a water-level slider, the NWS thresholds, and the year's highest predicted tides. The terrain
   is recoloured in the browser from each cell's spill level. Closed streets turn red, and the route
   re-solves around them.
 - Car, bike and walking profiles throughout.

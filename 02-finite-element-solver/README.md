@@ -79,10 +79,10 @@ times.
 | 0.0137 | 13,057 | 8.60 × 10⁻⁵ | 2.75 × 10⁻² | 422 | 0.20 s |
 | 0.0069 | 52,737 | 2.15 × 10⁻⁵ | 1.38 × 10⁻² | 853 | 1.6 s |
 
-- **The measured slopes are 1.997 in L² and 0.999 in H¹.** Theory predicts 2 and 1.
-- **CG step counts grow like h^−1.05.** The condition number of K grows like h⁻², and CG needs about √κ
+- The measured slopes are 1.997 in L² and 0.999 in H¹. Theory predicts 2 and 1.
+- CG step counts grow like h^−1.05. The condition number of K grows like h⁻², and CG needs about √κ
   steps.
-- **Elasticity converges at the same rates.** The manufactured displacement is (sin πx sin πy, xy(1 − x)(1 − y)),
+- Elasticity converges at the same rates. The manufactured displacement is (sin πx sin πy, xy(1 − x)(1 − y)),
   with the body force derived by SymPy. The slopes are 1.991 in L² and 0.998 in H¹.
 
 | Check | Result |
@@ -103,11 +103,11 @@ is N^(−1/2).
 
 The adaptive loop is SOLVE → ESTIMATE → MARK → REFINE:
 
-- **Estimate.** On each triangle, η_T² = h_T² ‖f‖²_T + ½ Σ_E h_E ‖[∂u_h/∂n]‖²_E. The second term sums the
+- Estimate. On each triangle, η_T² = h_T² ‖f‖²_T + ½ Σ_E h_E ‖[∂u_h/∂n]‖²_E. The second term sums the
   jumps of the normal derivative across the triangle's interior edges. For P1, Δu_h = 0 inside each triangle,
   so the only element residual is f.
-- **Mark.** Dörfler's criterion with θ = 0.5: the fewest triangles whose η² add up to half the total.
-- **Refine.** Newest-vertex bisection. Before splitting, any triangle with an edge marked for splitting also
+- Mark. Dörfler's criterion with θ = 0.5: the fewest triangles whose η² add up to half the total.
+- Refine. Newest-vertex bisection. Before splitting, any triangle with an edge marked for splitting also
   has its own refinement edge marked, and this repeats until nothing changes. That closure is what keeps
   the mesh free of hanging nodes. Each triangle then needs at most two rounds of bisection.
 
@@ -116,10 +116,10 @@ The adaptive loop is SOLVE → ESTIMATE → MARK → REFINE:
 | uniform | N^−0.320 | 1.96 × 10⁻² (44,545 unknowns) |
 | adaptive | N^−0.504 | 3.98 × 10⁻³ (46,715 unknowns) |
 
-- **Adaptive is 4.9 times as accurate at the same size.** Uniform refinement needs 179,201 unknowns to
+- Adaptive is 4.9 times as accurate at the same size. Uniform refinement needs 179,201 unknowns to
   reach the error adaptive refinement reaches with about 4,500.
-- **The estimate stays a steady 2.8 to 3.5 times the true error.** The loop never knows the exact solution,
-  and that is what lets it refine in the right places.
+- The estimate stays a steady 2.8 to 3.5 times the true error. The loop never sees the exact solution, so
+  this estimate is all it has to decide where to refine, and its steady ratio is why the marking works.
 
 ![Error against unknowns, and the adaptive mesh](results/lshape.png)
 
@@ -145,8 +145,8 @@ a 20 N load as the mesh is refined:
 | 8 mm fillet | 4.9 | 5.7 | 5.6 | 5.8 | 5.9 |
 | 16 mm fillet | 4.2 | 4.4 | 4.7 | 4.8 | 4.8 |
 
-- **Each fillet converges, and a bigger fillet gives a lower peak.**
-- **The sharp corner never converges.** Its peak grows roughly 1.9 times per doubling of unknowns. Near a
+- Each fillet converges, and a bigger fillet gives a lower peak.
+- The sharp corner never converges. Its peak grows roughly 1.9 times per doubling of unknowns. Near a
   270° re-entrant corner, elastic stress behaves like r^(−0.46), which is infinite at the corner itself, so
   every refinement finds a bigger number.
 
@@ -158,11 +158,11 @@ shows that the number is meaningless.
 **The web page.** The page draws the bracket the way a photoelastic model looks between crossed circular
 polarisers:
 
-- **Fringe order.** It is t(σ₁ − σ₂)/f_σ, with f_σ = 7 N/mm per fringe.
-- **Colour.** Each pixel sums sin²(π δ/λ) over the visible spectrum against the CIE 1931 colour-matching
+- Fringe order. It is t(σ₁ − σ₂)/f_σ, with f_σ = 7 N/mm per fringe.
+- Colour. Each pixel sums sin²(π δ/λ) over the visible spectrum against the CIE 1931 colour-matching
   functions. This produces the Michel-Lévy sequence (black, grey, white, yellow, red, violet, blue…), and a
   sodium lamp gives black and yellow bands instead.
-- **Load.** Stress is linear in the load, so the page solves once for a 1 N load in x and once in y. Every
+- Load. Stress is linear in the load, so the page solves once for a 1 N load in x and once in y. Every
   other load is a weighted sum of those two, which makes dragging the load instant.
 
 ## The web page
@@ -180,17 +180,17 @@ Run `python3 serve.py` from the repository root, then open <http://localhost:876
 
 ## Bugs worth remembering
 
-- **The error estimator summed by edge instead of by element.** The jump terms were scattered with the edge
+- The error estimator summed by edge instead of by element. The jump terms were scattered with the edge
   index as the bin, so the indicators belonged to the wrong triangles. Adaptivity still "worked" but refined
   in the wrong places. The fix was a one-word change from `flat` to `elem`. The test that the corner gets the
   smallest triangles is there because of it.
-- **A thin domain broke the expected mesh size.** The mesher keeps lattice points clear of every boundary
+- A thin domain broke the expected mesh size. The mesher keeps lattice points clear of every boundary
   piece by its radius plus 0.45 h, and in a beam only 1 mm deep that empties the middle. The test now allows
   1.8 h instead of 1.6 h. Laplacian smoothing (kept only when it improves the worst triangle) recovers most of
   the quality.
-- **A sharp corner looked tamer than an 8 mm fillet** on a coarse mesh: 5.6 MPa against 5.5. That isn't a bug.
-  It is the singularity. The mesh decides the answer, which is exactly what the corner study shows.
-- **Bowyer–Watson and rounding.** When points are cocircular, as on a square lattice, a triangle far from the
+- A sharp corner looked tamer than an 8 mm fillet on a coarse mesh: 5.6 MPa against 5.5. The code was right;
+  near the singularity the mesh decides the answer, as the corner study shows.
+- Bowyer–Watson and rounding. When points are cocircular, as on a square lattice, a triangle far from the
   new point can be flagged as having it inside its circle. Joining the point to that triangle folds the mesh.
   The cavity is now grown outwards from the triangle that contains the point, so it is always connected.
 

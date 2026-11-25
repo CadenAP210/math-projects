@@ -22,7 +22,7 @@
       <a class="back" href="../../index.html">All projects</a>
       <h1>Rigid-body physics</h1>
       <p class="lede">
-        Blocks that stack, balls that bounce, hinges that hold. This is a 3D physics engine written from scratch: it
+        This is a 3D physics engine written from scratch, with stacking blocks, bouncing balls and hinges. It
         steps Newton's laws for spinning bodies, finds where they touch, and solves for the impulses that stop them
         passing through each other. The engine is the project's Python code, running in this tab.
       </p>
@@ -100,7 +100,7 @@
       <section class="wrap proof" aria-labelledby="proof-title">
         <h2 id="proof-title">How it's checked</h2>
         <p class="intro">
-          A physics engine can look right and be wrong. These are the measurements, made by
+          A physics engine can look right and still be wrong, so here are measurements, made by
           <code>scripts/analyze.py</code> with the same code that runs above.
         </p>
 
@@ -137,7 +137,7 @@
               <tr><th scope="row">Fourteen polyhedra dropped in a heap</th><td>all at rest after 8 s, each lying on a face</td></tr>
             </table>
             <figcaption>
-              <strong>Any convex shape.</strong> The stretch goal. GJK and EPA know a shape only through its
+              <strong>Any convex shape</strong> (the stretch goal). GJK and EPA know a shape only through its
               support function, the point furthest in a given direction, yet they match the closed-form answers
               to the last bits of a double.
             </figcaption>

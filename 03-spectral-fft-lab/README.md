@@ -13,13 +13,13 @@ the web page, uses the transform in `spectral/fft.py`.
 
 ![Spectral against finite-difference error, linear N axis](results/convergence.png)
 
-The plot above is the reason spectral methods exist. With N on a linear axis, a straight line means
+The plot above shows why spectral methods are worth using. With N on a linear axis, a straight line means
 exponential convergence:
 
-- **Spectral derivative of e^(sin x):** reaches rounding error (10⁻¹⁴) with 32 points.
-- **Sixth-order finite differences:** at 32 points they are still near 10⁻⁵.
-- **Finite differences of every order:** their error falls as N^(−p), a curve that bends away on these axes.
-- **|sin x|³, whose third derivative jumps:** no method does better than N⁻².
+- Spectral derivative of e^(sin x): reaches rounding error (10⁻¹⁴) with 32 points.
+- Sixth-order finite differences: at 32 points they are still near 10⁻⁵.
+- Finite differences of every order: their error falls as N^(−p), a curve that bends away on these axes.
+- |sin x|³, whose third derivative jumps: no method does better than N⁻².
 
 ## The mathematics
 
@@ -36,11 +36,11 @@ odd samples,
 because ω^(N/2) = −1. Each level costs O(N) multiplications, and halving reaches length 1 after log₂ N
 levels, so the total is O(N log N).
 
-- **The recursive version** (`fft_recursive`) is this formula written as code.
-- **The iterative version** (`fft`) first permutes the input by bit reversal. Index 1 = 0001 moves to
+- The recursive version (`fft_recursive`) is this formula written as code.
+- The iterative version (`fft`) first permutes the input by bit reversal. Index 1 = 0001 moves to
   1000 = 8, so the recursion's leaves end up next to each other. It then runs log₂ N passes of butterflies.
   Each pass is a few whole-array NumPy operations over every butterfly and every row of a batch at once.
-- **Other lengths** use Bluestein's algorithm. The identity kn = (k² + n² − (k − n)²)/2 turns the DFT into a
+- Other lengths use Bluestein's algorithm. The identity kn = (k² + n² − (k − n)²)/2 turns the DFT into a
   convolution with a chirp, which is done with power-of-two FFTs.
 
 **Convolution theorem.** DFT(a ⊛ b) = DFT(a) · DFT(b), so circular convolution costs O(N log N). The
@@ -49,10 +49,10 @@ autocorrelation in the pitch tracker uses it, padding with zeros first so the co
 **Spectral derivative.** The trigonometric interpolant of samples f_j is Σ f̂_k e^(ikx), and its derivative
 is Σ ik f̂_k e^(ikx). So: FFT, multiply by ik, inverse FFT. The accuracy depends on how fast the f̂_k decay.
 
-- **f analytic in the strip |Im x| < a:** the coefficients decay like e^(−a|k|), and the error is set by
+- f analytic in the strip |Im x| < a: the coefficients decay like e^(−a|k|), and the error is set by
   the modes near N/2. For 1/(2 + cos x), with poles at π ± i·arccosh 2, the theory gives a rate of
   −0.66 per grid point, and I measure −0.61.
-- **e^(sin x):** it is entire, so the error falls faster than any exponential. The fitted rate is −1.40.
+- e^(sin x): it is entire, so the error falls faster than any exponential. The fitted rate is −1.40.
 
 **The Nyquist pitfall.** For even N, e^(iNx/2) and e^(−iNx/2) are the same grid function, cos(Nx/2). The two
 candidate multipliers ±iN/2 disagree, so an odd derivative of that mode is undefined on the grid and is set to
@@ -92,8 +92,8 @@ against the FFT's 92 ms.
 | 1/(2 + cos x) | rate −0.61 per point | N^−1.99 | N^−3.94 | N^−5.85 |
 | \|sin x\|³ | N^−2.00 | N^−1.99 | N^−2.13 | N^−2.19 |
 
-The last row is the honest one. When f has limited smoothness, spectral methods lose their advantage, and
-every method converges at the rate the smoothness allows.
+The last row is the case that limits the method. When f has limited smoothness, spectral methods lose their
+advantage, and every method converges at the rate the smoothness allows.
 
 ## Kuramoto–Sivashinsky
 
@@ -105,9 +105,9 @@ In Fourier space û_t = (k² − k⁴) û − (ik/2) F[u²]. The linear part is 
 N = 128, L = 32π, so explicit RK4 would need steps below 0.011. Two fourth-order schemes take it exactly
 instead:
 
-- **Integrating-factor RK4 (Lawson).** Substitute v = e^(−Lt) û. Then v has no stiff linear term, and
+- Integrating-factor RK4 (Lawson). Substitute v = e^(−Lt) û. Then v has no stiff linear term, and
   classical RK4 applies. Written back in û, every factor is e^(+Lh) or e^(+Lh/2), so nothing overflows.
-- **ETDRK4.** Cox and Matthews' scheme, with Kassam and Trefethen's contour-integral evaluation of the
+- ETDRK4. Cox and Matthews' scheme, with Kassam and Trefethen's contour-integral evaluation of the
   φ-functions, which avoids catastrophic cancellation near z = 0.
 
 **Measured order.** Errors are measured against a solution with h = 1/2048, at t = 2. The orders are between
@@ -128,7 +128,7 @@ The space-time picture: L = 32π, N = 128, Kassam and Trefethen's initial condit
 ![Kuramoto–Sivashinsky space-time chaos](results/ks.png)
 
 **Chaos, measured.** The largest Lyapunov exponent comes from following a twin trajectory 10⁻⁷ away and
-renormalising the separation every 2 time units. For L = 22, run to t = 20,000, it is **0.0496**. Cvitanović,
+renormalising the separation every 2 time units. For L = 22, run to t = 20,000, it is 0.0496. Cvitanović,
 Davidchack and Siminos report 0.048 for this domain. Two nearby states separate by a factor of e every
 20 time units.
 
@@ -172,12 +172,12 @@ turbulence, so I report the measured slopes rather than claim a clean k⁻³.
 
 ## Audio: spectrogram and pitch
 
-- **Spectrogram.** Each frame of 2048 samples gets a Hann window, a real FFT, and becomes |X|² in decibels.
+- Spectrogram. Each frame of 2048 samples gets a Hann window, a real FFT, and becomes |X|² in decibels.
   The window removes the jump at the frame's edges, which would otherwise leak energy into every bin. It is
   calibrated so a full-scale sine peaks at 0 dB.
-- **Pitch: YIN.** d(τ) = Σ(x_j − x_{j+τ})² = e₀ + e_τ − 2r(τ). The cross-correlation r for every lag comes
+- Pitch: YIN. d(τ) = Σ(x_j − x_{j+τ})² = e₀ + e_τ − 2r(τ). The cross-correlation r for every lag comes
   from one zero-padded FFT, so the cost is O(N log N), not O(N²).
-- **Picking the period.** The difference is normalised by its running mean. The period is the shortest lag
+- Picking the period. The difference is normalised by its running mean. The period is the shortest lag
   that dips under a threshold, or that is nearly as deep as the deepest dip. A parabola through the raw
   d(τ) around the minimum gives sub-sample precision.
 
@@ -190,10 +190,10 @@ turbulence, so I report the measured slopes rather than claim a clean k⁻³.
 
 **Two bugs found by sweeping noisy tones:**
 
-1. **The parabola had a bias.** It was fitted on the normalised curve, which has a slope of its own (it is d
+1. The parabola had a bias. It was fitted on the normalised curve, which has a slope of its own (it is d
    times τ over a running sum), so estimates came out about 4% sharp in noise. Fitting the raw d removed the
    bias.
-2. **Octave errors.** Noise raises every dip by about the same amount. The true period's dip could sit at
+2. Octave errors. Noise raises every dip by about the same amount. The true period's dip could sit at
    0.125, just above the 0.12 threshold, while its double sat just below, so "first dip under the threshold"
    returned half the frequency. Taking the shortest lag that is nearly as deep as the best dip fixed it.
 

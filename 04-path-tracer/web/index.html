@@ -117,14 +117,14 @@
               <img src="../results/cornell.png" alt="The Cornell box after 1024 samples per pixel: smooth, with red and green light bleeding onto the white blocks" width="256" height="256" />
             </div>
             <figcaption>
-              <strong>4 samples and 1,024.</strong> Same scene, same code. The noise falls by √256 = 16 times.
+              4 samples and 1,024, same scene and same code. The noise falls by √256 = 16 times.
             </figcaption>
           </figure>
 
           <figure class="wide">
             <img src="../results/variance.png" alt="Left: error against samples on log axes, four estimators, each a straight line of slope about −1. Right: per-sample variance of BSDF-only, light-only and MIS sampling for a small light and a whole-ceiling light." width="1760" height="736" />
             <figcaption>
-              <strong>The 1/N law, measured.</strong> Error against a 4,096-sample reference falls with slopes from
+              Error against a 4,096-sample reference falls with slopes from
               −0.98 to −1.04. Cosine-weighted sampling cuts the variance to 0.68 of uniform's; aiming at the light cuts
               it to 0.11. Right: with the whole ceiling as the light, aiming at it alone is the worst choice (0.93),
               and MIS beats both of its parts (0.033 against 0.092 and 0.93).
@@ -140,7 +140,7 @@
               <tr><th scope="row">Broken on purpose: pdf not divided by</th><td>0.157 = 1/2π</td></tr>
             </table>
             <figcaption>
-              <strong>Energy in, energy out.</strong> Any missing factor shows up at once, and the two deliberate bugs
+              A closed furnace must return exactly the light it receives, so any missing factor shows up at once, and the two deliberate bugs
               return exactly the wrong answers the algebra predicts.
             </figcaption>
           </figure>
@@ -148,7 +148,7 @@
           <figure>
             <img src="../results/rock_normals.png" alt="A lumpy rock mesh of 20,480 triangles, coloured by surface direction" width="256" height="256" />
             <figcaption>
-              <strong>20,480 triangles.</strong> Rays found per second: 1,143 testing every triangle, 64,500 with the
+              A 20,480-triangle scene. Rays found per second: 1,143 testing every triangle, 64,500 with the
               BVH in NumPy, 2.9 million with the BVH compiled by Numba, 2,561 times faster than brute force and with
               identical hits.
             </figcaption>
@@ -160,7 +160,7 @@
               <img src="../results/focus.png" alt="The same scene through a lens focused on the glass sphere, the back of the room blurred" width="256" height="256" />
             </div>
             <figcaption>
-              <strong>Stretch goal: glass and a lens.</strong> Refraction by Snell's law, reflection in proportion to
+              Stretch goal, glass and a lens: refraction by Snell's law, reflection in proportion to
               the Fresnel equations, then a thin-lens camera focused on the glass sphere.
             </figcaption>
           </figure>

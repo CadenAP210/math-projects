@@ -9,18 +9,18 @@ The web page runs all of it in the browser through Pyodide.
 
 What's built:
 
-- **Vietoris–Rips filtrations** (`topo/complex.py`) up to tetrahedra, with a radius cap.
-- **Triangulations with known homology:** circle, octahedral sphere, torus, Klein bottle and the 6-vertex projective
+- Vietoris–Rips filtrations (`topo/complex.py`) up to tetrahedra, with a radius cap.
+- Triangulations with known homology: circle, octahedral sphere, torus, Klein bottle and the 6-vertex projective
   plane.
-- **Boundary matrices over ℤ/2 and Betti numbers** (`topo/homology.py`), by Gaussian elimination.
-- **The standard persistence algorithm** (column reduction), with clearing, a cohomology variant, and a
+- Boundary matrices over ℤ/2 and Betti numbers (`topo/homology.py`), by Gaussian elimination.
+- The standard persistence algorithm (column reduction), with clearing, a cohomology variant, and a
   representative cycle for every bar.
-- **Independent checks** (`topo/reference.py`): persistent Betti numbers computed from plain ranks, and H₀ from
+- Independent checks (`topo/reference.py`): persistent Betti numbers computed from plain ranks, and H₀ from
   Kruskal's minimum spanning tree.
-- **Bottleneck distance** (`topo/bottleneck.py`), by binary search over candidate costs with a bipartite-matching
+- Bottleneck distance (`topo/bottleneck.py`), by binary search over candidate costs with a bipartite-matching
   test.
-- **Mapper** (`topo/mapper.py`) with single-linkage clustering.
-- **Data** (`topo/data.py`): noisy shapes, farthest-point landmarks, delay embeddings, the Lorenz system (RK4) and
+- Mapper (`topo/mapper.py`) with single-linkage clustering.
+- Data (`topo/data.py`): noisy shapes, farthest-point landmarks, delay embeddings, the Lorenz system (RK4) and
   MNIST. The MNIST files are the copy project 01 downloaded.
 
 ## Running it
@@ -140,9 +140,9 @@ landmarks shows:
 |---|---|---|---|---|---|---|---|
 | 2nd bar ÷ 3rd bar | 2.3 | 3.4 | 3.4 | 2.7 | 2.0 | 1.05 | 1.06 |
 
-- **Too short a delay** squashes the cloud onto the diagonal, so the loops are thin.
-- **Too long a delay** folds it over itself, and by τ = 0.32 the two loops are no longer distinguishable.
-- **The sweet spot** is τ ≈ 0.08–0.12, where the second loop bar is 3.4 times the third.
+- Too short a delay squashes the cloud onto the diagonal, so the loops are thin.
+- Too long a delay folds it over itself, and by τ = 0.32 the two loops are no longer distinguishable.
+- The sweet spot is τ ≈ 0.08–0.12, where the second loop bar is 3.4 times the third.
 
 ## Stretch goal 1: clearing and cohomology
 
@@ -171,9 +171,9 @@ This is the idea behind Ripser. The benchmark samples a circle and builds every 
 Cohomology cuts column additions by a factor of 9,000. In this Python implementation the time left over is mostly
 building the complex and the boundary index, not reducing it. Profiling also brought two plain engineering wins:
 
-- **Indexing bit-sets within one dimension** makes each column as long as the number of simplices one dimension
+- Indexing bit-sets within one dimension makes each column as long as the number of simplices one dimension
   down, not the whole filtration. That gave an 8× speedup.
-- **Building faces by integer keys and `searchsorted`** replaced a dictionary lookup per face.
+- Building faces by integer keys and `searchsorted` replaced a dictionary lookup per face.
 
 ## Stretch goal 2: Mapper
 
@@ -187,35 +187,35 @@ minimum-spanning-tree edge:
 
 Results over 20 seeds:
 
-- **Circle** (300 points, 8 bands): exactly one loop in the graph every time.
-- **Figure eight** (400 points, 10 bands): exactly two loops every time, with the lens horizontal or vertical.
-- **Lorenz attractor**, lens z: no loops with 8 bands, 1 with 10, and the correct 2 from 12 bands up. A band must be
+- Circle (300 points, 8 bands): exactly one loop in the graph every time.
+- Figure eight (400 points, 10 bands): exactly two loops every time, with the lens horizontal or vertical.
+- Lorenz attractor, lens z: no loops with 8 bands, 1 with 10, and the correct 2 from 12 bands up. A band must be
   narrower than a wing for its loop to survive.
 
 ## The page
 
-- **Spreading ink (hero).** Each point is a drop of ink of radius r/2, and the drops spread as you scrub r. Open
+- Spreading ink (hero). Each point is a drop of ink of radius r/2, and the drops spread as you scrub r. Open
   loops are outlined by their representative cycles. The barcode alongside is clickable, and hovering a green bar
   picks out its loop. You can switch between five data sets, including points you place yourself, and show the edges
   and triangles of the Rips complex.
-- **Counting holes.** The rank computation for each triangulated space, with its gluing diagram.
-- **Signal and noise.** A noisy figure eight, its persistence diagram against the clean one, and the live bottleneck
+- Counting holes. The rank computation for each triangulated space, with its gluing diagram.
+- Signal and noise. A noisy figure eight, its persistence diagram against the clean one, and the live bottleneck
   distance next to its bound.
-- **Handwriting.** MNIST digits with their loops drawn on the pixels, and the full table.
-- **Lorenz.** The attractor or its delay reconstruction, which you can turn by dragging, with a τ slider and the bar
+- Handwriting. MNIST digits with their loops drawn on the pixels, and the full table.
+- Lorenz. The attractor or its delay reconstruction, which you can turn by dragging, with a τ slider and the bar
   lengths.
-- **Mapper.** The graph drawn over the data, with sliders for the number of bands and their overlap.
+- Mapper. The graph drawn over the data, with sliders for the number of bands and their overlap.
 
 The colours are oak-gall ink on stone-grey paper. Verdigris marks loops, and cinnabar marks the current scale. The
 fonts are Alegreya and Alegreya Sans.
 
 ## Bugs worth remembering
 
-- **Mapper broke loops for two reasons.** Adjacent intervals shared no sample points (fixed by raising the overlap
+- Mapper broke loops for two reasons. Adjacent intervals shared no sample points (fixed by raising the overlap
   from 30% to 50%), and clusters split inside an interval (fixed by the 2× MST scale). Both cases are in the tests.
-- **Clearing was expected to be the stretch goal's big win, and it saved 2%.** It only pays in cohomology.
-- **Python XOR on whole-filtration bit-sets was the real bottleneck.** With 4 million simplices each column was 70 KB.
-- **Tide data from project 19 was tried first as the real data set.** It gives no clean loop: the spring–neap cycle
+- Clearing was expected to be the stretch goal's big win, and it saved 2%. It only pays in cohomology.
+- Python XOR on whole-filtration bit-sets was the real bottleneck. With 4 million simplices each column was 70 KB.
+- Tide data from project 19 was tried first as the real data set. It gives no clean loop: the spring–neap cycle
   changes the amplitude and fills the hole in. MNIST has an answer known in advance, which makes it the better test.
-- **The delay reconstruction looked like a shapeless star on the page.** It lies along the diagonal of the embedding.
+- The delay reconstruction looked like a shapeless star on the page. It lies along the diagonal of the embedding.
   The default view now lays the diagonal across and stands the anti-diagonal up, so each wing shows as an ellipse.
