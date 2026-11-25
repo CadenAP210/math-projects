@@ -1,0 +1,804 @@
+/* Computer algebra. A session printed on green-bar continuous-form paper: black ribbon for the work, red ribbon for
+   what changed. Courier Prime for the terminal, Crimson Pro for prose, KaTeX for the mathematics. */
+
+:root {
+  --desk: #dfe3d8;
+  --paper: #f6f7ef;
+  --bar: #e1ecd9;
+  --ink: #1e2320;
+  --ink-soft: #4b544d;
+  --ink-faint: #78827a;
+  --rule: #c2ccbd;
+  --hole: #d3d8cc;
+  --red: #ae2f27;
+  --green: #4d7a50;
+  --focus: #ae2f27;
+
+  --font-type: "Courier Prime", "Courier New", ui-monospace, monospace;
+  --font-text: "Crimson Pro", "Iowan Old Style", Georgia, serif;
+
+  --step--1: 0.95rem;
+  --step-0: 1.2rem;
+  --step-1: 1.45rem;
+  --step-2: 2.05rem;
+  --step-3: clamp(2.7rem, 1.8rem + 3.6vw, 4.2rem);
+  --line: 1.6rem; /* one printer line; the green bars are three lines tall */
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --desk: #101310;
+    --paper: #181c18;
+    --bar: #1f281f;
+    --ink: #e4e9de;
+    --ink-soft: #b3bcb0;
+    --ink-faint: #848e83;
+    --rule: #333c33;
+    --hole: #0c0f0c;
+    --red: #f07a68;
+    --green: #8fc493;
+    --focus: #f07a68;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --desk: #101310;
+  --paper: #181c18;
+  --bar: #1f281f;
+  --ink: #e4e9de;
+  --ink-soft: #b3bcb0;
+  --ink-faint: #848e83;
+  --rule: #333c33;
+  --hole: #0c0f0c;
+  --red: #f07a68;
+  --green: #8fc493;
+  --focus: #f07a68;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.5;
+}
+
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+@media (min-width: 720px) {
+  .wrap {
+    padding: 0 32px;
+  }
+}
+
+a {
+  color: var(--red);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-text);
+  line-height: 1.08;
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--step-3);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-bottom: 16px;
+}
+
+h2 {
+  font-size: var(--step-2);
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+h3 {
+  font-size: var(--step-1);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  align-items: baseline;
+  padding-top: 22px;
+  font-family: var(--font-type);
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.back {
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------------------------------------------- hero */
+
+.hero {
+  padding-top: 36px;
+  padding-bottom: 56px;
+}
+
+.hero-text {
+  max-width: 42rem;
+}
+
+.lede {
+  font-size: var(--step-1);
+  line-height: 1.4;
+  color: var(--ink-soft);
+  margin: 0 0 12px;
+}
+
+.runtime {
+  font-family: var(--font-type);
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin: 0 0 28px;
+}
+
+.runtime[data-state="failed"] {
+  color: var(--red);
+}
+
+/* The continuous-form sheet: tractor-feed holes down both margins and green bars every three lines. */
+.sheet {
+  --margin: 34px;
+  position: relative;
+  background:
+    radial-gradient(circle at center, var(--hole) 0 5.5px, transparent 6.5px) left 11px top 6px / 13px 0.5in repeat-y,
+    radial-gradient(circle at center, var(--hole) 0 5.5px, transparent 6.5px) right 11px top 6px / 13px 0.5in repeat-y,
+    var(--paper);
+  padding: 22px calc(var(--margin) + 12px) 28px;
+  box-shadow: 0 1px 0 var(--rule), 0 18px 40px -28px rgb(0 0 0 / 0.35);
+  border-left: 1px dashed var(--rule);
+  border-right: 1px dashed var(--rule);
+  background-clip: padding-box;
+}
+
+@media (max-width: 560px) {
+  .sheet {
+    --margin: 22px;
+    padding-left: 30px;
+    padding-right: 30px;
+    background:
+      radial-gradient(circle at center, var(--hole) 0 4px, transparent 5px) left 6px top 6px / 10px 0.4in repeat-y,
+      radial-gradient(circle at center, var(--hole) 0 4px, transparent 5px) right 6px top 6px / 10px 0.4in repeat-y,
+      var(--paper);
+  }
+}
+
+.keys {
+  border: 0;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.keys legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.keys label {
+  position: relative;
+  font-family: var(--font-type);
+  font-size: 0.95rem;
+  padding: 8px 12px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.keys input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.keys label:has(input:checked) {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.keys label:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+}
+
+.prompt {
+  font-family: var(--font-type);
+  font-weight: 700;
+  color: var(--red);
+  padding-top: 9px;
+  min-width: 3.4em;
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+
+.type-in {
+  font-family: var(--font-type);
+  font-size: 1.05rem;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1.5px solid var(--ink-soft);
+  padding: 8px 2px 6px;
+  min-height: 44px;
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+textarea.type-in {
+  flex-basis: 100%;
+  resize: vertical;
+  line-height: var(--line);
+  border: 1.5px solid var(--rule);
+  padding: 6px 8px;
+}
+
+.type-in.short {
+  flex: 0 0 4.5rem;
+  width: 4.5rem;
+}
+
+.type-in:focus-visible {
+  outline: none;
+  border-color: var(--red);
+}
+
+.extra {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-family: var(--font-type);
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.extra#extra-b {
+  flex: 1 1 18rem;
+}
+
+button {
+  font-family: var(--font-type);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  padding: 8px 16px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+button.run {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: progress;
+}
+
+.hint,
+.try {
+  font-family: var(--font-type);
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  margin: 10px 0 0;
+}
+
+.try button {
+  font-weight: 400;
+  font-size: 0.88rem;
+  border: 0;
+  border-bottom: 1px dotted var(--ink-faint);
+  border-radius: 0;
+  padding: 4px 2px;
+  min-height: 32px;
+  margin: 0 10px 0 0;
+  color: var(--ink-soft);
+}
+
+/* The printout: green bars every three lines, behind the session. */
+.session {
+  list-style: none;
+  margin: 22px calc(-1 * 12px) 0;
+  padding: 0 12px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--bar) 0 calc(3 * var(--line)),
+    transparent calc(3 * var(--line)) calc(6 * var(--line))
+  );
+  min-height: calc(6 * var(--line));
+  max-height: 900px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+.session:empty::before {
+  content: "The session prints here. Pick an operation, type an expression, and press Run.";
+  display: block;
+  font-family: var(--font-type);
+  font-size: 0.95rem;
+  line-height: var(--line);
+  color: var(--ink-faint);
+  padding-top: 0;
+}
+
+.entry-out {
+  padding: 0 0 var(--line);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 3.6em minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  font-family: var(--font-type);
+  line-height: var(--line);
+}
+
+.line .tag {
+  font-weight: 700;
+  color: var(--red);
+}
+
+.line.out .tag {
+  color: var(--ink);
+}
+
+.typed {
+  overflow-wrap: anywhere;
+}
+
+.result {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
+  font-size: 1.15rem;
+}
+
+.result .katex-display {
+  margin: 2px 0;
+  text-align: left;
+}
+
+.result .katex-display > .katex {
+  text-align: left;
+}
+
+.also {
+  font-family: var(--font-type);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+.also .tex {
+  font-size: 1.05rem;
+}
+
+.err {
+  font-family: var(--font-type);
+  color: var(--red);
+  line-height: var(--line);
+}
+
+.steps {
+  margin: 4px 0 0 calc(3.6em + 10px);
+  padding: 0 0 0 1.6em;
+  font-family: var(--font-type);
+  font-size: 0.9rem;
+  line-height: var(--line);
+  color: var(--ink-soft);
+}
+
+.steps li {
+  padding-left: 4px;
+}
+
+.steps li::marker {
+  color: var(--ink-faint);
+}
+
+.steps .tex {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  color: var(--ink);
+  padding: 2px 0 4px;
+  font-size: 1rem;
+}
+
+.roots {
+  margin: 4px 0 0 calc(3.6em + 10px);
+  border-collapse: collapse;
+  font-family: var(--font-type);
+  font-size: 0.88rem;
+}
+
+.roots td {
+  padding: 2px 14px 2px 0;
+  vertical-align: baseline;
+}
+
+.ms {
+  font-family: var(--font-type);
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  margin: 2px 0 0 calc(3.6em + 10px);
+}
+
+@media (max-width: 560px) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .prompt {
+    grid-column: 1 / -1;
+    padding-top: 0;
+  }
+  .line {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .steps,
+  .roots,
+  .ms {
+    margin-left: 0;
+  }
+}
+
+/* ----------------------------------------------------------------------------------------------------- bands */
+
+.band {
+  padding-top: 56px;
+  padding-bottom: 56px;
+  border-top: 1px solid var(--rule);
+}
+
+.split {
+  display: grid;
+  gap: 32px;
+}
+
+@media (min-width: 960px) {
+  .split {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 52px;
+    align-items: start;
+  }
+}
+
+.prose {
+  max-width: 36rem;
+}
+
+.prose.wide {
+  max-width: 46rem;
+}
+
+.prose p,
+.methods p {
+  margin: 0 0 14px;
+}
+
+.note {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.mu-key {
+  margin: 18px 0;
+  display: grid;
+  gap: 4px;
+}
+
+.mu-key div {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.mu-key dt {
+  font-family: var(--font-type);
+  font-weight: 700;
+}
+
+.mu-key dd {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.panel {
+  display: grid;
+  gap: 18px;
+}
+
+.tree-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  font-family: var(--font-type);
+  font-size: 0.95rem;
+}
+
+.trees {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 560px) {
+  .trees {
+    grid-template-columns: 1fr;
+  }
+}
+
+.trees figure {
+  margin: 0;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 10px;
+}
+
+.trees figcaption {
+  font-family: var(--font-type);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mu {
+  color: var(--ink);
+}
+
+.tree {
+  display: block;
+  width: 100%;
+  height: 230px;
+  font-family: var(--font-type);
+}
+
+.tree .edge {
+  stroke: var(--ink-faint);
+  stroke-width: 1;
+  fill: none;
+}
+
+.tree text {
+  font-size: 13px;
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.tree .node-op text {
+  font-weight: 700;
+}
+
+.tree .node-num text {
+  fill: var(--ink-soft);
+}
+
+.tree .node-fn text {
+  font-style: italic;
+}
+
+.tree circle {
+  fill: var(--paper);
+  stroke: var(--ink-soft);
+  stroke-width: 1;
+}
+
+.tree .node-op circle {
+  fill: var(--bar);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table.printout {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: var(--font-type);
+  font-size: 0.9rem;
+  background: var(--paper);
+}
+
+table.printout caption {
+  text-align: left;
+  font-family: var(--font-type);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  padding-bottom: 6px;
+}
+
+table.printout th,
+table.printout td {
+  padding: 0 10px;
+  height: var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+table.printout th:first-child,
+table.printout td:first-child {
+  text-align: left;
+}
+
+table.printout thead th {
+  font-weight: 700;
+  border-bottom: 1px solid var(--ink-soft);
+}
+
+/* every third row green, like the paper */
+table.printout tbody tr:nth-child(6n + 1),
+table.printout tbody tr:nth-child(6n + 2),
+table.printout tbody tr:nth-child(6n + 3) {
+  background: var(--bar);
+}
+
+.rewrites td:first-child {
+  white-space: normal;
+  min-width: 14rem;
+  font-family: var(--font-text);
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+.rewrites .rule {
+  font-family: var(--font-type);
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+  display: block;
+}
+
+.drop {
+  color: var(--red);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.oracle td.zero {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.methods {
+  display: grid;
+  gap: 32px 48px;
+}
+
+@media (min-width: 900px) {
+  .methods {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.methods article {
+  max-width: 34rem;
+}
+
+.example {
+  display: inline-block;
+  margin: 0 8px 8px 0;
+  font-weight: 400;
+  border-width: 1px;
+  text-align: left;
+}
+
+.chart-figure {
+  margin: 10px 0 0;
+}
+
+canvas.chart {
+  width: 100%;
+  height: 240px;
+  display: block;
+}
+
+.chart-figure figcaption {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.footer {
+  padding-top: 32px;
+  padding-bottom: 56px;
+  border-top: 1px solid var(--rule);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.footer p {
+  max-width: 48rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session {
+    scroll-behavior: auto;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.oracle td:first-child {
+  white-space: normal;
+  min-width: 11rem;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.oracle th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+
+#oracle-note {
+  max-width: 48rem;
+}

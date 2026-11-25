@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Computer Algebra System</title>
+    <meta
+      name="description"
+      content="A computer algebra system written from scratch in Python and running in your browser: canonical expression trees with a proven-terminating simplifier, derivatives, factoring over Q, rational-function integration, exact roots up to degree four, Taylor series and Gröbner bases, each with its steps, and checked against SymPy on thousands of random inputs."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 26 projects</a>
+      <span>Project 10: symbolic computation, abstract algebra, logic</span>
+    </header>
+
+    <main>
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="hero-text">
+          <h1 id="title">A computer algebra system</h1>
+          <p class="lede">
+            Type an expression and the engine differentiates, integrates, factors, solves or expands it, and prints
+            every step. It is written from scratch in Python with exact rational arithmetic, and it is running in this
+            tab.
+          </p>
+          <p class="runtime" id="runtime" role="status">Starting Python…</p>
+        </div>
+
+        <div class="sheet" id="sheet">
+          <form class="console" id="console" autocomplete="off">
+            <fieldset class="keys" id="ops">
+              <legend>Operation</legend>
+              <label><input type="radio" name="op" value="simplify" />Simplify</label>
+              <label><input type="radio" name="op" value="diff" />Differentiate</label>
+              <label><input type="radio" name="op" value="integrate" checked />Integrate</label>
+              <label><input type="radio" name="op" value="factor" />Factor</label>
+              <label><input type="radio" name="op" value="solve" />Solve</label>
+              <label><input type="radio" name="op" value="series" />Taylor series</label>
+              <label><input type="radio" name="op" value="apart" />Partial fractions</label>
+              <label><input type="radio" name="op" value="gcd" />GCD</label>
+              <label><input type="radio" name="op" value="system" />System</label>
+            </fieldset>
+
+            <div class="entry">
+              <label class="prompt" for="a" id="prompt">(c1)</label>
+              <div class="fields">
+                <input id="a" name="a" class="type-in" spellcheck="false" aria-describedby="hint" />
+                <textarea id="sys" class="type-in" rows="3" spellcheck="false" hidden aria-describedby="hint"></textarea>
+                <div class="extra" id="extra-b" hidden>
+                  <label for="b">and</label>
+                  <input id="b" class="type-in" spellcheck="false" />
+                </div>
+                <div class="extra" id="extra-series" hidden>
+                  <label for="point">about</label>
+                  <input id="point" class="type-in short" value="0" spellcheck="false" />
+                  <label for="order">to order</label>
+                  <input id="order" class="type-in short" type="number" min="1" max="14" value="7" />
+                </div>
+                <div class="extra" id="extra-var">
+                  <label for="var">in</label>
+                  <input id="var" class="type-in short" placeholder="x" spellcheck="false" />
+                </div>
+              </div>
+              <button type="submit" class="run" id="run" disabled>Run</button>
+            </div>
+            <p class="hint" id="hint"></p>
+            <p class="try" id="try"></p>
+          </form>
+
+          <ol class="session" id="session" aria-live="polite" aria-label="Session"></ol>
+        </div>
+      </section>
+
+      <section class="band wrap" aria-labelledby="stop-title">
+        <div class="split">
+          <div class="prose">
+            <h2 id="stop-title">Why the simplifier always stops</h2>
+            <p>
+              Every answer above is put in a canonical form: sums and products are flattened and sorted, like terms
+              and equal bases are combined, numbers are folded. Two expressions that differ only in order and grouping
+              end up as the same tree, which is what makes equality checks reliable.
+            </p>
+            <p>
+              A rewrite system like this can loop forever if one rule undoes another. To rule that out, each term gets
+              a measure μ, a list of six counts compared like words in a dictionary, and every rule is checked to make
+              μ smaller. Lists of natural numbers can't shrink forever in that order, so the rewriting has to end.
+            </p>
+            <dl class="mu-key" id="mu-key">
+              <div><dt>W</dt><dd>2 for every variable, constant and function</dd></div>
+              <div><dt>F</dt><dd>powers with a fractional or symbolic exponent</dd></div>
+              <div><dt>M</dt><dd>product nodes</dd></div>
+              <div><dt>E</dt><dd>product nodes inside the base of an integer power</dd></div>
+              <div><dt>N</dt><dd>all nodes</dd></div>
+              <div><dt>X</dt><dd>the size of the numbers, |p| + q for each p/q</dd></div>
+            </dl>
+            <p class="note">
+              The tests canonicalize thousands of random expressions with this check switched on: any rule that failed
+              to lower μ would stop the test.
+            </p>
+          </div>
+
+          <div class="panel">
+            <form class="tree-form" id="tree-form" autocomplete="off">
+              <label for="tree-in">Expression</label>
+              <input id="tree-in" class="type-in" value="2x + 3x + (x^2)^3 + (x y)^2/x" spellcheck="false" />
+              <button type="submit" id="tree-run" disabled>Rewrite</button>
+            </form>
+            <div class="trees">
+              <figure>
+                <figcaption>As typed <span class="mu" id="mu-raw"></span></figcaption>
+                <svg id="tree-raw" class="tree" role="img" aria-label="Expression tree as typed"></svg>
+              </figure>
+              <figure>
+                <figcaption>Canonical <span class="mu" id="mu-canon"></span></figcaption>
+                <svg id="tree-canon" class="tree" role="img" aria-label="Canonical expression tree"></svg>
+              </figure>
+            </div>
+            <div class="table-wrap">
+              <table class="printout rewrites" id="rewrites">
+                <caption>Each rule, and the component of μ that went down</caption>
+                <thead>
+                  <tr><th scope="col">Rewrite</th><th scope="col">μ before</th><th scope="col">μ after</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band wrap" aria-labelledby="oracle-title">
+        <div class="prose wide">
+          <h2 id="oracle-title">Checked against SymPy</h2>
+          <p>
+            SymPy is used only as a referee. A script generates random inputs for every operation, runs this engine
+            and SymPy on each, and compares the answers. Equal means SymPy can prove the difference is zero; where its
+            simplifier gives up, the two are compared at random complex points instead. A mismatch would be a bug.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="printout oracle" id="oracle">
+            <thead>
+              <tr>
+                <th scope="col">Operation</th>
+                <th scope="col">Cases</th>
+                <th scope="col">Proved equal</th>
+                <th scope="col">Equal at points</th>
+                <th scope="col">Mismatch</th>
+                <th scope="col">SymPy wrong</th>
+                <th scope="col">Outside domain</th>
+                <th scope="col">This engine</th>
+                <th scope="col">SymPy</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="note" id="oracle-note"></p>
+      </section>
+
+      <section class="band wrap" aria-labelledby="methods-title">
+        <h2 id="methods-title">How the hard parts work</h2>
+        <div class="methods">
+          <article>
+            <h3>Integrating rational functions</h3>
+            <p>
+              Hermite reduction peels off the rational part of the answer using only gcds, leaving a fraction with a
+              square-free denominator D. The Rothstein–Trager resultant R(t) = res(D, A − t·D′) then has the
+              coefficients of the logarithms as its roots, so every rational root c gives a term
+              c·log gcd(A − c·D′, D) without factoring D at all. What's left becomes arctangents, or a sum over the
+              roots of an irreducible factor.
+            </p>
+            <button type="button" class="example" data-op="integrate" data-a="(x^4+1)/(x^3-x)">Run ∫ (x⁴+1)/(x³−x)</button>
+            <button type="button" class="example" data-op="integrate" data-a="(2x+3)/((x-1)^2(x^2+1))">Run ∫ (2x+3)/((x−1)²(x²+1))</button>
+          </article>
+          <article>
+            <h3>Factoring over ℚ</h3>
+            <p>
+              Factor modulo a small prime p (distinct-degree, then Cantor–Zassenhaus splitting), lift the factors to a
+              modulus bigger than twice the Mignotte bound with Hensel's lemma, then try products of lifted factors
+              until each true factor divides out. The older Kronecker method is kept as an independent check; it is
+              exact but its search grows exponentially.
+            </p>
+            <figure class="chart-figure">
+              <canvas id="fac-chart" class="chart" role="img" aria-label="Factoring time against degree"></canvas>
+              <figcaption id="fac-cap">Seconds to factor a product of two irreducible polynomials.</figcaption>
+            </figure>
+          </article>
+          <article>
+            <h3>Polynomial systems</h3>
+            <p>
+              Buchberger's algorithm adds reduced S-polynomials until every pair reduces to zero, skipping pairs by the
+              product and chain criteria. In lexicographic order the reduced basis is triangular, so the last
+              polynomial has one variable: solve it exactly and substitute upward. The basis is unique, so it can be
+              compared with SymPy's term for term.
+            </p>
+            <button type="button" class="example" data-op="system" data-a="x + y + z = 6&#10;xy + yz + zx = 11&#10;xyz = 6">Run x+y+z=6, xy+yz+zx=11, xyz=6</button>
+            <button type="button" class="example" data-op="system" data-a="x^2 + y^2 = 4&#10;xy = 1">Run x²+y²=4, xy=1</button>
+          </article>
+          <article>
+            <h3>Cubics and quartics</h3>
+            <p>
+              After factoring over ℚ, a cubic factor goes to Cardano's formula and a quartic to Ferrari's resolvent
+              cubic. With three real roots a cubic can't avoid complex cube roots (the casus irreducibilis), so the
+              exact answers pass through i even when every root is real. Each root is checked numerically.
+            </p>
+            <button type="button" class="example" data-op="solve" data-a="x^3 - 3x + 1 = 0">Run x³ − 3x + 1 = 0</button>
+            <button type="button" class="example" data-op="solve" data-a="x^4 + x + 1 = 0">Run x⁴ + x + 1 = 0</button>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer wrap">
+      <p id="foot">
+        Engine: canonical trees, differentiation, polynomial arithmetic over ℚ, Berlekamp–Zassenhaus factoring,
+        Hermite reduction and Rothstein–Trager, power series, Cardano and Ferrari, Buchberger. Pure Python, no
+        dependencies; SymPy is used only by the tests.
+      </p>
+    </footer>
+  </body>
+</html>

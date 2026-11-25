@@ -1,0 +1,424 @@
+{
+ "differential": {
+  "canonicalize": {
+   "cases": 1000,
+   "root_sums": 0,
+   "exact": 983,
+   "numeric": 0,
+   "mismatch": 0,
+   "skipped": 17,
+   "sympy wrong": 0,
+   "branch cut": 0,
+   "ours_s": 0.039,
+   "sympy_s": 1.262,
+   "examples": [],
+   "sympy_wrong_cases": []
+  },
+  "expand (polynomials)": {
+   "cases": 1000,
+   "root_sums": 0,
+   "exact": 975,
+   "numeric": 0,
+   "mismatch": 0,
+   "skipped": 25,
+   "sympy wrong": 0,
+   "branch cut": 0,
+   "ours_s": 0.354,
+   "sympy_s": 0.642,
+   "examples": [],
+   "sympy_wrong_cases": []
+  },
+  "differentiate": {
+   "cases": 1000,
+   "root_sums": 0,
+   "exact": 1000,
+   "numeric": 0,
+   "mismatch": 0,
+   "skipped": 0,
+   "sympy wrong": 0,
+   "branch cut": 0,
+   "ours_s": 0.078,
+   "sympy_s": 0.539,
+   "examples": [],
+   "sympy_wrong_cases": []
+  },
+  "polynomial gcd": {
+   "cases": 1000,
+   "root_sums": 0,
+   "exact": 1000,
+   "numeric": 0,
+   "mismatch": 0,
+   "skipped": 0,
+   "sympy wrong": 0,
+   "branch cut": 0,
+   "ours_s": 0.065,
+   "sympy_s": 0.307,
+   "examples": [],
+   "sympy_wrong_cases": []
+  },
+  "factor over Q": {
+   "cases": 1000,
+   "root_sums": 0,
+   "exact": 1000,
+   "numeric": 0,
+   "mismatch": 0,
+   "skipped": 0,
+   "sympy wrong": 0,
+   "branch cut": 0,
+   "ours_s": 1.343,
+   "sympy_s": 2.641,
+   "examples": [],
+   "sympy_wrong_cases": []
+  },
+  "partial fractions": {
+   "cases": 1000,
+   "root_sums": 0,
+   "exact": 1000,
+   "numeric": 0,
+   "mismatch": 0,
+   "skipped": 0,
+   "sympy wrong": 0,
+   "branch cut": 0,
+   "ours_s": 3.239,
+   "sympy_s": 16.692,
+   "examples": [],
+   "sympy_wrong_cases": []
+  },
+  "integrate rational": {
+   "cases": 1000,
+   "root_sums": 403,
+   "exact": 1000,
+   "numeric": 0,
+   "mismatch": 0,
+   "skipped": 0,
+   "sympy wrong": 0,
+   "branch cut": 0,
+   "ours_s": 6.382,
+   "sympy_s": 0.0,
+   "examples": [],
+   "sympy_wrong_cases": []
+  },
+  "vs sympy.integrate": {
+   "cases": 200,
+   "root_sums": 0,
+   "exact": 143,
+   "numeric": 9,
+   "mismatch": 0,
+   "skipped": 42,
+   "sympy wrong": 6,
+   "branch cut": 0,
+   "ours_s": 1.082,
+   "sympy_s": 154.858,
+   "examples": [],
+   "sympy_wrong_cases": [
+    "(x^4 - 6*x^3 - x^2 + 6*x + 6)/(x^6 - 6*x^5 + 17*x^4 - 20*x^3 + 4*x^2 + 16*x + 4)",
+    "(6*x^3 - 4*x^2 - x - 1)/(-4*x^3 - x^2 - 2*x + 1)",
+    "-2/(-64*x^9 + 192*x^8 - 288*x^7 + 304*x^6 - 240*x^5 + 144*x^4 - 68*x^3 + 24*x^2 - 6*x + 1)",
+    "(5*x^4 + x^3 - 5*x^2 - x)/(-x^9 - 3*x^8 + 14*x^6 + 18*x^5 - 12*x^4 - 44*x^3 - 18*x^2 + 27*x + 27)",
+    "(5*x^5 + 5*x^4 + 6*x^3 - 3*x^2 + 6*x)/(x^6 - 4*x^5 + 10*x^4 - 10*x^3 + 5*x^2 + 6*x + 1)",
+    "(-5*x^2 + 5)/(4*x^6 - 8*x^5 + 20*x^4 - 4*x^3 + 4*x^2 + 24*x + 9)"
+   ]
+  },
+  "solve deg <= 4": {
+   "cases": 1000,
+   "root_sums": 0,
+   "exact": 865,
+   "numeric": 135,
+   "mismatch": 0,
+   "skipped": 0,
+   "sympy wrong": 0,
+   "branch cut": 0,
+   "ours_s": 1.573,
+   "sympy_s": 0.863,
+   "examples": [],
+   "sympy_wrong_cases": []
+  },
+  "taylor series": {
+   "cases": 1000,
+   "root_sums": 0,
+   "exact": 808,
+   "numeric": 1,
+   "mismatch": 0,
+   "skipped": 190,
+   "sympy wrong": 0,
+   "branch cut": 1,
+   "ours_s": 0.294,
+   "sympy_s": 3.108,
+   "examples": [],
+   "sympy_wrong_cases": []
+  },
+  "groebner lex": {
+   "cases": 250,
+   "root_sums": 0,
+   "exact": 249,
+   "numeric": 0,
+   "mismatch": 0,
+   "skipped": 1,
+   "sympy wrong": 0,
+   "branch cut": 0,
+   "ours_s": 1.521,
+   "sympy_s": 1.22,
+   "examples": [],
+   "sympy_wrong_cases": []
+  },
+  "groebner grevlex": {
+   "cases": 250,
+   "root_sums": 0,
+   "exact": 250,
+   "numeric": 0,
+   "mismatch": 0,
+   "skipped": 0,
+   "sympy wrong": 0,
+   "branch cut": 0,
+   "ours_s": 0.73,
+   "sympy_s": 0.299,
+   "examples": [],
+   "sympy_wrong_cases": []
+  },
+  "_seconds": 2458.8
+ },
+ "factoring": [
+  {
+   "degree": 2,
+   "zassenhaus": 0.00024908315390348434,
+   "kronecker": 0.00010708346962928772,
+   "sympy": 0.000224958173930645
+  },
+  {
+   "degree": 4,
+   "zassenhaus": 0.00042608287185430527,
+   "kronecker": 0.00609737541526556,
+   "sympy": 0.0005981242284178734
+  },
+  {
+   "degree": 6,
+   "zassenhaus": 0.0006063338369131088,
+   "kronecker": 0.0800672909244895,
+   "sympy": 0.0007365411147475243
+  },
+  {
+   "degree": 8,
+   "zassenhaus": 0.001244167797267437,
+   "kronecker": 22.666246541775763,
+   "sympy": 0.0010171253234148026
+  },
+  {
+   "degree": 10,
+   "zassenhaus": 0.0014233747497200966,
+   "kronecker": null,
+   "sympy": 0.0015476671978831291
+  },
+  {
+   "degree": 12,
+   "zassenhaus": 0.003229415975511074,
+   "kronecker": null,
+   "sympy": 0.0018400000408291817
+  },
+  {
+   "degree": 16,
+   "zassenhaus": 0.004888624884188175,
+   "kronecker": null,
+   "sympy": 0.0028007496148347855
+  },
+  {
+   "degree": 20,
+   "zassenhaus": 0.009259416721761227,
+   "kronecker": null,
+   "sympy": 0.0036083748564124107
+  },
+  {
+   "degree": 24,
+   "zassenhaus": 0.014211458154022694,
+   "kronecker": null,
+   "sympy": 0.004272750578820705
+  },
+  {
+   "degree": 32,
+   "zassenhaus": 0.04466850031167269,
+   "kronecker": null,
+   "sympy": 0.008022500202059746
+  }
+ ],
+ "groebner": [
+  {
+   "system": "circle \u2229 line",
+   "lex": {
+    "ours_s": 0.00015616603195667267,
+    "sympy_s": 0.00015445798635482788,
+    "size": 2,
+    "same": true,
+    "pairs": 1,
+    "skipped_coprime": 2,
+    "skipped_chain": 0,
+    "reductions": 1,
+    "zero": 0
+   },
+   "grevlex": {
+    "ours_s": 0.00017083343118429184,
+    "sympy_s": 0.00017237477004528046,
+    "size": 2,
+    "same": true,
+    "pairs": 1,
+    "skipped_coprime": 2,
+    "skipped_chain": 0,
+    "reductions": 1,
+    "zero": 0
+   }
+  },
+  {
+   "system": "cyclic-3",
+   "lex": {
+    "ours_s": 0.0003258753567934036,
+    "sympy_s": 0.00020766723901033401,
+    "size": 3,
+    "same": true,
+    "pairs": 2,
+    "skipped_coprime": 4,
+    "skipped_chain": 4,
+    "reductions": 2,
+    "zero": 0
+   },
+   "grevlex": {
+    "ours_s": 0.00042858347296714783,
+    "sympy_s": 0.0002688327804207802,
+    "size": 3,
+    "same": true,
+    "pairs": 2,
+    "skipped_coprime": 4,
+    "skipped_chain": 4,
+    "reductions": 2,
+    "zero": 0
+   }
+  },
+  {
+   "system": "cyclic-4",
+   "lex": {
+    "ours_s": 0.0021796254441142082,
+    "sympy_s": 0.0011299168691039085,
+    "size": 6,
+    "same": true,
+    "pairs": 14,
+    "skipped_coprime": 11,
+    "skipped_chain": 30,
+    "reductions": 33,
+    "zero": 7
+   },
+   "grevlex": {
+    "ours_s": 0.0034298747777938843,
+    "sympy_s": 0.001459791325032711,
+    "size": 7,
+    "same": true,
+    "pairs": 11,
+    "skipped_coprime": 10,
+    "skipped_chain": 24,
+    "reductions": 27,
+    "zero": 5
+   }
+  },
+  {
+   "system": "katsura-3",
+   "lex": {
+    "ours_s": 0.0009349584579467773,
+    "sympy_s": 0.0003870846703648567,
+    "size": 3,
+    "same": true,
+    "pairs": 6,
+    "skipped_coprime": 11,
+    "skipped_chain": 4,
+    "reductions": 18,
+    "zero": 2
+   },
+   "grevlex": {
+    "ours_s": 0.0010587088763713837,
+    "sympy_s": 0.0005646245554089546,
+    "size": 4,
+    "same": true,
+    "pairs": 4,
+    "skipped_coprime": 8,
+    "skipped_chain": 3,
+    "reductions": 11,
+    "zero": 1
+   }
+  },
+  {
+   "system": "twisted cubic",
+   "lex": {
+    "ours_s": 0.0003392081707715988,
+    "sympy_s": 0.00020833313465118408,
+    "size": 4,
+    "same": true,
+    "pairs": 5,
+    "skipped_coprime": 3,
+    "skipped_chain": 2,
+    "reductions": 2,
+    "zero": 2
+   },
+   "grevlex": {
+    "ours_s": 0.0002955412492156029,
+    "sympy_s": 0.00020412541925907135,
+    "size": 3,
+    "same": true,
+    "pairs": 3,
+    "skipped_coprime": 2,
+    "skipped_chain": 1,
+    "reductions": 1,
+    "zero": 1
+   }
+  }
+ ],
+ "termination": {
+  "expressions": 3000,
+  "rewrites": 10064,
+  "by_component": {
+   "W": 3126,
+   "F": 80,
+   "M": 1262,
+   "E": 388,
+   "N": 5208,
+   "X": 0
+  },
+  "by_rule": {
+   "add": {
+    "W": 1477,
+    "F": 0,
+    "M": 0,
+    "E": 0,
+    "N": 3428,
+    "X": 0
+   },
+   "pow": {
+    "W": 44,
+    "F": 80,
+    "M": 8,
+    "E": 388,
+    "N": 1427,
+    "X": 0
+   },
+   "mul": {
+    "W": 1167,
+    "F": 0,
+    "M": 1199,
+    "E": 0,
+    "N": 353,
+    "X": 0
+   },
+   "mul-zero": {
+    "W": 351,
+    "F": 0,
+    "M": 55,
+    "E": 0,
+    "N": 0,
+    "X": 0
+   },
+   "fn": {
+    "W": 87,
+    "F": 0,
+    "M": 0,
+    "E": 0,
+    "N": 0,
+    "X": 0
+   }
+  }
+ },
+ "tests": "51 passed in 3.50s"
+}

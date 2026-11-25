@@ -1,0 +1,20 @@
+Factoring
+  degree  2: Zassenhaus 0.0002s  Kronecker 0.0001  SymPy 0.0002s
+  degree  4: Zassenhaus 0.0004s  Kronecker 0.0061  SymPy 0.0006s
+  degree  6: Zassenhaus 0.0006s  Kronecker 0.0801  SymPy 0.0007s
+  degree  8: Zassenhaus 0.0012s  Kronecker 22.6662  SymPy 0.0010s
+  degree 10: Zassenhaus 0.0014s  Kronecker None  SymPy 0.0015s
+  degree 12: Zassenhaus 0.0032s  Kronecker None  SymPy 0.0018s
+  degree 16: Zassenhaus 0.0049s  Kronecker None  SymPy 0.0028s
+  degree 20: Zassenhaus 0.0093s  Kronecker None  SymPy 0.0036s
+  degree 24: Zassenhaus 0.0142s  Kronecker None  SymPy 0.0043s
+  degree 32: Zassenhaus 0.0447s  Kronecker None  SymPy 0.0080s
+Gröbner bases
+  circle ∩ line  lex 0.0002s (2 polys, same=True)  grevlex 0.0002s
+  cyclic-3       lex 0.0003s (3 polys, same=True)  grevlex 0.0004s
+  cyclic-4       lex 0.0022s (6 polys, same=True)  grevlex 0.0034s
+  katsura-3      lex 0.0009s (3 polys, same=True)  grevlex 0.0011s
+  twisted cubic  lex 0.0003s (4 polys, same=True)  grevlex 0.0003s
+Termination
+  10064 rewrites, all lowered μ; deciding component: {'W': 3126, 'F': 80, 'M': 1262, 'E': 388, 'N': 5208, 'X': 0}
+tests: 51 passed in 3.50s
