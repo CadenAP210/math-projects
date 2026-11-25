@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LP Solver Atlas</title>
+    <meta
+      name="description"
+      content="Simplex and interior-point solvers for linear programs, written from scratch and running in your browser, with every answer checked by its duality certificate: Stigler's diet, the Klee–Minty cube, optimal transport between handwritten digits and a support vector machine."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,700;1,6..96,400;1,6..96,500&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 26 projects</a>
+      <span>Project 15: linear algebra, convex analysis, optimization</span>
+    </header>
+
+    <main>
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="hero-text">
+          <h1 id="title">Two ways across a polytope</h1>
+          <p class="lede">
+            A linear program asks for the best corner of a many-sided solid. The simplex method walks the edges from
+            corner to corner. The interior-point method cuts through the middle along the central path. I wrote both from scratch. They run in this tab, and the page shows an answer only after its dual certificate checks out.
+          </p>
+          <p class="runtime" id="runtime" role="status">Starting Python…</p>
+
+          <fieldset class="specimens" id="specimens">
+            <legend>Specimen</legend>
+            <label><input type="radio" name="spec" value="crystal" checked /><span>Fig. 1</span> Crystal, 26 faces</label>
+            <label><input type="radio" name="spec" value="klee-minty" /><span>Fig. 2</span> Klee–Minty cube</label>
+            <label><input type="radio" name="spec" value="workshop" /><span>Fig. 3</span> Furniture workshop</label>
+          </fieldset>
+
+          <div class="controls">
+            <label for="rule">Simplex pivot rule</label>
+            <select id="rule">
+              <option value="dantzig">Largest coefficient (Dantzig)</option>
+              <option value="bland">Lowest index (Bland)</option>
+              <option value="steepest">Steepest edge</option>
+            </select>
+            <div class="buttons">
+              <button type="button" id="play" class="primary" disabled>Run both methods</button>
+              <button type="button" id="tilt" disabled>New objective</button>
+            </div>
+          </div>
+        </div>
+
+        <figure class="plate" id="plate">
+          <canvas id="crystal" class="crystal" role="img" aria-label="The feasible region drawn as a crystal, with the simplex path along its edges and the interior-point path through it"></canvas>
+          <div class="face-tip" id="face-tip" hidden></div>
+          <figcaption>
+            <span class="fig" id="fig-no">Fig. 1.</span> <span id="fig-title">Crystal habit, 26 faces.</span>
+            <span id="fig-note"></span>
+            Drag to turn it. The arrow is the objective.
+          </figcaption>
+          <dl class="legend" id="readout">
+            <div class="simplex">
+              <dt>Simplex, along the edges</dt>
+              <dd id="read-simplex">—</dd>
+            </div>
+            <div class="ipm">
+              <dt>Interior point, through the middle</dt>
+              <dd id="read-ipm">—</dd>
+            </div>
+          </dl>
+          <ol class="pivots" id="pivot-list" aria-label="Simplex pivots"></ol>
+        </figure>
+      </section>
+
+      <section class="band wrap" aria-labelledby="diet-title">
+        <div class="split">
+          <div class="prose">
+            <h2 id="diet-title">The cheapest diet of 1939, proved cheapest</h2>
+            <p>
+              In 1945 George Stigler asked how little a person could spend on food in a year and still get enough of
+              nine nutrients, choosing among 77 foods at 1939 prices. That is a linear program: one variable per
+              food (dollars spent on it each day), one row per nutrient.
+            </p>
+            <p>
+              The simplex method below works in exact fractions, so its certificate is checked with equality rather
+              than tolerance. The dual prices say what each nutrient is worth at the margin. A price of zero means
+              the diet already has more of that nutrient than it needs.
+            </p>
+            <p class="note">Remove a food to see the next-cheapest diet, and what the restriction costs.</p>
+          </div>
+          <div class="panel">
+            <div class="ticket" id="diet-ticket">
+              <p class="big"><span id="diet-cost">—</span><small> a year</small></p>
+              <p class="sub" id="diet-sub"></p>
+              <table class="ledger" id="diet-foods">
+                <caption>What to buy</caption>
+                <thead><tr><th scope="col">Food</th><th scope="col" class="num">Per year</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
+                <tbody></tbody>
+              </table>
+              <p class="removed" id="diet-removed"></p>
+            </div>
+            <div class="table-wrap flush">
+            <table class="ledger" id="diet-nutrients">
+              <caption>What each nutrient is worth</caption>
+              <thead><tr><th scope="col">Nutrient</th><th scope="col" class="num">Needed</th><th scope="col" class="num">Supplied</th><th scope="col" class="num">Dual price</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            </div>
+          </div>
+        </div>
+        <div class="certificate" id="diet-cert" aria-live="polite"></div>
+      </section>
+
+      <section class="band wrap" aria-labelledby="gap-title">
+        <div class="split reverse">
+          <div class="prose">
+            <h2 id="gap-title">The gap closing</h2>
+            <p>
+              The interior-point method keeps a primal guess x and a dual guess y at once, both strictly inside their
+              regions. By weak duality the true optimum is trapped between cᵀx and bᵀy, and every iteration squeezes
+              the gap. Mehrotra's predictor–corrector picks how hard to squeeze: one Newton step to see how far it
+              could get, then a second, centred and corrected, with the same Cholesky factorization.
+            </p>
+            <p class="note" id="gap-note"></p>
+          </div>
+          <div class="panel">
+            <canvas id="gap-chart" class="chart" role="img" aria-label="Duality gap and residuals against iteration, on a log scale"></canvas>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="ledger iterations" id="gap-table">
+            <caption>Stigler's diet, iteration by iteration</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="num">Iteration</th>
+                <th scope="col" class="num">Primal cost cᵀx</th>
+                <th scope="col" class="num">Dual value bᵀy</th>
+                <th scope="col" class="num">Relative gap</th>
+                <th scope="col" class="num">‖Ax − b‖</th>
+                <th scope="col" class="num">‖Aᵀy + s − c‖</th>
+                <th scope="col" class="num">μ</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="band wrap" aria-labelledby="own-title">
+        <h2 id="own-title">Bring your own problem</h2>
+        <div class="workbench">
+          <form class="editor" id="editor" autocomplete="off">
+            <label for="lp-text">Write it as you would on paper. Variables are ≥ 0 unless you say otherwise.</label>
+            <textarea id="lp-text" rows="10" spellcheck="false"></textarea>
+            <div class="presets" id="presets" role="group" aria-label="Examples"></div>
+            <div class="row">
+              <label for="lp-rule">Pivot rule</label>
+              <select id="lp-rule">
+                <option value="bland">Lowest index (Bland)</option>
+                <option value="dantzig">Largest coefficient (Dantzig)</option>
+                <option value="steepest">Steepest edge</option>
+              </select>
+              <button type="submit" class="primary" id="lp-run" disabled>Solve and certify</button>
+            </div>
+            <p class="error" id="lp-error" role="alert"></p>
+          </form>
+          <div class="verdict" id="lp-out" aria-live="polite">
+            <p class="note">The answer and its proof appear here.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="band wrap" aria-labelledby="km-title">
+        <div class="split">
+          <div class="prose">
+            <h2 id="km-title">A cube with 2ⁿ corners, every one visited</h2>
+            <p>
+              Klee and Minty squashed an n-dimensional cube so that, starting from the origin, the largest-coefficient
+              rule improves the objective at every pivot and still passes through every one of the 2ⁿ corners. So
+              the simplex method is exponential in the worst case, although on ordinary problems it is fast. Steepest
+              edge goes straight to the answer here. The interior-point method needs only a few more iterations each time n doubles.
+            </p>
+            <div class="row">
+              <label for="km-n">n =</label>
+              <input id="km-n" type="range" min="2" max="12" value="5" />
+              <output id="km-n-out" for="km-n">5</output>
+            </div>
+            <p class="note" id="km-live"></p>
+          </div>
+          <div class="panel">
+            <canvas id="km-chart" class="chart" role="img" aria-label="Objective value after each pivot on the Klee–Minty cube"></canvas>
+            <canvas id="km-scale" class="chart short" role="img" aria-label="Pivots and iterations against dimension, log scale"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="band wrap" aria-labelledby="rand-title">
+        <div class="split reverse">
+          <div class="prose">
+            <h2 id="rand-title">On ordinary problems</h2>
+            <p id="rand-text">
+              Random feasible problems with m constraints and 2m variables, twenty seeds at each size, solved by every
+              method and by HiGHS (SciPy's solver) as a referee.
+            </p>
+          </div>
+          <div class="panel">
+            <canvas id="rand-chart" class="chart" role="img" aria-label="Pivots and iterations against problem size, log scale"></canvas>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="ledger" id="rand-table">
+            <thead>
+              <tr>
+                <th scope="col" class="num">m × n</th>
+                <th scope="col" class="num">Bland pivots</th>
+                <th scope="col" class="num">Dantzig pivots</th>
+                <th scope="col" class="num">Steepest-edge pivots</th>
+                <th scope="col" class="num">Interior-point iterations</th>
+                <th scope="col" class="num">Worst disagreement with HiGHS</th>
+                <th scope="col" class="num">Certified</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="band wrap" aria-labelledby="ot-title">
+        <h2 id="ot-title">Moving the ink of one digit into another</h2>
+        <div class="split">
+          <div class="prose">
+            <p>
+              Treat each handwritten digit as a pile of ink. The cheapest way to move one pile onto the other, paying
+              squared distance for every unit moved, is a linear program with one variable per pair of pixels: about
+              40,000 of them for two MNIST digits. Its normal equations have a closed form, so the interior-point
+              method never builds the constraint matrix.
+            </p>
+            <p>
+              The certificate is a pair of potentials, one image for each digit, with φᵢ + ψⱼ ≤ cost(i, j) for every
+              route. Ink only travels on routes where that bound is tight.
+            </p>
+            <div class="pickers">
+              <div>
+                <p class="pick-label" id="src-label">From</p>
+                <div class="digits" id="src-grid" role="radiogroup" aria-labelledby="src-label"></div>
+              </div>
+              <div>
+                <p class="pick-label" id="dst-label">To</p>
+                <div class="digits" id="dst-grid" role="radiogroup" aria-labelledby="dst-label"></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <canvas id="ot-canvas" class="ot" role="img" aria-label="The source digit morphing into the target along the optimal transport plan"></canvas>
+            <div class="row">
+              <label for="ot-t">How far the ink has moved, t</label>
+              <input id="ot-t" type="range" min="0" max="1" step="0.01" value="0.5" />
+              <output id="ot-t-out" for="ot-t">0.50</output>
+            </div>
+            <div class="potentials">
+              <figure><canvas id="phi" class="pot" role="img" aria-label="Dual potential on the source digit"></canvas><figcaption>φ on the source</figcaption></figure>
+              <figure><canvas id="psi" class="pot" role="img" aria-label="Dual potential on the target digit"></canvas><figcaption>ψ on the target</figcaption></figure>
+            </div>
+            <p class="note" id="ot-stats" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="certificate" id="ot-cert"></div>
+      </section>
+
+      <section class="band wrap" aria-labelledby="svm-title">
+        <h2 id="svm-title">The same solver, curved: a support vector machine</h2>
+        <div class="split reverse">
+          <div class="prose">
+            <p>
+              Add ½xᵀQx to the objective and the interior-point method solves quadratic programs with the same
+              Newton step; only the matrix in the normal equations changes. A soft-margin support vector machine is
+              such a program. Its solution weights a handful of training points, the support vectors, and the offset
+              of the boundary is the dual price of the constraint yᵀα = 0.
+            </p>
+            <p>Click to add a point. Hold Shift, or switch the colour below, for the other class.</p>
+            <div class="svm-controls">
+              <fieldset class="toggle" id="svm-class">
+                <legend>Next point</legend>
+                <label><input type="radio" name="cls" value="1" checked />Blue</label>
+                <label><input type="radio" name="cls" value="-1" />Red</label>
+              </fieldset>
+              <div class="row">
+                <label for="svm-kernel">Kernel</label>
+                <select id="svm-kernel">
+                  <option value="rbf">Gaussian</option>
+                  <option value="linear">Linear</option>
+                </select>
+              </div>
+              <div class="row">
+                <label for="svm-c">C</label>
+                <input id="svm-c" type="range" min="-2" max="3" step="0.1" value="1" />
+                <output id="svm-c-out" for="svm-c">10</output>
+              </div>
+              <div class="row" id="gamma-row">
+                <label for="svm-g">Sharpness γ</label>
+                <input id="svm-g" type="range" min="0" max="2.5" step="0.05" value="1.3" />
+                <output id="svm-g-out" for="svm-g">20</output>
+              </div>
+              <div class="buttons">
+                <button type="button" id="svm-reset">New points</button>
+                <button type="button" id="svm-clear">Clear</button>
+              </div>
+            </div>
+            <p class="note" id="svm-stats" aria-live="polite"></p>
+          </div>
+          <div class="panel">
+            <canvas id="svm-canvas" class="svm" role="img" aria-label="Training points, decision boundary, margins and support vectors"></canvas>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="ledger" id="svm-table">
+            <caption id="svm-caption">Against libsvm (scikit-learn's SVC) on the breast-cancer data</caption>
+            <thead>
+              <tr>
+                <th scope="col">Kernel, C</th>
+                <th scope="col" class="num">Iterations</th>
+                <th scope="col" class="num">Dual objective here</th>
+                <th scope="col" class="num">libsvm</th>
+                <th scope="col" class="num">Largest difference in f(x)</th>
+                <th scope="col" class="num">Test accuracy</th>
+                <th scope="col" class="num">Support vectors</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer wrap">
+      <p id="foot">
+        Tableau simplex in exact rational arithmetic, Mehrotra predictor–corrector with a blocked Cholesky
+        factorization, Farkas and ray certificates, a quadratic-programming extension. NumPy only; SciPy and
+        scikit-learn appear only in the tests, as referees.
+      </p>
+    </footer>
+  </body>
+</html>
