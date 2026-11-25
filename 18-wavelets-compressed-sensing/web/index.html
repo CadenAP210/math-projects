@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Single-Pixel Darkroom</title>
+    <meta
+      name="description"
+      content="Wavelet compression and compressed sensing written from scratch in Python and running in your browser: a simulated single-pixel camera rebuilds a picture from a quarter as many measurements as pixels by L1 minimization."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Epilogue:wght@500;700;800&family=Fragment+Mono&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 26 projects</a>
+      <span>Project 18: harmonic analysis, linear algebra, optimization</span>
+    </header>
+
+    <main>
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="hero-text">
+          <h1 id="title">A camera with one pixel</h1>
+          <p class="lede">
+            A single light sensor looks at the scene through a grid of tiny mirrors. Each exposure sets the mirrors
+            to one black-and-white pattern and records one number: how much light got through. This camera takes a
+            quarter as many exposures as the picture has pixels, then rebuilds the picture by finding the one with
+            the fewest large wavelet coefficients that agrees with every reading.
+          </p>
+          <p class="runtime" id="runtime" role="status">Starting Python…</p>
+        </div>
+
+        <div class="bench">
+          <form class="controls" id="camera-form" aria-label="Camera settings">
+            <fieldset class="chips">
+              <legend>Scene</legend>
+              <label><input type="radio" name="scene" value="dahlia" checked /><span>Dahlia</span></label>
+              <label><input type="radio" name="scene" value="pagoda" /><span>Pagoda</span></label>
+              <label><input type="radio" name="scene" value="shapes" /><span>Shapes</span></label>
+              <label><input type="radio" name="scene" value="digit" /><span>Digit</span></label>
+            </fieldset>
+            <div class="row">
+              <label for="percent">Exposures, as a share of the 16,384 pixels</label>
+              <input type="range" id="percent" min="3" max="60" step="1" value="25" />
+              <output for="percent" id="percent-out">25%</output>
+            </div>
+            <div class="row">
+              <label for="noise">Sensor noise</label>
+              <input type="range" id="noise" min="0" max="10" step="0.5" value="0" />
+              <output for="noise" id="noise-out">none</output>
+            </div>
+            <fieldset class="chips">
+              <legend>Which patterns</legend>
+              <label><input type="radio" name="strategy" value="multilevel" checked /><span>Mostly coarse</span></label>
+              <label><input type="radio" name="strategy" value="random" /><span>Fully random</span></label>
+            </fieldset>
+            <fieldset class="chips">
+              <legend>Solver</legend>
+              <label><input type="radio" name="solver" value="fista" checked /><span>FISTA</span></label>
+              <label><input type="radio" name="solver" value="ista" /><span>ISTA</span></label>
+            </fieldset>
+            <button type="button" id="develop" class="primary">Expose and develop</button>
+          </form>
+
+          <div class="prints">
+            <figure class="print">
+              <canvas id="hero-scene" width="128" height="128" aria-label="The scene"></canvas>
+              <figcaption><span class="frame">1</span> The scene, 128 × 128</figcaption>
+            </figure>
+            <figure class="print linear">
+              <canvas id="hero-linear" width="128" height="128" aria-label="Linear reconstruction"></canvas>
+              <figcaption><span class="frame">2</span> Linear, gaps set to zero <output id="linear-psnr" class="db">—</output></figcaption>
+            </figure>
+            <figure class="print l1">
+              <canvas id="hero-l1" width="128" height="128" aria-label="L1 reconstruction"></canvas>
+              <figcaption><span class="frame">3</span> L1 in wavelets <output id="l1-psnr" class="db">—</output></figcaption>
+            </figure>
+          </div>
+
+          <div class="strip-row">
+            <figure class="strip" aria-label="Some of the mirror patterns this camera showed">
+              <div class="film" id="film"></div>
+              <figcaption>Six of the <output id="m-out">4,096</output> mirror patterns</figcaption>
+            </figure>
+            <figure class="mask">
+              <canvas id="mask" width="128" height="128" aria-label="Which patterns were taken"></canvas>
+              <figcaption>Patterns taken, coarse at top left</figcaption>
+            </figure>
+            <div class="meter" aria-live="polite">
+              <p><span class="k">Iteration</span> <output id="iter">0</output></p>
+              <p><span class="k">Coefficients in use</span> <output id="nnz">—</output></p>
+              <canvas id="hero-trace" width="300" height="110" aria-label="PSNR against iteration"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap section" aria-labelledby="sparse-title">
+        <h2 id="sparse-title">Sparse in wavelets, not in pixels</h2>
+        <div class="two">
+          <div class="prose">
+            <p>
+              The trick only works because a photograph is nearly sparse once it is written in the right basis. In
+              pixels it isn't: brightness is spread over the whole frame. A wavelet transform splits the image into a
+              small blurred copy plus the detail needed to sharpen it, level by level, and in smooth regions that
+              detail is almost exactly zero. Keeping the largest 5% of the pagoda's coefficients still gives 24.7 dB.
+            </p>
+            <p>
+              The transform is orthonormal, so the energy of the coefficients equals the energy of the pixels, and the
+              squared error of a compressed picture is exactly the energy of the coefficients thrown away. Keeping the
+              largest ones is therefore the best any approximation in this basis can do.
+            </p>
+            <p class="hint">Click any coefficient in the pyramid to see the basis image it multiplies.</p>
+          </div>
+          <form class="controls" id="compress-form" aria-label="Compression settings">
+            <fieldset class="chips">
+              <legend>Picture</legend>
+              <label><input type="radio" name="cimg" value="pagoda" checked /><span>Pagoda</span></label>
+              <label><input type="radio" name="cimg" value="dahlia" /><span>Dahlia</span></label>
+              <label><input type="radio" name="cimg" value="shapes" /><span>Shapes</span></label>
+            </fieldset>
+            <fieldset class="chips">
+              <legend>Wavelet</legend>
+              <label><input type="radio" name="wavelet" value="haar" /><span>Haar</span></label>
+              <label><input type="radio" name="wavelet" value="d4" checked /><span>D4</span></label>
+              <label><input type="radio" name="wavelet" value="d6" /><span>D6</span></label>
+              <label><input type="radio" name="wavelet" value="d8" /><span>D8</span></label>
+            </fieldset>
+            <div class="row">
+              <label for="keep">Coefficients kept</label>
+              <input type="range" id="keep" min="0" max="1000" step="1" value="630" />
+              <output for="keep" id="keep-out">5%</output>
+            </div>
+          </form>
+        </div>
+
+        <div class="contact">
+          <figure class="print">
+            <canvas id="c-approx" width="256" height="256" aria-label="Compressed picture"></canvas>
+            <figcaption><span class="frame">4</span> Rebuilt from <output id="c-count">—</output> <output id="c-psnr" class="db">—</output></figcaption>
+          </figure>
+          <figure class="print">
+            <canvas id="c-pyramid" width="256" height="256" class="clickable" tabindex="0" aria-label="Wavelet coefficient pyramid; click a coefficient to see its basis image"></canvas>
+            <figcaption><span class="frame">5</span> Coefficients, kept ones lit</figcaption>
+          </figure>
+          <figure class="print">
+            <canvas id="c-basis" width="256" height="256" aria-label="Basis image of the selected coefficient"></canvas>
+            <figcaption><span class="frame">6</span> <output id="c-basis-label">Basis image: click the pyramid</output></figcaption>
+          </figure>
+          <figure class="print">
+            <canvas id="c-error" width="256" height="256" aria-label="Error of the compressed picture"></canvas>
+            <figcaption><span class="frame">7</span> What was lost, scaled up</figcaption>
+          </figure>
+        </div>
+
+        <div class="charts">
+          <figure class="chart">
+            <canvas id="c-hist" width="520" height="240" aria-label="Histogram of pixel values and wavelet details"></canvas>
+            <figcaption>
+              Pixel values spread across the whole range. Wavelet details pile up at zero (log scale).
+            </figcaption>
+          </figure>
+          <figure class="chart">
+            <canvas id="c-curve" width="520" height="240" aria-label="PSNR against coefficients kept"></canvas>
+            <figcaption>Quality against coefficients kept, for each wavelet. The dot is the setting above.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="wrap section" aria-labelledby="filters-title">
+        <h2 id="filters-title">Where the filters come from</h2>
+        <div class="two">
+          <div class="prose">
+            <p>
+              Each wavelet is fixed by a short filter. Daubechies asked for the shortest filter whose shifted copies
+              are orthonormal and whose detail filter gives exactly zero on any polynomial of degree below p. That
+              forces a zero of order p in the filter's frequency response at the highest frequency, and the rest
+              follows from factoring a polynomial: keep the roots inside the unit circle and multiply by (1 + z)<sup>p</sup>.
+              The code derives the taps that way, and for p = 2 it reproduces Daubechies' D4,
+              (1 + √3, 3 + √3, 3 − √3, 1 − √3) / 4√2, to 3 × 10<sup>−16</sup>.
+            </p>
+            <p>
+              More vanishing moments make the wavelet smoother, so smooth regions cost fewer coefficients. They also
+              make it longer, so every edge touches more of them. That is why Haar wins on the flat shapes picture, ties on the hard-edged pagoda and loses on the dahlia's smooth petals.
+            </p>
+          </div>
+          <figure class="chart">
+            <canvas id="w-shapes" width="520" height="260" aria-label="Scaling function and wavelet"></canvas>
+            <figcaption id="w-caption">The scaling function φ and wavelet ψ of the wavelet chosen above, drawn by running the inverse transform on a single coefficient.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="wrap section" aria-labelledby="phase-title">
+        <h2 id="phase-title">When the smallest L1 norm is the sparse answer</h2>
+        <div class="two">
+          <div class="prose">
+            <p>
+              Take a vector with k nonzero entries out of n, measure it m times with random Gaussian rows (each
+              column scaled to unit length), and ask for the vector with the smallest sum of absolute values that
+              matches the measurements. Counting nonzeros directly would mean searching every support; the L1 norm
+              is the closest convex function to that count, so the search becomes a convex problem. Least squares
+              picks the answer with the smallest sum of squares instead, which spreads energy over every entry and
+              is never sparse.
+            </p>
+            <p>
+              Whether L1 finds the exact vector depends almost only on two ratios: δ = m/n and ρ = k/m. Below a sharp
+              curve it succeeds nearly every time, above it nearly never. The grid shows 30 random problems with n =
+              200 at each point; the red curve is the limit computed by Donoho and Tanner for large n.
+            </p>
+            <p class="hint">Click a square to solve 20 problems there, live.</p>
+          </div>
+          <figure class="chart">
+            <canvas id="phase" width="520" height="440" class="clickable" tabindex="0" aria-label="Phase transition diagram; click to solve problems at that point"></canvas>
+            <figcaption id="phase-caption">Share of problems recovered exactly (white is all of them).</figcaption>
+          </figure>
+        </div>
+
+        <div class="charts">
+          <figure class="chart">
+            <canvas id="stems" width="520" height="260" aria-label="True vector, L1 answer and least-squares answer"></canvas>
+            <figcaption id="stems-caption">The first problem at the chosen point.</figcaption>
+          </figure>
+          <figure class="chart">
+            <canvas id="conv" width="520" height="260" aria-label="ISTA and FISTA convergence"></canvas>
+            <figcaption>
+              ISTA takes a gradient step and then shrinks every entry towards zero (soft thresholding).
+              FISTA adds momentum and closes the gap like 1/k² instead of 1/k. Dotted lines are the proven bounds.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="wrap section" aria-labelledby="results-title">
+        <h2 id="results-title">How each camera does</h2>
+        <div class="prose wide">
+          <p>
+            PSNR in decibels for 64 × 64 pictures (higher is better; every 6 dB halves the error). Fully random
+            patterns and Gaussian rows are the cases the theory covers. Practical single-pixel cameras take mostly
+            coarse patterns instead, and on the photographs that gains 3 to 4 dB. The last column is the baseline to beat: the
+            coarsest patterns only, rebuilt linearly. It wins on the pagoda at every size here and on the dahlia
+            up to a quarter of the pixels. L1 pulls ahead on the dahlia at half the pixels, on the sparser shapes
+            and digit pictures, and at 128 × 128, where the camera at the top of the page runs.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="ledger" id="results">
+            <thead>
+              <tr>
+                <th scope="col">Picture</th>
+                <th scope="col" class="num">Exposures</th>
+                <th scope="col" class="num">Mostly coarse, L1</th>
+                <th scope="col" class="num">Fully random, L1</th>
+                <th scope="col" class="num">Gaussian, L1</th>
+                <th scope="col" class="num">Gaussian, least squares</th>
+                <th scope="col" class="num">Coarsest only, linear</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer wrap">
+      <p>
+        Haar and Daubechies filters derived by spectral factorization, a periodic orthogonal wavelet transform in
+        one and two dimensions, ISTA and FISTA, a simulated single-pixel camera with fast Walsh–Hadamard patterns,
+        and basis pursuit cross-checked with the LP solver from project 15. NumPy only. Photographs from
+        scikit-learn's sample images (CC BY 2.0); the digit is from MNIST.
+      </p>
+    </footer>
+  </body>
+</html>
