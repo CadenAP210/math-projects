@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lead and Glass</title>
+    <meta
+      name="description"
+      content="Delaunay triangulation, Voronoi diagrams and convex hulls on exact geometric predicates, written from scratch in Python and running in your browser: a stained-glass Voronoi window, Lawson flips, a terrain mesh of Mount St. Helens, blue noise and constrained triangulation."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Red+Hat+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 26 projects</a>
+      <span>Project 13: computational geometry, linear algebra, topology</span>
+    </header>
+
+    <main>
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="hero-text">
+          <h1 id="title">A window cut by nearest neighbours</h1>
+          <p class="lede">
+            Every piece of glass is the set of points closer to its site than to any other site. Those pieces form
+            the Voronoi diagram, and joining sites whose pieces touch gives the Delaunay triangulation. Click the
+            window to add a site, drag one to move it, right-click to take it out.
+          </p>
+          <div class="controls" role="group" aria-label="Window controls">
+            <button type="button" id="w-scatter">Scatter 60 at random</button>
+            <button type="button" id="w-relax" class="primary">Even them out</button>
+            <button type="button" id="w-clear">Clear</button>
+          </div>
+          <div class="toggles">
+            <label><input type="checkbox" id="w-tri" checked /> Show the triangulation</label>
+            <label><input type="checkbox" id="w-circles" /> Show the empty circle under the pointer</label>
+          </div>
+          <dl class="readout" aria-live="polite">
+            <div><dt>Sites</dt><dd id="w-sites">–</dd></div>
+            <div><dt>Triangles</dt><dd id="w-tris">–</dd></div>
+            <div><dt>V − E + F</dt><dd id="w-euler">–</dd></div>
+            <div><dt>Python</dt><dd id="w-ms">–</dd></div>
+          </dl>
+          <p class="note" id="w-note">
+            "Even them out" moves every site to the centre of its own piece and repeats (Lloyd's method), which
+            settles towards nearly hexagonal cells.
+          </p>
+        </div>
+        <figure class="window-frame">
+          <canvas id="window" width="560" height="680" aria-label="Voronoi diagram drawn as a stained-glass window"></canvas>
+          <figcaption id="runtime" role="status">Starting Python…</figcaption>
+        </figure>
+      </section>
+
+      <section class="panel wrap" aria-labelledby="pred-title">
+        <h2 id="pred-title">Two signs that have to be right</h2>
+        <div class="split">
+          <div class="prose">
+            <p>
+              Every decision in this library comes from two determinants. The orientation test is the sign of a
+              2 × 2 determinant: do three points turn left or right? The in-circle test is the sign of a 3 × 3
+              determinant, and it is the same question one dimension up. Lift each point onto the paraboloid
+              z = x² + y², and a point lies inside the circle through three others exactly when its lifted copy lies
+              below their plane.
+            </p>
+            <p>
+              The picture asks the orientation question for 65,536 points p, each a few units in the last place away
+              from 0.5, against the line through (12, 12) and (24, 24). The true answer splits the square cleanly
+              along its diagonal. Evaluated in floating point, it comes out as a scatter of wrong signs, from
+              Kettner and colleagues' "Classroom examples of robustness problems".
+            </p>
+            <div class="toggles" role="radiogroup" aria-label="Arithmetic">
+              <label><input type="radio" name="arith" value="float" checked /> Floating point</label>
+              <label><input type="radio" name="arith" value="exact" /> Exact</label>
+            </div>
+            <p class="reading" id="k-reading">–</p>
+            <p>
+              The library uses a filter: compute the determinant in floating point together with a bound on its
+              rounding error, and fall back to exact integer arithmetic only when the bound can't settle the sign.
+              On random input the fallback never runs and the filter costs about 30% more than a bare float test.
+            </p>
+          </div>
+          <figure class="plate">
+            <canvas id="kettner" width="420" height="420" aria-label="Orientation signs on a grid of nearly collinear points"></canvas>
+            <figcaption>
+              <span class="swatch amber"></span> left turn <span class="swatch cobalt"></span> right turn
+              <span class="swatch pale"></span> collinear. One pixel per point, spaced 2⁻⁵³ apart.
+            </figcaption>
+          </figure>
+        </div>
+        <h3>What wrong signs do to a triangulation</h3>
+        <p class="prose wide">
+          The same Bowyer–Watson code, run on 200 nearly degenerate inputs of each kind with floating-point
+          predicates and then with exact ones. Overlapping means triangles that cross each other or face the wrong
+          way. Not Delaunay means some triangle's circle has a point strictly inside it.
+        </p>
+        <div class="table-wrap">
+          <table class="ledger" id="trials-table">
+            <thead>
+              <tr>
+                <th scope="col">Input</th>
+                <th scope="col">Arithmetic</th>
+                <th scope="col" class="num">Crashed</th>
+                <th scope="col" class="num">Overlapping</th>
+                <th scope="col" class="num">Not Delaunay</th>
+                <th scope="col" class="num">Correct</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="actions"><button type="button" id="trials-run">Run 50 new inputs of each kind here</button> <span id="trials-status" class="reading"></span></p>
+      </section>
+
+      <section class="panel wrap" aria-labelledby="flip-title">
+        <h2 id="flip-title">Flipping towards the fattest triangles</h2>
+        <div class="split">
+          <figure class="plate">
+            <canvas id="flips" width="420" height="420" aria-label="A triangulation being improved by edge flips"></canvas>
+            <figcaption id="flip-caption">–</figcaption>
+          </figure>
+          <div class="prose">
+            <p>
+              A second road to the same triangulation. Sweep the points from left to right, joining each one to
+              every hull edge it can see. That triangulation is valid and full of slivers. Then look at each
+              interior edge: if the point across it lies inside the circle of the triangle on this side, swap the
+              edge for the other diagonal of its quadrilateral.
+            </p>
+            <p>
+              Each flip raises the sorted list of all the angles, so the flipping has to stop, and it can only
+              stop at the Delaunay triangulation. That is the proof that Delaunay triangulations maximize the
+              smallest angle, and the end result is checked against the Bowyer–Watson answer every time.
+            </p>
+            <div class="controls">
+              <button type="button" id="f-play" class="primary">Play</button>
+              <button type="button" id="f-new">New points</button>
+              <button type="button" id="f-end">Skip to the end</button>
+            </div>
+            <canvas id="f-chart" class="chart" width="420" height="190" aria-label="Smallest angle after each flip"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel wrap" aria-labelledby="terrain-title">
+        <h2 id="terrain-title">Mount St. Helens in a few hundred triangles</h2>
+        <p class="prose wide">
+          A 256 × 256 grid of elevations, 6.8 km across, around the 1980 crater. Greedy insertion starts from the
+          four corners and keeps adding the sample farthest from the current surface, re-checking only the
+          triangles each insertion creates. The vertices gather on the crater rim and the lava dome and stay
+          sparse on the smooth outer slopes. Drag the view to turn the mountain.
+        </p>
+        <div class="terrain-grid">
+          <figure class="plate wide-plate">
+            <canvas id="t3d" width="640" height="420" aria-label="Three-dimensional view of the terrain mesh"></canvas>
+          </figure>
+          <div class="terrain-side">
+            <label class="slider">
+              <span>Vertices <output id="t-count">500</output></span>
+              <input type="range" id="t-slider" min="0" max="1000" value="560" aria-describedby="t-help" />
+            </label>
+            <p id="t-help" class="note">From 20 to 3,000 vertices. Growing continues the same run; shrinking replays its first insertions.</p>
+            <dl class="readout stacked">
+              <div><dt>RMS error</dt><dd id="t-rms">–</dd></div>
+              <div><dt>Worst sample</dt><dd id="t-max">–</dd></div>
+              <div><dt>Grid with as many vertices</dt><dd id="t-grid">–</dd></div>
+            </dl>
+            <figure class="plate small">
+              <canvas id="t2d" width="256" height="256" aria-label="Map view with the mesh over shaded relief"></canvas>
+              <figcaption>
+                <label><input type="checkbox" id="t-err" /> Show the error (red above the true ground, blue below)</label>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel wrap" aria-labelledby="noise-title">
+        <h2 id="noise-title">Evenly spread, but not on a grid</h2>
+        <div class="split">
+          <div class="prose">
+            <p>
+              Random points clump and leave holes. Lloyd's method fixes that with the same move as the window
+              above: every site goes to the centroid of its cell, over and over. The result has no two points close
+              together and no regular rows. In its power spectrum the low frequencies are nearly empty, which is
+              what "blue noise" means. Dart throwing (Poisson-disk sampling) gets a similar spectrum by refusing any
+              point too close to an earlier one.
+            </p>
+            <div class="toggles" role="radiogroup" aria-label="Point set">
+              <label><input type="radio" name="noise" value="white" /> Random</label>
+              <label><input type="radio" name="noise" value="jittered" /> Jittered grid</label>
+              <label><input type="radio" name="noise" value="poisson" /> Dart throwing</label>
+              <label><input type="radio" name="noise" value="lloyd" checked /> Lloyd, 30 steps</label>
+            </div>
+            <p class="reading" id="n-reading">–</p>
+            <canvas id="n-chart" class="chart" width="420" height="200" aria-label="Radially averaged power spectra"></canvas>
+          </div>
+          <figure class="plate">
+            <canvas id="noise" width="420" height="420" aria-label="1,024 points"></canvas>
+            <figcaption>1,024 points in the unit square.</figcaption>
+          </figure>
+        </div>
+        <div class="split">
+          <figure class="plate">
+            <canvas id="stipple" width="420" height="420" aria-label="The volcano drawn in dots"></canvas>
+            <figcaption id="s-caption">–</figcaption>
+          </figure>
+          <div class="prose">
+            <h3>Drawing with dots</h3>
+            <p>
+              Weight each cell's centroid by how dark the shaded relief is, and the dots crowd into the shadows.
+              The dots have to start out drawn from that darkness. Lloyd's method only moves each site within its
+              own neighbourhood, so from a uniform start the sites never migrate into the dark areas in bulk: on a
+              half-dark, half-light test the split stays at 51 to 49 forever.
+            </p>
+            <div class="controls">
+              <button type="button" id="s-run" class="primary">Relax 20 steps</button>
+              <button type="button" id="s-reset">Start over</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel wrap" aria-labelledby="cdt-title">
+        <h2 id="cdt-title">Walls the triangulation has to keep</h2>
+        <div class="split">
+          <div class="prose">
+            <p>
+              A Delaunay triangulation picks its own edges, so the outline of a shape can go missing. A constrained
+              triangulation forces the outline in. Each segment removes the triangles it crosses, and the two holes
+              it leaves are refilled with the best triangles that keep the segment. Later points never cross a
+              constrained edge. Counting how many walls a path from outside has crossed tells inside from outside.
+            </p>
+            <div class="toggles" role="radiogroup" aria-label="Shape">
+              <label><input type="radio" name="shape" value="star" checked /> Star with a hole</label>
+              <label><input type="radio" name="shape" value="lancet" /> Lancet window</label>
+              <label><input type="radio" name="shape" value="draw" /> Draw your own</label>
+            </div>
+            <div class="toggles" role="radiogroup" aria-label="Triangulation">
+              <label><input type="radio" name="cmode" value="plain" /> Plain Delaunay</label>
+              <label><input type="radio" name="cmode" value="constrained" checked /> Constrained</label>
+            </div>
+            <p class="reading" id="c-reading">–</p>
+            <p class="note" id="c-help" hidden>Click to place corners, then click the first corner to close the shape.</p>
+          </div>
+          <figure class="plate">
+            <canvas id="cdt" width="420" height="420" aria-label="Constrained Delaunay triangulation of a shape"></canvas>
+          </figure>
+        </div>
+      </section>
+
+      <section class="panel wrap" aria-labelledby="checks-title">
+        <h2 id="checks-title">Checked against Qhull</h2>
+        <p class="prose wide" id="checks-text">–</p>
+        <div class="table-wrap">
+          <table class="ledger" id="speed-table">
+            <thead>
+              <tr>
+                <th scope="col" class="num">Points</th>
+                <th scope="col" class="num">This library</th>
+                <th scope="col" class="num">SciPy (Qhull)</th>
+                <th scope="col" class="num">Ratio</th>
+                <th scope="col">Same triangles</th>
+                <th scope="col" class="num">Hull, ours</th>
+                <th scope="col" class="num">Hull, Qhull</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p>
+        Exact orientation and in-circle predicates with Shewchuk's error filter, Andrew's monotone chain, Bowyer–Watson
+        with ghost triangles and randomized Hilbert-order insertion, Lawson flips, Voronoi cells as the dual,
+        Lloyd's method, Garland–Heckbert greedy terrain meshing, and constrained Delaunay triangulation. Python and
+        NumPy only; SciPy appears only in the tests. Elevation from the Terrain Tiles dataset on AWS (USGS 3DEP).
+      </p>
+    </footer>
+  </body>
+</html>
