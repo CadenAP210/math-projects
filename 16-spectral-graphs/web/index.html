@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sand on the Graph</title>
+    <meta
+      name="description"
+      content="Spectral graph theory written from scratch in Python and running in your browser: the vibration modes of a network, PageRank on Wikipedia, Lanczos, spectral clustering, the Cheeger inequality checked by enumeration, and personalized PageRank."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Martian+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 26 projects</a>
+      <span>Project 16: linear algebra, Markov chains, graphs</span>
+    </header>
+
+    <main>
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="hero-text">
+          <p class="kicker">Plate I. Zachary's karate club, 34 members, 78 friendships</p>
+          <h1 id="title">The shapes a network vibrates in</h1>
+          <p class="lede">
+            Sprinkle sand on a metal plate, draw a bow across its edge, and the sand gathers along the lines that stay
+            still. Ernst Chladni drew those figures in 1787. A graph has the same kind of modes: the eigenvectors of
+            its Laplacian. Each vertex gets a value, gold above zero and blue below, and the sand piles up where an
+            edge crosses zero.
+          </p>
+          <div class="mode-control">
+            <label for="mode" class="slider-label">
+              <span>Mode <strong id="mode-k">2</strong> of <span id="mode-n">34</span></span>
+              <span>λ = <strong id="mode-lambda">–</strong></span>
+            </label>
+            <input type="range" id="mode" min="1" max="34" value="2" step="1" aria-describedby="mode-note" />
+          </div>
+          <div class="controls" role="group" aria-label="Plate controls">
+            <button type="button" id="p-bow" class="primary">Bow the plate</button>
+            <button type="button" id="p-draw">Draw your own graph</button>
+            <button type="button" id="p-reset">Back to the karate club</button>
+          </div>
+          <div class="toggles">
+            <label><input type="radio" name="lap" value="norm" checked /> Normalized Laplacian</label>
+            <label><input type="radio" name="lap" value="comb" /> L = D − A</label>
+            <label><input type="checkbox" id="p-clubs" checked /> Ring the two clubs</label>
+          </div>
+          <dl class="readout" aria-live="polite">
+            <div><dt>Nodal domains</dt><dd id="p-domains">–</dd></div>
+            <div><dt>Courant's bound</dt><dd id="p-courant">–</dd></div>
+            <div><dt>Sweep cut</dt><dd id="p-phi">–</dd></div>
+            <div><dt>Python</dt><dd id="p-ms">–</dd></div>
+          </dl>
+          <p class="note" id="mode-note">–</p>
+          <p class="note" id="p-help" hidden>
+            Click an empty spot to add a vertex, drag from one vertex to another to join them, right-click a vertex
+            to remove it.
+          </p>
+        </div>
+        <figure class="plate-frame">
+          <canvas id="plate" width="620" height="620" aria-label="The graph drawn as a vibrating plate, coloured by an eigenvector"></canvas>
+          <canvas id="strip" width="620" height="70" aria-label="The spectrum: one line per eigenvalue. Click a line to pick that mode."></canvas>
+          <figcaption id="runtime" role="status">Starting Python…</figcaption>
+        </figure>
+      </section>
+
+      <section class="panel wrap" aria-labelledby="pr-title">
+        <p class="kicker">Plate II</p>
+        <h2 id="pr-title">PageRank on 4,604 Wikipedia articles</h2>
+        <div class="split">
+          <div class="prose">
+            <p>
+              A reader on an article follows one of its links at random with probability α and otherwise jumps to a
+              random article. The share of time spent on each article is its PageRank: the stationary distribution of
+              this Markov chain. Every entry of its transition matrix G is positive, so the Perron–Frobenius theorem
+              gives exactly one such distribution, and power iteration finds it.
+            </p>
+            <p>
+              The error shrinks by a factor of α per step at worst, because the two parts of G that move probability
+              around shrink differences by α. The true rate is |λ₂(G)|, which equals α·|λ₂| of the link matrix. On
+              this graph it is about 0.65 at α = 0.85.
+            </p>
+            <p>
+              Seventeen articles link nowhere. A reader there has to go somewhere, and the page sends them to a random
+              article. Switch to "leak" to let that probability vanish instead: the total drops below one, and the
+              iteration slows down to a rate close to α.
+            </p>
+            <div class="slider">
+              <label for="pr-alpha"><span>Damping α</span><strong id="pr-alpha-v">0.85</strong></label>
+              <input type="range" id="pr-alpha" min="50" max="99" value="85" step="1" />
+            </div>
+            <div class="toggles" role="radiogroup" aria-label="Dangling pages">
+              <label><input type="radio" name="dangle" value="teleport" checked /> Dangling pages jump at random</label>
+              <label><input type="radio" name="dangle" value="leak" /> Leak</label>
+            </div>
+            <dl class="readout">
+              <div><dt>Iterations</dt><dd id="pr-its">–</dd></div>
+              <div><dt>Measured rate</dt><dd id="pr-rate">–</dd></div>
+              <div><dt>|λ₂(G)|, Arnoldi</dt><dd id="pr-l2">–</dd></div>
+              <div><dt>Total at the end</dt><dd id="pr-mass">–</dd></div>
+            </dl>
+            <canvas class="chart" id="pr-chart" width="460" height="230" aria-label="Error against iteration, with lines of slope alpha and lambda two"></canvas>
+          </div>
+          <ol class="ranking" id="pr-top" aria-label="Top articles by PageRank"></ol>
+        </div>
+        <h3>The four networks</h3>
+        <p class="prose wide" id="pr-text">–</p>
+        <div class="table-wrap">
+          <table class="ledger" id="pr-table">
+            <thead>
+              <tr>
+                <th scope="col">Network</th>
+                <th scope="col" class="num">Pages</th>
+                <th scope="col" class="num">Dangling</th>
+                <th scope="col" class="num">Iterations</th>
+                <th scope="col" class="num">Measured rate</th>
+                <th scope="col" class="num">|λ₂(G)|</th>
+                <th scope="col">Closed classes (size, period)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel wrap" aria-labelledby="lz-title">
+        <p class="kicker">Plate III</p>
+        <h2 id="lz-title">Finding the low notes with Lanczos</h2>
+        <div class="split">
+          <figure class="sheet">
+            <canvas id="lanczos" width="520" height="360" aria-label="Ritz values after each Lanczos step"></canvas>
+            <figcaption id="lz-caption">–</figcaption>
+          </figure>
+          <div class="prose">
+            <p>
+              The clustering below needs the smallest few eigenvalues of a 986 × 986 matrix, and the library only ever
+              multiplies it by a vector. Lanczos builds an orthonormal basis of the vectors q, Mq, M²q, …, in which M
+              becomes tridiagonal. The eigenvalues of that small tridiagonal matrix (Ritz values) settle on the
+              extreme eigenvalues of M first, at both ends of the spectrum, while the middle stays a blur.
+            </p>
+            <p>
+              Each dot is a Ritz value and each step adds one; the thin lines are the true eigenvalues. Rounding errors
+              would make converged values repeat as copies, so every new vector is orthogonalized against all the
+              earlier ones.
+            </p>
+            <div class="actions">
+              <button type="button" id="lz-play" class="primary">Run Lanczos</button>
+            </div>
+            <div class="table-wrap">
+              <table class="ledger compact" id="lz-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Network</th>
+                    <th scope="col" class="num">Vertices</th>
+                    <th scope="col" class="num">Lanczos steps</th>
+                    <th scope="col" class="num">Largest gap to eigsh</th>
+                    <th scope="col" class="num">Inverse iteration, products</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel wrap" aria-labelledby="cl-title">
+        <p class="kicker">Plate IV</p>
+        <h2 id="cl-title">Left and right, from links alone</h2>
+        <div class="split">
+          <div class="prose">
+            <p>
+              1,222 political blogs from 2004, each labelled liberal or conservative, and the links between them. The
+              second and third eigenvectors place every blog in the plane, and the sign of the second one splits them
+              in two. Colour shows the true label; the split never sees it.
+            </p>
+            <p>
+              On this graph the plain normalized Laplacian fails. Its second eigenvector piles onto 58 blogs that hang
+              off the rest by one or two links, and the split is no better than a coin. Adding a weak link of weight
+              τ/n between every pair of blogs (Qin and Rohe's regularization) drowns out those loose ends, and the
+              split comes out political.
+            </p>
+            <div class="slider">
+              <label for="cl-tau"><span>Regularization τ</span><strong id="cl-tau-v">0</strong></label>
+              <input type="range" id="cl-tau" min="0" max="100" value="0" step="1" />
+            </div>
+            <dl class="readout">
+              <div><dt>Agrees with labels</dt><dd id="cl-acc">–</dd></div>
+              <div><dt>Smaller side</dt><dd id="cl-small">–</dd></div>
+              <div><dt>λ₂</dt><dd id="cl-l2">–</dd></div>
+            </dl>
+          </div>
+          <figure class="sheet">
+            <canvas id="blogs" width="520" height="460" aria-label="The blogs placed by eigenvectors two and three"></canvas>
+            <figcaption>
+              <span class="dot neg"></span> liberal <span class="dot pos"></span> conservative. The vertical line is
+              the split.
+            </figcaption>
+          </figure>
+        </div>
+        <h3>Against the known groups</h3>
+        <p class="prose wide">
+          Accuracy matches each found group to a true one in the best way (Hungarian algorithm). Modularity counts how
+          many more edges fall inside the groups than chance would put there; the known groups don't maximize it, so a
+          method can beat them on modularity and still get the groups wrong.
+        </p>
+        <div class="tabs" role="tablist" aria-label="Network">
+          <button type="button" role="tab" data-net="karate" aria-selected="false">Karate club</button>
+          <button type="button" role="tab" data-net="polblogs" aria-selected="true">Political blogs</button>
+          <button type="button" role="tab" data-net="email" aria-selected="false">Email, 42 departments</button>
+        </div>
+        <div class="table-wrap">
+          <table class="ledger" id="cl-table">
+            <thead>
+              <tr>
+                <th scope="col">Method</th>
+                <th scope="col" class="num">Groups</th>
+                <th scope="col" class="num">Accuracy</th>
+                <th scope="col" class="num">Adjusted Rand</th>
+                <th scope="col" class="num">NMI</th>
+                <th scope="col" class="num">Modularity</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel wrap" aria-labelledby="ch-title">
+        <p class="kicker">Plate V</p>
+        <h2 id="ch-title">The Cheeger inequality, checked by brute force</h2>
+        <div class="split">
+          <figure class="sheet">
+            <canvas id="cheeger" width="520" height="440" aria-label="A small random graph with its best cut and its sweep cut"></canvas>
+            <figcaption id="ch-caption">–</figcaption>
+          </figure>
+          <div class="prose">
+            <p>
+              The conductance of a set of vertices is the number of edges leaving it divided by the smaller of its
+              volume and the rest's (volume is the sum of degrees). The best cut of a graph is the set where this is
+              smallest, and finding it is NP-hard. Cheeger's inequality pins it between two numbers that come from
+              one eigenvalue:
+            </p>
+            <p class="formula">λ₂ / 2 ≤ φ(G) ≤ √(2 λ₂)</p>
+            <p>
+              The upper bound comes with a recipe: sort the vertices by the Fiedler vector and try every prefix. For
+              graphs this small the page also tries all 8,191 sets and finds the true best cut. Gold vertices are the
+              best set; a ring marks the set the sweep found.
+            </p>
+            <div class="controls" role="group" aria-label="Random graph">
+              <button type="button" id="ch-new" class="primary">New graph</button>
+              <label class="select">
+                <span>Kind</span>
+                <select id="ch-kind">
+                  <option value="er">Random, each edge with p = 0.3</option>
+                  <option value="sbm">Two dense halves, few links between</option>
+                  <option value="regular">Random 3-regular</option>
+                </select>
+              </label>
+            </div>
+            <canvas class="chart" id="ch-line" width="460" height="110" aria-label="The bounds and the conductances on one line"></canvas>
+          </div>
+        </div>
+        <p class="prose wide" id="ch-text">–</p>
+        <canvas class="chart wide-chart" id="ch-scatter" width="900" height="360" aria-label="Conductance against lambda two for 360 random graphs"></canvas>
+      </section>
+
+      <section class="panel wrap" aria-labelledby="pp-title">
+        <p class="kicker">Plate VI</p>
+        <h2 id="pp-title">Starting the walk from one place</h2>
+        <div class="split">
+          <div class="prose">
+            <p>
+              Make every restart return to the same article and PageRank becomes a measure of closeness to it:
+              personalized PageRank, or a random walk with restart. It can be computed without visiting the whole
+              graph. The push method keeps an estimate and a leftover amount at each vertex. Pushing a vertex banks
+              15% of its leftover and passes the rest to its neighbours. It stops when every leftover is below ε times
+              that vertex's degree, so the error at each vertex is at most ε times its degree, and the total work is at
+              most 1 / (0.15 ε) however large the graph is.
+            </p>
+            <p>
+              Sorting by score divided by degree and sweeping, as in Plate V, gives a small set with few links out:
+              the article's neighbourhood.
+            </p>
+            <form id="pp-form" class="search" autocomplete="off">
+              <label for="pp-q">Article</label>
+              <input id="pp-q" type="text" value="Jazz" list="pp-list" spellcheck="false" />
+              <datalist id="pp-list"></datalist>
+              <button type="submit" class="primary">Find its neighbourhood</button>
+            </form>
+            <p class="reading" id="pp-reading">–</p>
+            <ul class="subjects" id="pp-subjects"></ul>
+          </div>
+          <ol class="ranking cloud" id="pp-members" aria-label="The neighbourhood"></ol>
+        </div>
+        <h3>The same thing three ways, on the karate club</h3>
+        <div class="split">
+          <figure class="sheet">
+            <canvas id="kppr" width="520" height="440" aria-label="The karate club coloured by personalized PageRank from the chosen member"></canvas>
+            <figcaption>Click a member to start the walks there. Brighter sand means a higher score.</figcaption>
+          </figure>
+          <div class="prose">
+            <p>
+              Exact values come from power iteration. Monte Carlo runs many walks that stop with probability 0.15 at
+              each step and counts where they end; its error falls like one over the square root of the number of
+              walks. Push gets close with far less work.
+            </p>
+            <div class="slider">
+              <label for="kp-walks"><span>Monte Carlo walks</span><strong id="kp-walks-v">2,000</strong></label>
+              <input type="range" id="kp-walks" min="0" max="100" value="58" step="1" />
+            </div>
+            <dl class="readout stacked3">
+              <div><dt>Monte Carlo, L1 error</dt><dd id="kp-mc">–</dd></div>
+              <div><dt>Push, L1 error</dt><dd id="kp-push">–</dd></div>
+              <div><dt>Local cluster</dt><dd id="kp-cluster">–</dd></div>
+            </dl>
+            <p class="note" id="kp-note">–</p>
+            <canvas class="chart" id="kp-bars" width="460" height="200" aria-label="Exact, Monte Carlo and push scores for each member"></canvas>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p>
+        A graph library on compressed sparse rows, PageRank by power iteration with explicit dangling pages and
+        Arnoldi for λ₂, Lanczos with full reorthogonalization, inverse iteration with conjugate gradients, Fiedler and
+        Ng–Jordan–Weiss clustering with regularization, k-means, Newman's leading eigenvector, Louvain, Cheeger checks
+        by enumeration, and personalized PageRank by power iteration, Monte Carlo and push. Python and NumPy only;
+        SciPy and networkx appear only in the tests and the checks. Data: Zachary's karate club, SNAP's email-Eu-core
+        and Wikispeedia, and Adamic and Glance's political blogs.
+      </p>
+    </footer>
+  </body>
+</html>
