@@ -1,0 +1,104 @@
+OpenCV agreement
+{
+ "filter2D": 5.684341886080801e-13,
+ "GaussianBlur": 1.4210854715202004e-13,
+ "Sobel": 5.684341886080802e-14,
+ "adaptiveThreshold_mismatched_pixels": 0,
+ "getPerspectiveTransform_px": 2.8421709430404007e-13,
+ "warpPerspective_mean": 0.1272919916839321,
+ "warpPerspective_max": 0.9587591553401751,
+ "Canny_within_1px": 0.9989051156366332
+}
+SmartDoc
+  datasheet001: 214 frames
+  letter001: 176 frames
+  magazine001: 198 frames
+{
+ "frames": 588,
+ "found": 588,
+ "corner_median_px": 1.77,
+ "corner_mean_px": 1.96,
+ "corner_p95_px": 3.97,
+ "worst_corner_median_px": 3.07,
+ "worst_corner_p95_px": 4.73,
+ "frames_over_10px": 3,
+ "frames_over_20px": 2,
+ "coarse_worst_corner_median_px": 5.68,
+ "jaccard_mean": 0.9913,
+ "jaccard_median": 0.9916,
+ "jaccard_min": 0.9509,
+ "jaccard_coarse_mean": 0.9846,
+ "frames_jaccard_below_0_9": 0,
+ "aspect_true": 0.7071,
+ "aspect_median": 0.7077,
+ "aspect_rel_error_median": 0.0138,
+ "aspect_from_labelled_corners_median": 0.7094,
+ "aspect_from_labelled_corners_rel_error_median": 0.0108,
+ "focal_estimated_fraction": 0.981,
+ "focal_median_px": 1636.4,
+ "focal_iqr_px": [
+  1570.0,
+  1751.8
+ ],
+ "time_detect_ms_median": 98.5,
+ "time_stage_ms_median": {
+  "resize": 36.7,
+  "search": 39.8,
+  "refine": 21.0
+ },
+ "per_clip": {
+  "datasheet001": {
+   "frames": 214,
+   "jaccard_mean": 0.9905,
+   "worst_corner_median_px": 3.62
+  },
+  "letter001": {
+   "frames": 176,
+   "jaccard_mean": 0.9922,
+   "worst_corner_median_px": 2.41
+  },
+  "magazine001": {
+   "frames": 198,
+   "jaccard_mean": 0.9913,
+   "worst_corner_median_px": 2.63
+  }
+ },
+ "worst_frames": [
+  {
+   "clip": "magazine001",
+   "frame": 33,
+   "worst_px": 30.3
+  },
+  {
+   "clip": "magazine001",
+   "frame": 43,
+   "worst_px": 28.5
+  },
+  {
+   "clip": "datasheet001",
+   "frame": 11,
+   "worst_px": 10.8
+  },
+  {
+   "clip": "datasheet001",
+   "frame": 10,
+   "worst_px": 8.3
+  }
+ ]
+}
+DLT normalisation
+  {'image': '640×480', 'points': 4, 'noise_px': 0.0, 'solver': 'svd', 'normalized_median_px': 4.614756022667176e-13, 'raw_median_px': 1.3152474683527237e-10, 'raw_p90_px': 8.351553936369305e-10, 'cond_normalized': 31.996885583376343, 'cond_raw': 5076103.085427335}
+  {'image': '640×480', 'points': 4, 'noise_px': 0.0, 'solver': 'normal', 'normalized_median_px': 1.4149379067035262e-11, 'raw_median_px': 0.001259456229009236, 'raw_p90_px': 0.4121310278168037, 'cond_normalized': 32.9769465799793, 'cond_raw': 4925335.749919923}
+  {'image': '640×480', 'points': 20, 'noise_px': 1.0, 'solver': 'svd', 'normalized_median_px': 0.67657255307656, 'raw_median_px': 0.6891136007301655, 'raw_p90_px': 1.1085340388440408, 'cond_normalized': 504.06688962266617, 'cond_raw': 13176457.790299758}
+  {'image': '640×480', 'points': 20, 'noise_px': 1.0, 'solver': 'normal', 'normalized_median_px': 0.7170112550567764, 'raw_median_px': 0.7311983264386239, 'raw_p90_px': 1.1084340465582159, 'cond_normalized': 516.0846842037425, 'cond_raw': 12415196.292035189}
+  {'image': '4000×3000', 'points': 4, 'noise_px': 0.0, 'solver': 'svd', 'normalized_median_px': 2.9268718658043094e-12, 'raw_median_px': 4.7817124229758534e-09, 'raw_p90_px': 5.1970986696805524e-08, 'cond_normalized': 31.98904894253213, 'cond_raw': 173148367.51011997}
+  {'image': '4000×3000', 'points': 4, 'noise_px': 0.0, 'solver': 'normal', 'normalized_median_px': 1.368573842621284e-10, 'raw_median_px': 11.246842765056432, 'raw_p90_px': 303.63926558161927, 'cond_normalized': 39.38169250444196, 'cond_raw': 203215361.26575512}
+  {'image': '4000×3000', 'points': 20, 'noise_px': 1.0, 'solver': 'svd', 'normalized_median_px': 0.6697545652197523, 'raw_median_px': 0.6747423479237608, 'raw_p90_px': 0.9434380434820998, 'cond_normalized': 3267.6482584372743, 'cond_raw': 3066581415.521058}
+  {'image': '4000×3000', 'points': 20, 'noise_px': 1.0, 'solver': 'normal', 'normalized_median_px': 0.6609371491652387, 'raw_median_px': 0.8460302942752225, 'raw_p90_px': 1.7474255957379505, 'cond_normalized': 3216.055288075737, 'cond_raw': 2905595983.523225}
+Stitching
+{'pairs': 36, 'registered': 36, 'page_corner_err_median_px': 1.93, 'page_corner_err_p95_px': 6.26, 'inlier_fraction_median': 0.541, 'ransac_iterations_median': 97, 'inlier_rms_px_median': 0.707, 'time_s_median': 0.666}
+Gallery
+  letter001-100: found=True 134 ms
+  datasheet001-60: found=True 165 ms
+  magazine001-120: found=True 130 ms
+  magazine001-20: found=True 134 ms

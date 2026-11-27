@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Draughtsman's Veil</title>
+    <meta
+      name="description"
+      content="A document scanner written from scratch in Python and running in your browser: Sobel and Canny edges, the Hough transform, a homography solved by SVD, RANSAC, inverse warping, adaptive thresholding, PDF export and panorama stitching."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Gelasio:ital,wght@0,400;0,500;0,600;1,400&family=Spline+Sans+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 26 projects</a>
+      <span>Project 23: projective geometry, image processing</span>
+    </header>
+
+    <main>
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="hero-text">
+          <p class="kicker">Plate I. The scanner</p>
+          <h1 id="title">Straighten a photograph of a page</h1>
+          <p class="lede">
+            In 1525 Albrecht Dürer drew an artist tracing a reclining figure through a frame strung with a grid of
+            threads, Alberti's veil, so that every line in the room landed in the right place on the paper. That
+            mapping from a flat thing to its picture is a homography: a 3 × 3 matrix. A scanner runs it backwards.
+            It finds the page's four corners in your photo, solves for the matrix, and pulls every pixel back onto
+            a flat rectangle.
+          </p>
+          <div class="pickers" role="group" aria-label="Choose a photo">
+            <label class="button primary" for="pick-camera">Take a photo</label>
+            <input type="file" id="pick-camera" accept="image/*" capture="environment" class="visually-hidden" />
+            <label class="button" for="pick-file">Choose a photo</label>
+            <input type="file" id="pick-file" accept="image/*" class="visually-hidden" />
+            <span class="or">or try</span>
+            <div id="samples" class="samples"></div>
+          </div>
+          <p class="note">Your photo never leaves this tab. All of the work below runs in Python inside the page.</p>
+          <p id="runtime" role="status" class="runtime">Starting Python…</p>
+        </div>
+
+        <div class="bench" id="bench">
+          <figure class="sheet photo-sheet">
+            <figcaption><span>The photograph</span><span id="photo-meta" class="meta">–</span></figcaption>
+            <div class="canvas-box" id="photo-box">
+              <canvas id="photo" aria-label="Your photo with the page outline. Drag a corner to adjust it."></canvas>
+              <p class="drop-hint" id="drop-hint">Drop a photo here</p>
+            </div>
+            <p class="hint">Drag a corner if the outline is off. Arrow keys nudge the selected corner.</p>
+          </figure>
+          <figure class="sheet scan-sheet">
+            <figcaption><span>The scan</span><span id="scan-meta" class="meta">–</span></figcaption>
+            <div class="canvas-box scan-box"><canvas id="scan" aria-label="The straightened page"></canvas></div>
+            <div class="seg" role="radiogroup" aria-label="Output">
+              <label><input type="radio" name="mode" value="bw" checked /> Black and white</label>
+              <label><input type="radio" name="mode" value="gray" /> Grey</label>
+              <label><input type="radio" name="mode" value="color" /> Colour</label>
+              <label><input type="radio" name="mode" value="raw" /> As photographed</label>
+            </div>
+            <div class="controls">
+              <button type="button" id="add-page">Add to PDF</button>
+              <button type="button" id="get-pdf" class="primary" disabled>Download PDF</button>
+              <span id="pages" class="meta">No pages yet</span>
+            </div>
+          </figure>
+        </div>
+
+        <dl class="readout wrap-wide" aria-live="polite">
+          <div><dt>Page outline</dt><dd id="r-found">–</dd></div>
+          <div><dt>Width : height</dt><dd id="r-aspect">–</dd></div>
+          <div><dt>Focal length</dt><dd id="r-focal">–</dd></div>
+          <div><dt>Find corners</dt><dd id="r-detect">–</dd></div>
+          <div><dt>Warp</dt><dd id="r-warp">–</dd></div>
+          <div><dt>Clean up</dt><dd id="r-clean">–</dd></div>
+        </dl>
+      </section>
+
+      <section class="plate wrap" aria-labelledby="h-find">
+        <p class="kicker">Plate II. Finding the corners</p>
+        <h2 id="h-find">From pixels to four lines</h2>
+        <p class="intro">
+          The search runs on a copy shrunk to 480 pixels across, which is plenty to find the page and 10 to 40 times
+          cheaper than the full photo. Step through it. Each picture is the actual intermediate array from the
+          Python code, for the photo above.
+        </p>
+        <div class="tabs" role="tablist" aria-label="Stage">
+          <button role="tab" aria-selected="true" data-stage="blur">1 Blur</button>
+          <button role="tab" aria-selected="false" data-stage="grad">2 Sobel</button>
+          <button role="tab" aria-selected="false" data-stage="edges">3 Canny</button>
+          <button role="tab" aria-selected="false" data-stage="hough">4 Hough</button>
+          <button role="tab" aria-selected="false" data-stage="quad">5 Choose</button>
+          <button role="tab" aria-selected="false" data-stage="ransac">6 Refit</button>
+        </div>
+        <div class="split">
+          <div class="stage-figure">
+            <canvas id="stage" aria-label="Pipeline stage"></canvas>
+            <canvas id="stage-b" aria-label="Second view of the stage" hidden></canvas>
+          </div>
+          <div class="stage-text">
+            <h3 id="stage-title">–</h3>
+            <div id="stage-body" class="stage-body"></div>
+            <div class="slider" id="sigma-wrap">
+              <label for="sigma"><span>Blur σ</span><strong id="sigma-v">1.6 px</strong></label>
+              <input type="range" id="sigma" min="0.6" max="4" step="0.2" value="1.6" />
+            </div>
+            <p class="note" id="stage-note">–</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="plate wrap" aria-labelledby="h-dlt">
+        <p class="kicker">Plate III. Solving for the homography</p>
+        <h2 id="h-dlt">Eight equations, nine unknowns</h2>
+        <div class="split">
+          <div>
+            <p>
+              A corner at (x, y) in the photo has to land on (u, v) in the flat page. Writing the homography as
+              u = (h₁x + h₂y + h₃) / (h₇x + h₈y + h₉) and v = (h₄x + h₅y + h₆) / (h₇x + h₈y + h₉), then multiplying
+              out the fractions, gives two linear equations per corner. Four corners give the 8 × 9 matrix A below,
+              and H is the direction h with A h = 0: the right singular vector with singular value zero.
+            </p>
+            <div class="seg" role="radiogroup" aria-label="Coordinates">
+              <label><input type="radio" name="coords" value="raw" checked /> Pixel coordinates</label>
+              <label><input type="radio" name="coords" value="norm" /> Normalised (Hartley)</label>
+            </div>
+            <div class="matrix-wrap"><table class="matrix" id="matrix" aria-label="The DLT matrix A"></table></div>
+            <p class="note" id="matrix-note">–</p>
+          </div>
+          <div>
+            <canvas id="sv-chart" class="chart" aria-label="Singular values of A"></canvas>
+            <p class="caption">
+              Singular values of A, on a log scale. The ninth is zero to machine precision because four corners
+              fix H exactly. Their spread is the condition number.
+            </p>
+            <h3>Does normalising matter?</h3>
+            <p>
+              Hartley's advice is to move the points so their centroid is at the origin and their average distance
+              is √2 before building A. I measured it, and the answer depends on how A is solved.
+            </p>
+            <table class="data" id="solver-table">
+              <caption>
+                This page, photographed at 4000 px across: error of H in pixels
+              </caption>
+              <thead>
+                <tr><th scope="col">Solver</th><th scope="col">Pixel coordinates</th><th scope="col">Normalised</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <p class="note" id="solver-note">–</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="plate wrap" aria-labelledby="h-warp">
+        <p class="kicker">Plate IV. Pulling pixels back</p>
+        <h2 id="h-warp">Inverse mapping</h2>
+        <div class="split">
+          <div>
+            <p>
+              Pushing each photo pixel forward through H would leave holes wherever the page was far from the camera
+              and is stretched in the scan. So the warp runs the other way. For each pixel of the scan, H⁻¹ says where
+              it came from in the photo, almost never a whole-pixel position, and the value there is blended from the
+              four pixels around it. Click anywhere on the scan.
+            </p>
+            <canvas id="probe-scan" class="probe-scan" aria-label="The scan. Click a pixel to see where it came from."></canvas>
+          </div>
+          <div>
+            <canvas id="loupe" class="loupe" aria-label="Magnified photo around the source point"></canvas>
+            <dl class="readout tight" id="probe-readout">
+              <div><dt>Scan pixel</dt><dd id="p-dst">–</dd></div>
+              <div><dt>Comes from</dt><dd id="p-src">–</dd></div>
+              <div><dt>Blended value</dt><dd id="p-val">–</dd></div>
+            </dl>
+            <p class="note">
+              The four weights are (1 − fx)(1 − fy), fx(1 − fy), (1 − fx)fy and fx·fy, where fx and fy are the
+              fractional parts of the source position. They always add up to 1.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="plate wrap" aria-labelledby="h-clean">
+        <p class="kicker">Plate V. Black ink, white paper</p>
+        <h2 id="h-clean">Thresholding under uneven light</h2>
+        <div class="split">
+          <div>
+            <p>
+              One threshold for the whole page fails as soon as the light falls off: ink in the bright corner can be
+              lighter than paper in the shadow. The scanner first estimates the paper's brightness everywhere (a
+              morphological closing that erases strokes, then a wide blur), divides it out, and then compares each
+              pixel with its own neighbourhood.
+            </p>
+            <div class="tabs" role="tablist" aria-label="Threshold method">
+              <button role="tab" aria-selected="true" data-method="sauvola">Sauvola</button>
+              <button role="tab" aria-selected="false" data-method="mean">Local mean</button>
+              <button role="tab" aria-selected="false" data-method="gaussian">Local Gaussian</button>
+              <button role="tab" aria-selected="false" data-method="otsu">One global (Otsu)</button>
+            </div>
+            <p id="method-text" class="method-text">–</p>
+            <div class="slider" id="block-wrap">
+              <label for="block"><span>Neighbourhood</span><strong id="block-v">31 px</strong></label>
+              <input type="range" id="block" min="5" max="101" step="2" value="31" />
+            </div>
+            <div class="slider" id="param-wrap">
+              <label for="param"><span id="param-name">k</span><strong id="param-v">0.20</strong></label>
+              <input type="range" id="param" min="0" max="0.5" step="0.01" value="0.2" />
+            </div>
+            <label class="check"><input type="checkbox" id="flatten" checked /> Divide out the lighting first</label>
+            <dl class="readout tight">
+              <div><dt>Ink</dt><dd id="t-ink">–</dd></div>
+              <div><dt>Python</dt><dd id="t-ms">–</dd></div>
+            </dl>
+          </div>
+          <div><canvas id="thresh" class="thresh" aria-label="Thresholded page"></canvas></div>
+        </div>
+      </section>
+
+      <section class="plate wrap" aria-labelledby="h-proof">
+        <p class="kicker">Plate VI. Proof</p>
+        <h2 id="h-proof">Does it find the corners?</h2>
+        <p class="intro" id="proof-intro">–</p>
+        <dl class="readout" id="proof-readout"></dl>
+        <div class="split">
+          <div>
+            <canvas id="err-chart" class="chart tall" aria-label="Worst corner error for every labelled frame"></canvas>
+            <p class="caption" id="err-caption">–</p>
+          </div>
+          <div>
+            <table class="data" id="cv-table">
+              <caption>
+                Checked against OpenCV
+              </caption>
+              <thead>
+                <tr><th scope="col">Function</th><th scope="col">OpenCV</th><th scope="col">Largest difference</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <table class="data" id="speed-table">
+              <caption>
+                Speed, one photo
+              </caption>
+              <thead>
+                <tr><th scope="col">Step</th><th scope="col">Desktop Python</th><th scope="col">This browser</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <h3 class="gallery-title">Before and after</h3>
+        <p class="note" id="gallery-note">–</p>
+        <ul class="gallery" id="gallery"></ul>
+      </section>
+
+      <section class="plate wrap" aria-labelledby="h-stitch">
+        <p class="kicker">Plate VII. Stretch goal</p>
+        <h2 id="h-stitch">Two photos, one picture</h2>
+        <div class="split">
+          <div>
+            <p>
+              The same algebra joins overlapping photos. Two photos of one flat surface, or two taken by turning the
+              camera without moving it, differ by a homography. The scanner finds Harris corners in each photo,
+              describes each corner by a small patch turned to its gradient direction, and pairs patches that match
+              much better than any alternative. RANSAC then picks the homography most pairs agree on.
+            </p>
+            <div class="pickers" role="group" aria-label="Choose two photos">
+              <button type="button" id="st-sample" class="primary">Stitch two video frames</button>
+              <label class="button" for="st-files">Choose two photos</label>
+              <input type="file" id="st-files" accept="image/*" multiple class="visually-hidden" />
+            </div>
+            <dl class="readout tight">
+              <div><dt>Corners</dt><dd id="s-feat">–</dd></div>
+              <div><dt>Matches</dt><dd id="s-match">–</dd></div>
+              <div><dt>Agree with H</dt><dd id="s-inl">–</dd></div>
+              <div><dt>RANSAC draws</dt><dd id="s-it">–</dd></div>
+              <div><dt>Fit error</dt><dd id="s-rms">–</dd></div>
+              <div><dt>Python</dt><dd id="s-ms">–</dd></div>
+            </dl>
+          </div>
+          <div>
+            <p class="note" id="stitch-note">–</p>
+          </div>
+        </div>
+        <canvas id="matches" class="matches" aria-label="Matched corners between the two photos"></canvas>
+        <p class="caption">Matches. Blue pairs agree with the homography RANSAC chose; red ones are outliers.</p>
+        <canvas id="pano" class="pano" aria-label="The two photos blended into one"></canvas>
+      </section>
+    </main>
+
+    <footer class="wrap footer">
+      <p>
+        Everything is NumPy: convolution, Canny, the Hough transform, the DLT, RANSAC, the warp, thresholding and the
+        PDF writer. OpenCV appears only in the tests, as the reference. Video frames from the ICDAR 2015 SmartDoc
+        competition (Burie, Chazalon et al.), CC BY 4.0.
+      </p>
+    </footer>
+  </body>
+</html>
