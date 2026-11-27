@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Certificate of Risk</title>
+    <meta
+      name="description"
+      content="A portfolio optimizer and risk dashboard written from scratch in Python and running in your browser: the efficient frontier by Lagrange multipliers, Ledoit–Wolf shrinkage, VaR and CVaR with Kupiec and Christoffersen backtests, a walk-forward backtest with costs, and bootstrap intervals on the Sharpe ratio."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Gloock&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 26 projects</a>
+      <span>Project 21: statistics, optimization, finance</span>
+    </header>
+
+    <main>
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="certificate">
+          <canvas id="border" class="border" aria-hidden="true"></canvas>
+          <div class="cert-body">
+            <p class="serial"><span>No. 21</span><span id="serial-date">–</span></p>
+            <p class="kicker">This certifies that</p>
+            <h1 id="title">A portfolio, and an honest account of its risk</h1>
+            <p class="lede">
+              Thirty-one funds and stocks, every trading day from April 2007 to November 2026. The page picks weights
+              under a risk limit, measures the risk four ways and checks each one against what actually happened, and
+              then replays the whole strategy month by month without ever letting a decision see the future.
+            </p>
+            <div class="hero-figures" id="hero-figures">
+              <div><span class="fig-label">Walk-forward Sharpe ratio, risk parity</span><span class="fig" id="h-sharpe">–</span><span class="fig-sub" id="h-sharpe-ci">95% interval –</span></div>
+              <div><span class="fig-label">Days SPY fell more than 4σ</span><span class="fig" id="h-tails">–</span><span class="fig-sub" id="h-tails-sub">a normal curve expects –</span></div>
+              <div><span class="fig-label">Same rule with three weeks of lookahead</span><span class="fig" id="h-cheat">–</span><span class="fig-sub">the bug this page is built to avoid</span></div>
+            </div>
+            <p class="seal-note">A learning project. Nothing here is investment advice.</p>
+            <p id="runtime" role="status" class="runtime">Starting Python…</p>
+          </div>
+          <figure class="rosette-box">
+            <canvas id="rosette" aria-label="An engraved rosette drawn from the selected portfolio's weights."></canvas>
+            <figcaption id="rosette-cap">The rosette is drawn from the weights of the portfolio chosen in Coupon II.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============================================================ I -->
+      <section class="coupon wrap" id="tails" aria-labelledby="tails-h">
+        <header class="coupon-head">
+          <p class="coupon-no">Coupon I</p>
+          <h2 id="tails-h">Daily returns are not normal</h2>
+          <p class="intro">
+            Most textbook risk formulas assume returns follow a bell curve. Pick an asset and compare its 4,939 daily log
+            returns with the normal curve that has the same mean and spread, and with a Student t fitted by maximum
+            likelihood. The difference is all in the tails, which is exactly where risk lives.
+          </p>
+        </header>
+        <div class="controls" role="group" aria-label="Asset">
+          <label>Asset <select id="t-ticker"></select></label>
+          <label class="check"><input type="checkbox" id="t-log" checked /> Log scale</label>
+        </div>
+        <div class="split">
+          <figure class="panel">
+            <figcaption><span>Histogram of standardised returns</span><span class="meta" id="t-meta">–</span></figcaption>
+            <canvas id="t-hist" class="chart" aria-label="Histogram of daily returns with normal and t curves"></canvas>
+            <p class="legend"><span class="key ink"></span>observed days <span class="key bronze"></span>normal <span class="key steel"></span>Student t</p>
+          </figure>
+          <figure class="panel">
+            <figcaption><span>Quantile–quantile plot</span><span class="meta" id="t-qq-meta">–</span></figcaption>
+            <canvas id="t-qq" class="chart" aria-label="Quantile-quantile plot against the normal distribution"></canvas>
+            <p class="legend"><span class="key ink"></span>against normal <span class="key steel"></span>against fitted t</p>
+          </figure>
+        </div>
+        <div class="split">
+          <table class="data" id="t-table" aria-label="Tail counts"></table>
+          <div class="readout" id="t-readout"></div>
+        </div>
+        <details class="more">
+          <summary>All 31 assets</summary>
+          <div class="scroll"><table class="data compact" id="t-all"></table></div>
+        </details>
+      </section>
+
+      <!-- ============================================================ II -->
+      <section class="coupon wrap" id="frontier" aria-labelledby="fr-h">
+        <header class="coupon-head">
+          <p class="coupon-no">Coupon II</p>
+          <h2 id="fr-h">The efficient frontier, and what happened next</h2>
+          <p class="intro">
+            Minimise variance wᵀΣw subject to a target return μᵀw = r and a budget 1ᵀw = 1. With short sales allowed, Lagrange
+            multipliers give the answer in closed form, and the frontier is a parabola, σ²(r) = (A r² − 2B r + C)/D.
+            Without short sales it needs a quadratic program; this page uses a dual active-set solver written for it.
+            Drag the point along the curve. The hollow mark shows where the same weights actually landed over the next
+            year.
+          </p>
+        </header>
+        <div class="controls" role="group" aria-label="Frontier settings">
+          <label>Window ends <input type="range" id="f-end" min="0" max="1" step="1" /> <output id="f-end-out">–</output></label>
+          <label>Lookback
+            <select id="f-look">
+              <option value="126">6 months</option><option value="252">1 year</option>
+              <option value="504" selected>2 years</option><option value="1008">4 years</option>
+            </select>
+          </label>
+          <label>Covariance
+            <select id="f-est">
+              <option value="sample">sample</option><option value="ledoit_wolf_corr">Ledoit–Wolf, correlation</option>
+              <option value="ledoit_wolf_cc">Ledoit–Wolf, constant corr.</option><option value="ledoit_wolf">Ledoit–Wolf, identity</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="f-long" checked /> Long only</label>
+        </div>
+        <div class="split wide-left">
+          <figure class="panel">
+            <figcaption><span>Volatility against mean return, annualised</span><span class="meta" id="f-meta">–</span></figcaption>
+            <canvas id="f-chart" class="chart tall" tabindex="0" aria-label="Efficient frontier. Drag or use arrow keys to move the target return."></canvas>
+            <p class="legend"><span class="key ink"></span>short sales allowed <span class="key serial"></span>long only <span class="key dot"></span>single assets <span class="key ring"></span>next 12 months</p>
+          </figure>
+          <div class="side">
+            <div class="readout" id="f-readout"></div>
+            <figure class="panel slim">
+              <figcaption><span>Weights</span><span class="meta" id="f-w-meta">–</span></figcaption>
+              <canvas id="f-weights" class="chart bars" aria-label="Portfolio weights"></canvas>
+            </figure>
+          </div>
+        </div>
+        <details class="more">
+          <summary>Checking the solvers against each other</summary>
+          <div id="f-check"></div>
+        </details>
+      </section>
+
+      <!-- ============================================================ III -->
+      <section class="coupon wrap" id="cov" aria-labelledby="cov-h">
+        <header class="coupon-head">
+          <p class="coupon-no">Coupon III</p>
+          <h2 id="cov-h">The covariance matrix is mostly noise at the edges</h2>
+          <p class="intro">
+            Two years of daily data estimate 496 covariances. If the 31 assets were unrelated noise, the sample correlation
+            matrix's eigenvalues would still spread over the Marchenko–Pastur band below, just from sampling. Minimum-variance
+            portfolios lean hardest on the smallest eigenvalues, which come out too small, so they inherit the error.
+            Ledoit–Wolf shrinkage pulls the spectrum back toward its middle.
+          </p>
+        </header>
+        <div class="controls" role="group" aria-label="Covariance window">
+          <label>Lookback
+            <select id="c-look">
+              <option value="63">3 months</option><option value="126">6 months</option><option value="252">1 year</option>
+              <option value="504" selected>2 years</option><option value="1008">4 years</option>
+            </select>
+          </label>
+          <span class="hint">Window ends at the same date as Coupon II.</span>
+        </div>
+        <div class="split">
+          <figure class="panel">
+            <figcaption><span>Eigenvalues of the correlation matrix</span><span class="meta" id="c-meta">–</span></figcaption>
+            <canvas id="c-eigen" class="chart" aria-label="Eigenvalues against the Marchenko-Pastur band"></canvas>
+            <p class="legend"><span class="key ink"></span>sample <span class="key steel"></span>shrunk <span class="key bronze"></span>same data, each column shuffled <span class="key band"></span>pure-noise band</p>
+          </figure>
+          <figure class="panel">
+            <figcaption><span>Correlations: sample (lower left), shrunk (upper right)</span><span class="meta" id="c-heat-meta">–</span></figcaption>
+            <canvas id="c-heat" class="chart square" aria-label="Correlation heat map"></canvas>
+          </figure>
+        </div>
+        <h3>Out-of-sample test: does shrinkage give a less volatile portfolio?</h3>
+        <p class="body">
+          Every month from May 2011, each estimator built the minimum-variance portfolio from the trailing window, and the
+          portfolio was held for the next 21 trading days. The chart shows the realised volatility of those holdings. Every
+          lookback is scored on the same 186 months.
+        </p>
+        <div class="split">
+          <figure class="panel">
+            <figcaption><span>All 31 assets</span><span class="meta">realised vol of the min-var portfolio</span></figcaption>
+            <canvas id="c-sweep-all" class="chart" aria-label="Out-of-sample volatility by lookback, all assets"></canvas>
+          </figure>
+          <figure class="panel">
+            <figcaption><span>The 23 equity funds and stocks</span><span class="meta">realised vol of the min-var portfolio</span></figcaption>
+            <canvas id="c-sweep-eq" class="chart" aria-label="Out-of-sample volatility by lookback, equities"></canvas>
+          </figure>
+        </div>
+        <p class="legend center"><span class="key ink"></span>sample <span class="key bronze"></span>LW toward identity <span class="key steel"></span>LW on correlations <span class="key serial"></span>LW toward constant correlation</p>
+        <div class="verdict" id="c-verdict"></div>
+      </section>
+
+      <!-- ============================================================ IV -->
+      <section class="coupon wrap" id="var" aria-labelledby="var-h">
+        <header class="coupon-head">
+          <p class="coupon-no">Coupon IV</p>
+          <h2 id="var-h">Value at Risk, checked against the days that followed</h2>
+          <p class="intro">
+            A 99% one-day VaR is a loss the portfolio should exceed on about one day in a hundred. Each day the page
+            forecasts it from the previous window only, then compares it with that day's actual loss. Kupiec's test asks
+            whether the number of misses is right. Christoffersen's asks whether they bunch together, which a good forecast
+            shouldn't allow.
+          </p>
+        </header>
+        <div class="controls" role="group" aria-label="VaR settings">
+          <label>Portfolio <select id="v-port"></select></label>
+          <label>Method
+            <select id="v-method">
+              <option value="historical">historical</option><option value="normal">normal</option>
+              <option value="student_t">Student t</option><option value="ewma">EWMA normal (λ = 0.94)</option>
+              <option value="filtered">filtered historical</option>
+            </select>
+          </label>
+          <label>Level
+            <select id="v-alpha"><option value="0.95">95%</option><option value="0.975">97.5%</option><option value="0.99" selected>99%</option></select>
+          </label>
+          <label>Window
+            <select id="v-window"><option value="250">1 year</option><option value="500" selected>2 years</option><option value="1000">4 years</option></select>
+          </label>
+        </div>
+        <figure class="panel">
+          <figcaption><span>Daily loss and the VaR forecast for that day</span><span class="meta" id="v-meta">–</span></figcaption>
+          <canvas id="v-chart" class="chart tall" aria-label="Daily losses with VaR forecast and exceedances"></canvas>
+          <canvas id="v-zones" class="chart strip" aria-label="Basel traffic-light zone over trailing 250 days"></canvas>
+          <p class="legend"><span class="key faint"></span>daily loss <span class="key steel"></span>VaR <span class="key serial-dot"></span>exceedance <span class="key zone"></span>Basel zone of the trailing 250 days (99% only)</p>
+        </figure>
+        <div class="split">
+          <div class="readout" id="v-readout"></div>
+          <div class="scroll"><table class="data compact" id="v-years"></table></div>
+        </div>
+        <h3>The exceedance table: every method, three portfolios, 2009 to 2026</h3>
+        <div class="scroll"><table class="data" id="v-table"></table></div>
+        <h3>The same question asked today</h3>
+        <div id="v-today" class="today"></div>
+      </section>
+
+      <!-- ============================================================ V -->
+      <section class="coupon wrap" id="bt" aria-labelledby="bt-h">
+        <header class="coupon-head">
+          <p class="coupon-no">Coupon V</p>
+          <h2 id="bt-h">A walk-forward backtest that can't see the future</h2>
+          <p class="intro">
+            At the start of each month, every strategy gets the trailing window of returns and nothing after it, picks
+            weights, and pays a cost on what it trades. Between rebalances the weights drift with prices. The first decision
+            is on 13 April 2009, after the two-year window that holds the 2008 crash.
+          </p>
+        </header>
+        <div class="controls" role="group" aria-label="Backtest settings">
+          <label>Cost <input type="range" id="b-cost" min="0" max="100" step="5" value="10" /> <output id="b-cost-out">10 bp</output></label>
+          <label>Lookback
+            <select id="b-look"><option value="252">1 year</option><option value="504" selected>2 years</option><option value="1008">4 years</option></select>
+          </label>
+          <label>Rebalance
+            <select id="b-every"><option value="1" selected>monthly</option><option value="3">quarterly</option><option value="12">yearly</option></select>
+          </label>
+          <label class="check danger"><input type="checkbox" id="b-cheat" /> Let windows see 21 days ahead</label>
+        </div>
+        <div class="chips" id="b-chips" role="group" aria-label="Strategies shown"></div>
+        <figure class="panel">
+          <figcaption><span>Growth of $1, log scale, after costs</span><span class="meta" id="b-meta">–</span></figcaption>
+          <canvas id="b-chart" class="chart tall" aria-label="Wealth of each strategy over time"></canvas>
+        </figure>
+        <figure class="panel">
+          <figcaption><span>Sharpe ratio with its 95% bootstrap interval</span><span class="meta">stationary bootstrap, 21-day mean blocks</span></figcaption>
+          <canvas id="b-forest" class="chart forest" aria-label="Sharpe ratios with confidence intervals"></canvas>
+        </figure>
+        <div class="scroll"><table class="data" id="b-table"></table></div>
+        <div class="verdict" id="b-verdict"></div>
+      </section>
+
+      <!-- ============================================================ VI -->
+      <section class="coupon wrap" id="sr" aria-labelledby="sr-h">
+        <header class="coupon-head">
+          <p class="coupon-no">Coupon VI</p>
+          <h2 id="sr-h">How much is a Sharpe ratio worth?</h2>
+          <p class="intro">
+            Seventeen years of daily data sounds like a lot. For an annual Sharpe ratio near 0.8 the standard error is still
+            about 0.24, Lo's √((1 + SR²/2)/T) on daily figures, annualised. The bootstrap resamples blocks of days so that
+            calm and turbulent spells stay together, and gives an interval without assuming normal returns.
+          </p>
+        </header>
+        <div class="controls" role="group" aria-label="Bootstrap settings">
+          <label>Strategy <select id="s-name"></select></label>
+          <label>Mean block <input type="range" id="s-block" min="1" max="126" step="1" value="21" /> <output id="s-block-out">21 days</output></label>
+        </div>
+        <div class="split">
+          <figure class="panel">
+            <figcaption><span>2,000 bootstrap Sharpe ratios</span><span class="meta" id="s-meta">–</span></figcaption>
+            <canvas id="s-hist" class="chart" aria-label="Bootstrap distribution of the Sharpe ratio"></canvas>
+          </figure>
+          <div class="readout" id="s-readout"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ VII -->
+      <section class="coupon wrap" id="beyond" aria-labelledby="by-h">
+        <header class="coupon-head">
+          <p class="coupon-no">Coupon VII</p>
+          <h2 id="by-h">Beyond mean and variance</h2>
+          <p class="intro">
+            Three ways to build a portfolio that need less from the return estimates. Risk parity ignores expected returns
+            and spreads risk evenly. Black–Litterman starts from the returns that would make a benchmark optimal and moves
+            only as far as your views justify. Minimum CVaR replaces variance by the average loss on the worst days, which
+            becomes a linear program.
+          </p>
+        </header>
+        <h3>Risk parity: who carries the risk</h3>
+        <p class="body">
+          Each bar is an asset's share of portfolio variance, w_i(Σw)_i / wᵀΣw. In equal weights a few volatile assets carry
+          most of it. Risk parity solves Spinu's convex problem, minimise ½yᵀΣy − Σ ln y_i / n, by Newton's method, so every
+          share comes out at exactly 1/31.
+        </p>
+        <div class="controls" role="group" aria-label="Risk parity comparison">
+          <label>Portfolio
+            <select id="p-which"><option value="equal">equal weight</option><option value="inverse_vol">inverse volatility</option><option value="risk_parity" selected>risk parity</option><option value="min_var">minimum variance</option></select>
+          </label>
+        </div>
+        <figure class="panel">
+          <figcaption><span>Weights (filled) and risk contributions (outlined)</span><span class="meta" id="p-meta">–</span></figcaption>
+          <canvas id="p-chart" class="chart" aria-label="Weights and risk contributions"></canvas>
+        </figure>
+
+        <h3>Black–Litterman: equilibrium returns, nudged by views</h3>
+        <p class="body">
+          The prior is the return each asset would need for equal weights to be the best portfolio, π = δΣw. A view such as
+          "technology beats utilities by 3% a year" moves the estimate by Bayes' rule, weighted by how confident you are
+          against the prior's own uncertainty τΣ.
+        </p>
+        <div id="bl-views" class="views"></div>
+        <div class="controls"><button type="button" class="button" id="bl-add">Add a view</button><span class="hint" id="bl-hint"></span></div>
+        <div class="split">
+          <figure class="panel">
+            <figcaption><span>Expected returns, annual</span><span class="meta">prior π and posterior μ</span></figcaption>
+            <canvas id="bl-mu" class="chart" aria-label="Prior and posterior expected returns"></canvas>
+          </figure>
+          <figure class="panel">
+            <figcaption><span>Long-only weights</span><span class="meta" id="bl-w-meta">dashed line: 1/31, the weights with no views</span></figcaption>
+            <canvas id="bl-w" class="chart" aria-label="Black-Litterman weights"></canvas>
+          </figure>
+        </div>
+
+        <h3>Minimum CVaR as a linear program</h3>
+        <p class="body">
+          Rockafellar and Uryasev showed that CVaR at level α equals min over v of v + E[(loss − v)⁺]/(1 − α). Write each
+          scenario's (·)⁺ as a variable u_s ≥ 0 and the whole problem is linear in w, v and u. The page builds it from the
+          window's daily returns and hands it to the interior-point solver from project 15.
+        </p>
+        <div class="controls" role="group" aria-label="CVaR settings">
+          <label>Level <select id="cv-alpha"><option value="0.9">90%</option><option value="0.95" selected>95%</option><option value="0.99">99%</option></select></label>
+          <label>Scenarios <select id="cv-look"><option value="252">1 year</option><option value="504" selected>2 years</option></select></label>
+          <button type="button" class="button primary" id="cv-run">Solve the LP</button>
+        </div>
+        <div class="split">
+          <figure class="panel">
+            <figcaption><span>The worst 60 days in the window</span><span class="meta" id="cv-meta">–</span></figcaption>
+            <canvas id="cv-chart" class="chart" aria-label="Worst losses of min-CVaR, min-variance and equal-weight portfolios"></canvas>
+            <p class="legend"><span class="key serial"></span>min CVaR <span class="key steel"></span>min variance <span class="key bronze"></span>equal weight</p>
+          </figure>
+          <div class="readout" id="cv-readout"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap colophon">
+      <p>
+        Prices: Yahoo Finance daily closes adjusted for splits and dividends, downloaded 27 November 2026. Risk-free rate:
+        3-month Treasury bill, FRED series DTB3. All code is NumPy, running in Pyodide; SciPy, scikit-learn and HiGHS were
+        used only offline, as references. Source and README in the project folder.
+      </p>
+      <p>This is a learning project about measurement, not investment advice. Past returns, as every coupon here shows, are a noisy guide.</p>
+    </footer>
+  </body>
+</html>

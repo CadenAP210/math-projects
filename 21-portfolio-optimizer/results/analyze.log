@@ -1,0 +1,64 @@
+31 assets, 4939 daily returns, 2007-04-12 .. 2026-11-25
+normality: every JB p < 1e-10: True; SPY exkurt 13.8, beyond 4σ 37 (normal expects 0.31), t ν 2.44; median ν 3.17
+  SPY worst day 2020-03-16 -10.94% = -9.4σ (normal: once in 1.22e+18 years)  [1.4s]
+frontier (2024-11-21..): closed form vs own QP 3.4e-14, vs IPM 1.6e-08, vs SLSQP 1.8e-07 (0 SLSQP failures)
+  long-only: own vs IPM 3.2e-06, vs SLSQP 5.0e-08; objective SLSQP−own in [-2.8e-09, 8.4e-13]; own 1.4 ms, IPM 9.3 ms
+  in-sample max Sharpe 3.18 (the estimation-error warning)
+OOS min-variance vol, all (31 assets, 186 months from 2011-05-02):
+   L=   42 sample 1.63%  ledoit_wolf 4.77% (t +32.8)  ledoit_wolf_corr 1.16% (t -18.2)  ledoit_wolf_cc 1.13% (t -19.2)
+   L=   63 sample 1.13%  ledoit_wolf 4.24% (t +43.7)  ledoit_wolf_corr 1.10% (t -5.8)  ledoit_wolf_cc 1.08% (t -6.5)
+   L=  126 sample 0.97%  ledoit_wolf 3.49% (t +44.0)  ledoit_wolf_corr 1.02% (t -0.2)  ledoit_wolf_cc 1.03% (t -0.2)
+   L=  252 sample 0.94%  ledoit_wolf 2.69% (t +38.5)  ledoit_wolf_corr 0.97% (t +1.1)  ledoit_wolf_cc 0.97% (t +1.9)
+   L=  504 sample 0.93%  ledoit_wolf 2.24% (t +34.2)  ledoit_wolf_corr 0.97% (t +1.9)  ledoit_wolf_cc 0.97% (t +2.9)
+   L= 1008 sample 0.92%  ledoit_wolf 2.03% (t +28.9)  ledoit_wolf_corr 0.95% (t +2.6)  ledoit_wolf_cc 0.96% (t +3.8)
+OOS min-variance vol, equity (23 assets, 186 months from 2011-05-02):
+   L=   42 sample 16.63%  ledoit_wolf 12.37% (t -18.1)  ledoit_wolf_corr 12.43% (t -17.9)  ledoit_wolf_cc 12.82% (t -16.7)
+   L=   63 sample 13.57%  ledoit_wolf 12.11% (t -13.7)  ledoit_wolf_corr 12.16% (t -13.5)  ledoit_wolf_cc 12.55% (t -11.2)
+   L=  126 sample 12.33%  ledoit_wolf 12.12% (t -9.0)  ledoit_wolf_corr 12.10% (t -8.8)  ledoit_wolf_cc 12.18% (t -6.4)
+   L=  252 sample 12.18%  ledoit_wolf 12.26% (t -5.8)  ledoit_wolf_corr 12.25% (t -5.8)  ledoit_wolf_cc 12.31% (t -3.8)
+   L=  504 sample 12.43%  ledoit_wolf 12.52% (t -3.9)  ledoit_wolf_corr 12.51% (t -3.6)  ledoit_wolf_cc 12.55% (t -2.3)
+   L= 1008 sample 12.78%  ledoit_wolf 12.79% (t -2.6)  ledoit_wolf_corr 12.79% (t -2.5)  ledoit_wolf_cc 12.79% (t -1.9)
+  correlation eigenvalues: top 11.1 (36% of the trace), 5 above the MP edge 1.56; shuffled data top 1.47; variance ratio max/min 1218  [2.8s]
+VaR backtests, 500-day window (exceedances / expected, Kupiec p, independence p):
+   SPY   historical   56/44  pof 0.092  ind 4.6e-06  red 260  realised/CVaR 1.07
+   SPY   normal      101/44  pof 2.5e-13  ind 3.3e-07  red 1133  realised/CVaR 1.33
+   SPY   student_t    70/44  pof 0.00037  ind 1e-06  red 508  realised/CVaR 1.0
+   SPY   ewma        105/44  pof 7.7e-15  ind 0.015  red 361  realised/CVaR 1.19
+   SPY   filtered     52/44  pof 0.26  ind 0.0031  red 0  realised/CVaR 0.99
+   60/40 historical   59/44  pof 0.036  ind 9.6e-06  red 234  realised/CVaR 1.05
+   60/40 normal       89/44  pof 3.2e-09  ind 1.1e-10  red 740  realised/CVaR 1.36
+   60/40 student_t    69/44  pof 0.0006  ind 7.9e-07  red 524  realised/CVaR 1.03
+   60/40 ewma         98/44  pof 3e-12  ind 0.027  red 226  realised/CVaR 1.18
+   60/40 filtered     53/44  pof 0.21  ind 0.00037  red 0  realised/CVaR 1.0
+   1/N   historical   55/44  pof 0.12  ind 0.00053  red 235  realised/CVaR 1.07
+   1/N   normal       84/44  pof 1e-07  ind 3.4e-08  red 704  realised/CVaR 1.38
+   1/N   student_t    66/44  pof 0.0024  ind 4.3e-06  red 363  realised/CVaR 1.07
+   1/N   ewma         97/44  pof 6.9e-12  ind 0.083  red 250  realised/CVaR 1.19
+   1/N   filtered     55/44  pof 0.12  ind 0.0048  red 0  realised/CVaR 0.97
+  last-day 99% VaR / CVaR of 1/N: historical 1.55%/2.86%, normal 1.52%/1.75%, student_t 1.66%/2.50%, mc_normal 1.52%/1.74%, mc_t 1.72%/2.39%, cornish_fisher 4.26%  [13.5s]
+walk-forward from 2009-04-13 (4435 days, monthly, 504-day lookback, 10 bp):
+   SPY                          CAGR 14.82% vol 17.21% SR  0.81 [ 0.40, 1.26] MDD 33.7% turn  0.06/yr  ΔSR vs 1/N -0.06 [-0.21,+0.09]  (0.0s)
+   60/40                        CAGR  9.93% vol  9.87% SR  0.86 [ 0.45, 1.32] MDD 21.3% turn  0.26/yr  ΔSR vs 1/N -0.01 [-0.20,+0.18]  (0.0s)
+   1/N                          CAGR 12.33% vol 12.65% SR  0.87 [ 0.45, 1.35] MDD 28.8% turn  0.43/yr  (0.0s)
+   Min-var, sample              CAGR  1.24% vol  0.94% SR -0.22 [-0.72, 0.24] MDD  5.2% turn  0.99/yr  ΔSR vs 1/N -1.09 [-1.75,-0.49]  (0.0s)
+   Min-var, Ledoit–Wolf         CAGR  2.63% vol  2.20% SR  0.53 [ 0.03, 1.07] MDD  9.8% turn  1.21/yr  ΔSR vs 1/N -0.34 [-0.84,+0.16]  (0.2s)
+   Min-var, LW correlation      CAGR  1.32% vol  0.97% SR -0.14 [-0.61, 0.31] MDD  5.0% turn  0.68/yr  ΔSR vs 1/N -1.01 [-1.65,-0.42]  (0.2s)
+   Min-var, constant corr.      CAGR  1.27% vol  0.98% SR -0.19 [-0.65, 0.26] MDD  5.1% turn  0.65/yr  ΔSR vs 1/N -1.06 [-1.70,-0.46]  (0.0s)
+   Min-var long-only, sample    CAGR  1.76% vol  1.32% SR  0.23 [-0.23, 0.69] MDD  5.7% turn  0.17/yr  ΔSR vs 1/N -0.64 [-1.21,-0.11]  (0.3s)
+   Min-var long-only, LW        CAGR  2.67% vol  2.16% SR  0.56 [ 0.08, 1.07] MDD  8.9% turn  0.55/yr  ΔSR vs 1/N -0.31 [-0.80,+0.17]  (0.4s)
+   Max Sharpe long-only         CAGR  6.57% vol  8.77% SR  0.60 [ 0.18, 1.06] MDD 23.3% turn  3.98/yr  ΔSR vs 1/N -0.26 [-0.76,+0.18]  (0.5s)
+   Inverse volatility           CAGR  7.72% vol  7.23% SR  0.86 [ 0.43, 1.35] MDD 16.9% turn  0.42/yr  ΔSR vs 1/N -0.00 [-0.12,+0.10]  (0.0s)
+   Risk parity                  CAGR  7.03% vol  6.01% SR  0.92 [ 0.47, 1.40] MDD 14.8% turn  0.45/yr  ΔSR vs 1/N +0.05 [-0.22,+0.31]  (0.2s)
+   Min-CVaR 95%                 CAGR  1.81% vol  1.33% SR  0.27 [-0.20, 0.73] MDD  5.8% turn  0.25/yr  ΔSR vs 1/N -0.60 [-1.17,-0.05]  (68.6s)
+  Sharpe by cost (bp): 1/N: 0.87 0.87 0.86 0.85 0.84; Min-var long-only, LW: 0.58 0.56 0.52 0.45 0.32; Risk parity: 0.93 0.92 0.91 0.89 0.85; Max Sharpe long-only: 0.65 0.60 0.54 0.42 0.19; Min-var, sample: -0.12 -0.22 -0.38 -0.63 -1.04
+  lookahead bug (window shifted 21 days into the future): Sharpe 1.63, CAGR 16.0%
+  equities only (23): 1/N vol 15.8% SR 0.86; Min-var, sample vol 12.3% SR 0.57; Min-var, Ledoit–Wolf vol 12.3% SR 0.67; Min-var, LW correlation vol 12.3% SR 0.66; Min-var long-only, LW vol 12.9% SR 0.76; Risk parity vol 14.8% SR 0.87
+  min-CVaR audit: 193/212 solves reported optimal; worst CVaR vs HiGHS 3.6e-05 relative, worst |Δw| 7.6e-05, worst residual 3.3e-06
+  [153.4s]
+Sharpe SPY 0.81: Lo SE 0.239, Mertens 0.241, bootstrap SE by block 1:0.239, 5:0.229, 21:0.218, 63:0.197, 126:0.181
+  coverage of 95% intervals on GARCH-t data (300 sims): lo 92.0%, mertens 92.0%, boot 92.0%; years to detect SR 0.5: 15.4  [5.3s]
+risk parity: 6 Newton steps, contribution spread 7.9e-10; equal weight's largest contribution 7.4% (SLV), smallest 0.05%
+  CVaR LP W=252 α=0.95: optimal in 18 its 91 ms, CVaR 0.1801% vs HiGHS 0.1801%, |Δw| 2.6e-08, 8 holdings
+  CVaR LP W=504 α=0.95: optimal in 19 its 250 ms, CVaR 0.1738% vs HiGHS 0.1738%, |Δw| 2.4e-08, 5 holdings
+  CVaR LP W=504 α=0.99: optimal in 19 its 249 ms, CVaR 0.2486% vs HiGHS 0.2486%, |Δw| 2.3e-11, 5 holdings
+  CVaR LP W=1000 α=0.95: optimal in 27 its 1214 ms, CVaR 0.2320% vs HiGHS 0.2320%, |Δw| 4.1e-11, 4 holdings
