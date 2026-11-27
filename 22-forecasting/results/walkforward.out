@@ -1,0 +1,10 @@
+hw_add24           4.5 s  Holt–Winters additive, daily season
+fpl                0.0 s  FPL's own day-ahead forecast
+hw_add168          7.9 s  Holt–Winters additive, weekly season
+hw_mul168         10.5 s  Holt–Winters multiplicative, weekly season
+hw_add168_da      31.4 s  Holt–Winters additive, weekly season, fitted to day-ahead error
+hw_mul168_da      32.3 s  Holt–Winters multiplicative, weekly season, fitted to day-ahead error
+sarima            60.6 s  Seasonal ARIMA(2,0,1)(0,1,1)[24]
+dhr               72.6 s  Harmonic regression with ARMA errors
+gbm              573.0 s  Gradient-boosted trees
+wrote /Users/cadenpitcher/Desktop/projects/math_projects/22-forecasting/results/walkforward.npz

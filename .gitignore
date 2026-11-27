@@ -13,3 +13,6 @@ skills-lock.json
 .DS_Store
 __pycache__/
 .pytest_cache/
+22-forecasting/data/raw/
+22-forecasting/results/walkforward/
+22-forecasting/results/learning/

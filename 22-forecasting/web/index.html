@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tomorrow's Load</title>
+    <meta
+      name="description"
+      content="A time-series forecasting library written from scratch in Python and running in your browser, tested on a year of Florida Power &amp; Light's hourly electricity demand: autocorrelation and differencing, Yule–Walker and least squares, Holt–Winters, seasonal ARIMA fitted through a Kalman filter, harmonic regression and gradient-boosted trees, with prediction intervals checked against what happened."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Public+Sans:ital,wght@0,400;0,600;1,400&family=Courier+Prime:wght@400;700&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 26 projects</a>
+      <span>Project 22: statistics, signal processing</span>
+    </header>
+
+    <main>
+      <!-- ============================================================ hero -->
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="hero-text">
+          <p class="kicker">Load dispatcher's log · Florida Power &amp; Light</p>
+          <h1 id="title">Tomorrow's load, with honest error bars</h1>
+          <p class="lede">
+            Every morning a utility has to say how much electricity its customers will use tomorrow, hour by hour,
+            so it can line up the power plants. This page does the same job for Florida Power &amp; Light with
+            forecasting methods written from scratch. Then it checks them against a whole year of what really
+            happened, including whether an "80% range" really catches the truth 80% of the time.
+          </p>
+          <p id="runtime" role="status" class="runtime">Starting Python…</p>
+        </div>
+        <figure class="chart strip hero-strip">
+          <figcaption>
+            <span>Demand and temperature, two weeks</span>
+            <span class="meta" id="hero-meta">–</span>
+          </figcaption>
+          <div class="pens" aria-hidden="true">
+            <span class="pen ink">Demand, MWh in the hour</span>
+            <span class="pen temp">Miami temperature, °C</span>
+          </div>
+          <canvas id="hero-chart" class="tall" role="img" aria-label="Hourly electricity demand and temperature over two weeks"></canvas>
+          <div class="controls">
+            <label>Two weeks ending
+              <input type="date" id="hero-date" />
+            </label>
+            <button type="button" class="chip" data-jump="2026-08-17">Record peak</button>
+            <button type="button" class="chip" data-jump="2026-02-05">February cold snap</button>
+            <button type="button" class="chip" data-jump="2025-12-28">Christmas</button>
+          </div>
+        </figure>
+      </section>
+
+      <!-- ============================================================ I -->
+      <section class="wrap section" aria-labelledby="s1">
+        <p class="kicker">Entry I · Memory</p>
+        <h2 id="s1">How much today tells you about tomorrow</h2>
+        <div class="body">
+          <p>
+            The autocorrelation at lag <em>k</em> says how closely the series lines up with itself shifted <em>k</em>
+            hours. Demand remembers a lot: the same hour yesterday and the same hour last week look almost the same.
+            Most forecasting models need a series whose average and spread don't drift (a stationary one), so the
+            usual first move is to subtract yesterday's value at the same hour, and then maybe the previous hour's.
+            Two tests check the result. The ADF test looks for a random walk and the KPSS test looks for drift, and
+            they come at the question from opposite sides.
+          </p>
+        </div>
+        <figure class="chart">
+          <figcaption><span>Autocorrelation (top) and partial autocorrelation (bottom) of log demand</span><span class="meta" id="acf-meta">–</span></figcaption>
+          <canvas id="acf-chart" class="tall" role="img" aria-label="Autocorrelation and partial autocorrelation bars for lags up to eight days"></canvas>
+          <div class="controls">
+            <div class="seg" role="group" aria-label="Differencing">
+              <button type="button" class="seg-b" data-diff="none" aria-pressed="true">As recorded</button>
+              <button type="button" class="seg-b" data-diff="24" aria-pressed="false">Minus same hour yesterday</button>
+              <button type="button" class="seg-b" data-diff="24-1" aria-pressed="false">…then minus the hour before</button>
+            </div>
+          </div>
+          <div class="verdicts" id="acf-verdicts"></div>
+        </figure>
+
+        <h3>Two ways to fit an autoregression</h3>
+        <div class="body">
+          <p>
+            An AR(<em>p</em>) model predicts the next value from the last <em>p</em>. You can fit it from the
+            autocorrelations alone by solving the Yule–Walker equations, which the Durbin–Levinson recursion does in
+            O(<em>p</em>²) steps, or by ordinary least squares on lagged copies of the series. On a long series they
+            should land in the same place.
+          </p>
+        </div>
+        <figure class="chart">
+          <figcaption><span>AR coefficients on demand minus the same hour yesterday, past year</span><span class="meta" id="ar-meta">–</span></figcaption>
+          <canvas id="ar-chart" role="img" aria-label="Yule–Walker and least squares coefficients side by side"></canvas>
+          <div class="controls">
+            <label>Order <em>p</em> <input type="range" id="ar-p" min="1" max="72" value="26" /> <output id="ar-p-out">26</output></label>
+            <span class="legend"><span class="sw ink"></span>Yule–Walker <span class="sw fc"></span>Least squares</span>
+          </div>
+        </figure>
+      </section>
+
+      <!-- ============================================================ II -->
+      <section class="wrap section" aria-labelledby="s2">
+        <p class="kicker">Entry II · Exponential smoothing</p>
+        <h2 id="s2">Holt–Winters, and what you fit it to</h2>
+        <div class="body">
+          <p>
+            Holt–Winters keeps three running numbers, a level, a trend and a weekly pattern, and nudges each one
+            toward every new reading by a fixed fraction (α, β, γ). The textbook fits those fractions to make the
+            next hour's forecast as good as possible. That turns out to be the wrong target for a forecast made a
+            day ahead. Switch between the two and watch the fitted weights and the forecast band.
+          </p>
+        </div>
+        <div class="two">
+          <figure class="chart">
+            <figcaption><span>Forecast for the next day from 09:00</span><span class="meta" id="hw-meta">–</span></figcaption>
+            <canvas id="hw-chart" class="tall" role="img" aria-label="Holt–Winters forecast with 80% and 95% bands against what happened"></canvas>
+            <div class="controls">
+              <label>Issue day <input type="date" id="hw-date" /></label>
+              <div class="seg" role="group" aria-label="Seasonality">
+                <button type="button" class="seg-b" data-hw-seas="mul" aria-pressed="true">Multiplicative</button>
+                <button type="button" class="seg-b" data-hw-seas="add" aria-pressed="false">Additive</button>
+              </div>
+              <div class="seg" role="group" aria-label="Fit criterion">
+                <button type="button" class="seg-b" data-hw-crit="day" aria-pressed="true">Fit to day-ahead error</button>
+                <button type="button" class="seg-b" data-hw-crit="one" aria-pressed="false">Fit to next-hour error</button>
+              </div>
+            </div>
+          </figure>
+          <figure class="chart">
+            <figcaption><span>Error as α and γ vary</span><span class="meta" id="surf-meta">–</span></figcaption>
+            <canvas id="surf-chart" class="square" role="img" aria-label="Heat map of forecast error over the smoothing weights"></canvas>
+            <p class="hint" id="surf-hint">Stronger blue means lower error. The ring marks the fitted weights.</p>
+          </figure>
+        </div>
+        <dl class="readout" id="hw-readout"></dl>
+      </section>
+
+      <!-- ============================================================ III -->
+      <section class="wrap section" aria-labelledby="s3">
+        <p class="kicker">Entry III · State space</p>
+        <h2 id="s3">Seasonal ARIMA through a Kalman filter</h2>
+        <div class="body">
+          <p>
+            An ARMA model can be rewritten as a hidden state that moves forward one step at a time, with the
+            reading being one coordinate of that state. The Kalman filter tracks the state's mean and uncertainty
+            as each hour arrives, and the surprise at each step gives the exact likelihood. The fitter maximises
+            that likelihood. The filter's uncertainty <em>F</em> starts high and settles once it has seen enough
+            data. After that the gain is constant and the code switches to a cheaper loop.
+          </p>
+        </div>
+        <div class="two">
+          <figure class="chart">
+            <figcaption><span>Forecast for the next day from 09:00</span><span class="meta" id="ar2-meta">–</span></figcaption>
+            <canvas id="sar-chart" class="tall" role="img" aria-label="Seasonal ARIMA forecast with bands against what happened"></canvas>
+            <div class="controls">
+              <label>Issue day <input type="date" id="sar-date" /></label>
+              <label>AR <select id="sar-p"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>
+              <label>MA <select id="sar-q"><option>0</option><option selected>1</option><option>2</option></select></label>
+              <label>Seasonal MA <select id="sar-Q"><option>0</option><option selected>1</option></select></label>
+            </div>
+          </figure>
+          <figure class="chart">
+            <figcaption><span>Inside the filter</span><span class="meta" id="kf-meta">–</span></figcaption>
+            <canvas id="kf-chart" class="tall" role="img" aria-label="Kalman filter innovation variance settling, and the autocorrelation of what the model left over"></canvas>
+          </figure>
+        </div>
+        <dl class="readout" id="sar-readout"></dl>
+      </section>
+
+      <!-- ============================================================ IV -->
+      <section class="wrap section" aria-labelledby="s4">
+        <p class="kicker">Entry IV · The test</p>
+        <h2 id="s4">A year of forecasts, scored</h2>
+        <div class="body" id="walk-intro">
+          <p>
+            Every morning at 09:00 from 25 November 2025 to 24 November 2026, each model forecast all 24 hours of
+            the next day using only data it would have had at that moment. That's 16 to 39 hours ahead. Models
+            re-estimated themselves on their own schedule and never saw the future. Accuracy is MASE: the average
+            miss divided by 794 MWh, which is how much demand changes from one day to the next at the same hour,
+            averaged over the training years. "Same hour yesterday" scores 1.41 rather than about 1 because at 09:00
+            today's hours from 9 a.m. on haven't happened yet, so for most of tomorrow it has to copy the day before
+            yesterday. The coverage
+            columns count how often the real value landed inside each model's range; green means the 95% confidence
+            interval for that count includes the target.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="board" id="board">
+            <caption class="visually-hidden">Accuracy and interval coverage of every model over the test year</caption>
+          </table>
+        </div>
+        <figure class="chart">
+          <figcaption><span>How often the truth landed inside the 80% range</span><span class="meta">bars: 95% confidence interval, by forecast day</span></figcaption>
+          <canvas id="cover-chart" role="img" aria-label="Coverage of the 80% intervals for each model, with confidence intervals, against the 80% target"></canvas>
+        </figure>
+
+        <h3>Any day of the test year</h3>
+        <figure class="chart">
+          <figcaption><span id="day-title">–</span><span class="meta" id="day-meta">–</span></figcaption>
+          <canvas id="cal-chart" class="cal" role="img" aria-label="Calendar strip of the test year, shaded by how far off the best model was each day. Click a day to see it."></canvas>
+          <canvas id="day-chart" class="tall" role="img" aria-label="The chosen day's forecasts against what happened"></canvas>
+          <div class="controls">
+            <label>Model <select id="day-model"></select></label>
+            <span class="hint">Calendar: darker means a bigger miss that day, darkest at 15% or more. Click any day.</span>
+            <span class="legend"><span class="sw ink"></span>What happened <span class="sw fc"></span>Forecast <span class="sw fpl"></span>FPL's own forecast</span>
+          </div>
+        </figure>
+      </section>
+
+      <!-- ============================================================ V -->
+      <section class="wrap section" aria-labelledby="s5">
+        <p class="kicker">Entry V · Stretch goals</p>
+        <h2 id="s5">Several rhythms at once, and when simple models win</h2>
+        <div class="body" id="stretch-intro">
+          <p>
+            Demand has three rhythms at once: the day, the week and the year. The harmonic regression describes them
+            with sine and cosine terms (6 pairs for the day, 3 for weekends, 2 for the year). It adds cooling and heating degrees
+            from the day-earlier temperature forecast and lets an ARMA model handle what's left. The boosted trees
+            get the same inputs as plain columns and learn the shape themselves.
+          </p>
+        </div>
+        <div class="two">
+          <figure class="chart">
+            <figcaption><span>Error by hour of the day</span><span class="meta">MASE, test year</span></figcaption>
+            <canvas id="hour-chart" role="img" aria-label="Forecast error by local hour for the main models"></canvas>
+          </figure>
+          <figure class="chart">
+            <figcaption><span>Boosted trees with less history</span><span class="meta">MASE on every third test day</span></figcaption>
+            <canvas id="learn-chart" role="img" aria-label="Error of gradient-boosted trees as the training history grows, against the harmonic regression"></canvas>
+          </figure>
+        </div>
+        <div class="body" id="stretch-notes">
+          <p>
+            On average the trees win clearly. With only 3 months of history they already beat every classical model
+            (MASE 1.18 against 1.55 to 1.59), and a year of history brings them to 1.00. More than a year doesn't
+            help, because demand grows every year and older years describe a smaller system.
+          </p>
+          <p>
+            The simple models win when the weather leaves the range the trees were trained on. In the cold snap of
+            31 January to 4 February 2026, Miami fell to 2.3 °C. The coldest hour in the training data was 4.5 °C.
+            A tree can only repeat values it has seen, so it missed by 20.6%. The regression's straight-line heating
+            term kept going and missed by 17.2%. They also win on cost: a Holt–Winters fit takes about a second,
+            while a year of tree refits takes nine minutes. Every model, FPL's included, makes its largest errors
+            between 3 and 5 p.m., when air conditioning load peaks.
+          </p>
+        </div>
+      </section>
+
+      <section class="wrap section notes" aria-labelledby="s6">
+        <h2 id="s6">Method notes</h2>
+        <div class="body" id="method-notes">
+          <p>
+            <b>Data.</b> FPL's hourly demand and its published day-ahead forecast come from the EIA-930 grid monitor,
+            1 January 2022 to 25 November 2026. Miami temperature comes from Open-Meteo: ERA5 for what happened, and
+            the GFS run from the day before for what a forecaster would have known. The temperature forecast misses
+            by 2.0 °C (RMSE). 740 hours were missing and 29 were glitches, such as one-hour spikes or dropouts. Each was
+            filled from the same hour a week earlier. The rule flags a short run of hours far from the usual level
+            only when it starts or ends with a jump the time of day doesn't explain, so the February 2026 cold snap
+            stays in.
+          </p>
+          <p>
+            <b>Models.</b> Everything is NumPy, including the optimizers (Nelder–Mead and BFGS). ARIMA uses Harvey's
+            state-space form with the exact Gaussian likelihood, the mean and variance concentrated out, and the
+            starting covariance from the stationary Lyapunov equation. Holt–Winters uses Hyndman's ETS state-space
+            form, with closed-form intervals for the additive model and 2,000 simulated paths for the
+            multiplicative one. When it is fitted to day-ahead error, its intervals come from its own in-sample
+            16–39 hour misses. The harmonic regression has 6 daily, 3 weekend and 2 yearly Fourier pairs, cooling
+            and heating degrees from the temperature forecast, and a holiday flag, with ARMA(2,1)×(1,0)[24] errors fitted by
+            generalised least squares inside the same Kalman filter. The boosted trees are histogram trees with
+            pinball loss for the quantiles.
+          </p>
+          <p>
+            <b>Checks.</b> 32 tests compare the code with statsmodels (ACF, PACF, ADF, KPSS, Ljung–Box, the ARIMA
+            log-likelihood to 1e-12), scipy and LightGBM, and check that no model reads data from after its issue
+            time. One difference turned up: on ARIMA(3,0,2)(0,1,1)[24], statsmodels' default start stops at a lower
+            likelihood (1347.06) than this code finds (1353.56). Started from this code's estimates, statsmodels
+            agrees.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap footer">
+      <p>
+        Demand and FPL's day-ahead forecast: U.S. Energy Information Administration, Hourly Electric Grid Monitor
+        (form EIA-930). Temperatures: Open-Meteo, ERA5 reanalysis and archived GFS forecasts. All the fitting and
+        forecasting on this page runs in Python in your browser through Pyodide.
+      </p>
+    </footer>
+  </body>
+</html>

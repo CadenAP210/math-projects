@@ -1,0 +1,18 @@
+EIA demand
+  EIA930_BALANCE_2022_Jan_Jun.csv: 3790 demand hours so far
+  EIA930_BALANCE_2022_Jul_Dec.csv: 8205 demand hours so far
+  EIA930_BALANCE_2023_Jan_Jun.csv: 12547 demand hours so far
+  EIA930_BALANCE_2023_Jul_Dec.csv: 16866 demand hours so far
+  EIA930_BALANCE_2024_Jan_Jun.csv: 21184 demand hours so far
+  EIA930_BALANCE_2024_Jul_Dec.csv: 25575 demand hours so far
+  EIA930_BALANCE_2025_Jan_Jun.csv: 29917 demand hours so far
+  EIA930_BALANCE_2025_Jul_Dec.csv: 34332 demand hours so far
+  EIA930_BALANCE_2026_Jan_Jun.csv: 38674 demand hours so far
+  EIA930_BALANCE_2026_Jul_Dec.csv: 42249 demand hours so far
+Open-Meteo temperatures
+  temperatures 2022
+  temperatures 2023
+  temperatures 2024
+  temperatures 2025
+  temperatures 2026
+wrote 42960 hours to /Users/cadenpitcher/Desktop/projects/math_projects/22-forecasting/data/hourly.csv
