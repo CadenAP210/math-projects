@@ -1,0 +1,103 @@
+{
+ "System": {
+  "system_id": 10723,
+  "site_id": 4213,
+  "public_name": "Pvoutput.org Corresolar 1",
+  "area": "",
+  "power": "8.64",
+  "started_on": "2016-08-22 00:00:00",
+  "ended_on": "",
+  "comments": "PVOUTPUT_ID=47952",
+  "data_prize": "f",
+  "timezone_code": "America/New_York",
+  "us_region": "Unknown"
+ },
+ "Site": {
+  "site_id": "4213",
+  "name": "Pvoutput.org 47952 Corresolar 1",
+  "public_name": "Pvoutput.org Corresolar 1",
+  "location": "ZIP: 33331",
+  "us_region": "Unknown",
+  "latitude": "26.056111",
+  "longitude": "-80.36373",
+  "elevation": "1.48349404335022",
+  "climate_type": "Am"
+ },
+ "Mount": {
+  "Mount 0": {
+   "mount_id": 13480,
+   "name": "Pvoutput.org 47952 Corresolar 1_mount",
+   "manufacturer": "Unknown",
+   "model": "Unknown",
+   "tracking": "f",
+   "type": "unknown",
+   "azimuth": "270.0",
+   "tilt": "18.0"
+  }
+ },
+ "Inverters": {
+  "Inverter 0": {
+   "inverter_id": "17144",
+   "name": "Pvoutput.org 47952 Corresolar 1_inverter",
+   "manufacturer": "Solaredge 7600US",
+   "model": "Solaredge 7600US",
+   "type": "Unknown",
+   "quantity": "1",
+   "serial_num": "Unknown",
+   "comments": "",
+   "time_interval": "L",
+   "modules_per_string": "",
+   "num_strings": ""
+  }
+ },
+ "Modules": {
+  "Module 0": {
+   "module_id": "13737",
+   "inverter_id": "None",
+   "name": "Pvoutput.org 47952 Corresolar 1_module",
+   "manufacturer": "Canadian Solar",
+   "model": "cs6k-270m",
+   "type": "mono-Si",
+   "quantity": "32",
+   "start_on": "2016-08-22 00:00:00",
+   "end_on": "",
+   "serial_num": "Unknown",
+   "reference_module": "False",
+   "comments": "PVOUTPUT_ID=47952"
+  }
+ },
+ "Meters": {},
+ "Other Instruments": {},
+ "Metrics": {
+  "ac_energy_inv_17144": {
+   "metric_id": 89082,
+   "sensor_name": "ac_energy_kwh",
+   "common_name": "AC energy cumulative",
+   "raw_units": "Wh",
+   "units": "kWh",
+   "calc_scale": 0.001,
+   "calc_offset": 0.0,
+   "calc_details": null,
+   "aggregation_type": "avg",
+   "source_type": "INVERTER",
+   "source_id": 17144,
+   "comments": null,
+   "offline": false
+  },
+  "ac_power_inv_17144": {
+   "metric_id": 89083,
+   "sensor_name": "ac_power_W",
+   "common_name": "AC power",
+   "raw_units": "W",
+   "units": "kW",
+   "calc_scale": 0.001,
+   "calc_offset": 0.0,
+   "calc_details": null,
+   "aggregation_type": "avg",
+   "source_type": "INVERTER",
+   "source_id": 17144,
+   "comments": null,
+   "offline": false
+  }
+ }
+}

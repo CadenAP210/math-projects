@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A Roof in Miami</title>
+    <meta
+      name="description"
+      content="A home solar and battery planner for a house in Miami, written from scratch in Python and running in your browser: the sun's position checked against NOAA, sunlight on a tilted roof, 24 years of NASA weather, two real rooftop systems for comparison, a battery scheduled by a linear program under Florida Power &amp; Light's rates, shade from trees and buildings by ray casting, and how long a battery keeps the essentials on after a hurricane."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Limelight&family=Jost:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 26 projects</a>
+      <span>Project 24: geometry, optimization, energy</span>
+    </header>
+
+    <main>
+      <!-- ============================================================ hero -->
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="hero-text">
+          <h1 id="title">A roof in Miami</h1>
+          <p class="lede">Should this house put panels on its roof, and is a battery worth it?</p>
+          <p>
+            This page answers that for a single-family home in southwest Miami-Dade. It works out where the sun is,
+            how much of its light lands on a tilted roof, and what 24 years of real weather did to that. Then it bills
+            the result under Florida Power &amp; Light's actual rates, schedules a battery hour by hour to cut the
+            bill, and asks how long the lights and fridge stay on when a hurricane takes the grid down.
+          </p>
+          <p>
+            The dome is the sky over the roof, horizon at the rim and straight up in the middle. The
+            orange arcs are the sun's path on the 21st of each month. The thin figure eights are where the sun stands
+            at the same clock time all year. Their lean and width are the gap between solar time and clock time, the
+            mistake that most often puts a solar model an hour off.
+          </p>
+          <p id="runtime" role="status" class="runtime">Starting Python…</p>
+        </div>
+
+        <div>
+          <div class="dome-wrap">
+            <canvas id="dome" role="img" aria-label="Sun path diagram for Miami: the sun's daily arc on the 21st of each month, analemmas for each clock hour, and the current sun position"></canvas>
+          </div>
+          <div class="controls">
+            <label>Date <input type="date" id="sun-date" value="2026-11-27" min="2026-01-01" max="2026-12-31" /></label>
+            <label><span>Clock time, <output id="sun-time-out">12:00 p.m.</output></span>
+              <input type="range" id="sun-time" min="300" max="1260" step="5" value="720" />
+            </label>
+          </div>
+          <div class="seg" role="group" aria-label="Jump to a date">
+            <button type="button" data-date="2026-06-21">21 June</button>
+            <button type="button" data-date="2026-03-20">20 March</button>
+            <button type="button" data-date="2026-12-21">21 December</button>
+            <button type="button" data-date="2026-11-03">3 November</button>
+          </div>
+          <dl class="readout">
+            <div><dt>Height above the horizon</dt><dd id="r-el">–</dd></div>
+            <div><dt>Compass direction</dt><dd id="r-az">–</dd></div>
+            <div><dt>Solar time</dt><dd id="r-solar">–</dd></div>
+            <div><dt>Solar noon on the clock</dt><dd id="r-noon">–</dd></div>
+            <div><dt>Equation of time</dt><dd id="r-eot">–</dd></div>
+            <div><dt>Declination</dt><dd id="r-dec">–</dd></div>
+            <div class="span2"><dt>Sunrise and sunset</dt><dd id="r-rise">–</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- ============================================================ clock time -->
+      <section class="block wrap" aria-labelledby="h-clock">
+        <h2 id="h-clock">The sun keeps its own time</h2>
+        <p>
+          Miami sits at 80.3° west, about 5° west of the meridian that Eastern Standard Time is built on, so the sun
+          crosses due south about 21 minutes after noon on the clock in winter. Daylight saving time pushes that past
+          1 p.m. for most of the year. On top of that, Earth's tilted axis and its elliptical orbit make the sun run
+          up to 16 minutes ahead of or behind an evenly ticking clock. That drift is the equation of time.
+        </p>
+        <p>
+          Across 2026, solar noon here falls between <span data-m="solarpos.noon_range.0" data-f="clock"></span> and
+          <span data-m="solarpos.noon_range.1" data-f="clock"></span> on the clock. The code computes the sun's
+          position with the same low-precision theory as NOAA's online solar calculator. I checked it against
+          <span data-m="solarpos.n_cases"></span> answers taken from NOAA's own page, at six places from Quito to
+          Tromsø and random times from 1990 to 2040. The largest difference in the sun's height was
+          <span data-m="solarpos.worst.elevation" data-f="sci"></span> degrees, and sunrise, noon and sunset agree
+          within 15 seconds everywhere but the Arctic.
+        </p>
+        <figure class="chart">
+          <ul class="key">
+            <li style="--c: var(--sun)">Solar noon, local clock time</li>
+            <li style="--c: var(--battery)">Equation of time (right axis)</li>
+          </ul>
+          <canvas id="clock" role="img" aria-label="Solar noon on the clock through 2026 and the equation of time"></canvas>
+          <figcaption>
+            The orange line jumps an hour in March and November when the clocks change. The rest of its wobble is the
+            equation of time, drawn dashed. A model that takes noon on the clock for solar noon has the sun more
+            than an hour out of place for the eight months of daylight time.
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ============================================================ sky -->
+      <section class="block wrap" aria-labelledby="h-sky">
+        <h2 id="h-sky">How much light arrives</h2>
+        <p>
+          On a clear day, the sunlight that reaches the ground depends on how much air it passes through and what is
+          in that air. The Bird clear-sky model handles that with a few formulas for ozone, water vapour, dust and
+          scattering. I compared it with the clear-sky estimates in NASA's POWER dataset for the same spot: Bird
+          comes out about 5% brighter over a year, which fits Miami's humid, hazy air being dirtier than the model's
+          defaults.
+        </p>
+        <p>
+          Real weather is another matter. The page uses NASA POWER's hourly satellite-derived sunlight for this
+          neighbourhood from 2001 to 2025. Clouds cut a clear-sky year of
+          <span data-m="clearsky.bird_vs_power_2018.annual_power_clr_kwh_m2"></span> kWh per m² down to
+          <span data-m="clearsky.bird_vs_power_2018.annual_allsky_kwh_m2"></span> in 2018. About
+          <span data-m="clearsky.diffuse_share_power" data-f="pct0"></span> of what does arrive comes as diffuse light
+          from the whole sky rather than straight from the sun.
+        </p>
+        <div class="two">
+          <figure class="chart short">
+            <ul class="key">
+              <li class="box" style="--c: var(--sun-fill)">Measured from satellite</li>
+              <li style="--c: var(--ink)">NASA clear-sky estimate</li>
+              <li style="--c: var(--sun)">Bird model</li>
+            </ul>
+            <canvas id="sky" role="img" aria-label="Three days of sunlight in April 2018: satellite measurement against two clear-sky models"></canvas>
+            <figcaption>Three fairly clear days in April 2018. Even so, measured sunlight peaked about a fifth below both clear-sky estimates.</figcaption>
+          </figure>
+          <figure class="chart short">
+            <canvas id="years" role="img" aria-label="Total sunlight on flat ground for each year from 2001"></canvas>
+            <figcaption>Each year's total sunlight on flat ground. The spread between years feeds the range on the savings further down.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============================================================ orientation -->
+      <section class="block wrap" aria-labelledby="h-orient">
+        <h2 id="h-orient">Which way to face the panels</h2>
+        <p>
+          Light on a tilted panel comes from three places: the sun's direct beam, the bright sky around it and the
+          rest of the dome, and light bouncing off the ground. The model splits the sky's light with the Hay-Davies
+          method, averages the sun's angle over each hour rather than taking its midpoint, and loses some light to
+          reflection off the glass when the sun is low. Then it runs every tilt from flat to 60° and every direction
+          from east to west through 24 years of weather.
+        </p>
+        <p>
+          Due south at about the latitude is the textbook answer. Here the best for energy is
+          <span data-m="sweep.best_kwh.tilt"></span>° facing <span data-m="sweep.best_kwh.azimuth" data-f="num1"></span>°,
+          a little east of south, because summer afternoons in Miami bring thunderstorms and mornings are clearer. The
+          field is flat near the top: anything within 5% of the best is a fine roof. When the energy is weighted by
+          what it's worth on the time-of-use rate, the best turns slightly west, toward the expensive afternoon hours.
+        </p>
+        <div class="seg" role="group" aria-label="What the map shows" id="orient-layer">
+          <button type="button" data-v="kwh" aria-pressed="true">Energy, real weather</button>
+          <button type="button" data-v="clear" aria-pressed="false">Energy, always clear</button>
+          <button type="button" data-v="rtr" aria-pressed="false">Value on time-of-use</button>
+        </div>
+        <figure class="chart tall">
+          <canvas id="orient" role="img" aria-label="Map of yearly sunlight on the panels for each tilt and direction. Click to pick an orientation."></canvas>
+          <figcaption id="orient-best"></figcaption>
+        </figure>
+        <p class="note">Click the map, or type a tilt and direction, to simulate an 8 kW array facing that way through 2018.</p>
+        <div class="controls">
+          <label>Tilt, degrees <input type="number" id="o-tilt" min="0" max="60" step="2" value="20" /></label>
+          <label>Direction, degrees from north <input type="number" id="o-az" min="90" max="270" step="7.5" value="180" /></label>
+        </div>
+        <div class="two" id="orient-out">
+          <dl class="readout">
+            <div><dt>Energy in 2018</dt><dd id="o-annual">–</dd></div>
+            <div><dt>Per kW of panels</dt><dd id="o-yield">–</dd></div>
+            <div><dt>Made during on-peak hours</dt><dd id="o-onpeak">–</dd></div>
+            <div><dt>Time to simulate the year</dt><dd id="o-time">–</dd></div>
+          </dl>
+          <figure class="chart short">
+            <canvas id="orient-months" role="img" aria-label="Monthly energy from the chosen orientation"></canvas>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============================================================ validation -->
+      <section class="block wrap" aria-labelledby="h-valid">
+        <h2 id="h-valid">Checked against two real roofs</h2>
+        <p>
+          A model of sunlight is only useful if it predicts what panels actually make. The U.S. National Renewable
+          Energy Laboratory publishes output from home systems. Two are close by in Broward County, so I ran the
+          model on their size, tilt and direction with NASA's weather for their location, and compared.
+        </p>
+        <div class="two">
+          <figure class="chart short">
+            <ul class="key">
+              <li style="--c: var(--sun)">Measured</li>
+              <li style="--c: var(--ink)">Model</li>
+            </ul>
+            <canvas id="val-a" role="img" aria-label="Monthly output of an 8.6 kW west-facing system, measured against the model"></canvas>
+            <figcaption>
+              8.6 kW facing west at 18°. Measured output came to
+              <span data-m="validation.10723.measured_over_model" data-f="pct0"></span> of the model's, with a
+              correlation of <span data-m="validation.10723.daily_r" data-f="num2"></span> from day to day.
+            </figcaption>
+          </figure>
+          <figure class="chart short">
+            <ul class="key">
+              <li style="--c: var(--sun)">Measured</li>
+              <li style="--c: var(--ink)">Model</li>
+            </ul>
+            <canvas id="val-b" role="img" aria-label="Monthly output of an 11.7 kW nearly flat system, measured against the model"></canvas>
+            <figcaption>
+              11.7 kW lying almost flat. Measured came to
+              <span data-m="validation.11242.measured_over_model" data-f="pct0"></span> of the model, with a
+              month-to-month correlation of <span data-m="validation.11242.monthly_r" data-f="num2"></span>.
+            </figcaption>
+          </figure>
+        </div>
+        <p>
+          The totals land within a few percent. Single days scatter more, because a satellite pixel a few kilometres
+          wide can't see the one cloud over one roof. Both systems also fall about 1.7% a year relative to the model,
+          more than the usual half a percent of panel ageing. Dirt, a failing optimizer or a growing tree would all do
+          that, and the data can't tell which.
+        </p>
+      </section>
+
+      <!-- ============================================================ battery -->
+      <section class="block wrap" aria-labelledby="h-battery">
+        <h2 id="h-battery">The battery, scheduled</h2>
+        <p>
+          FPL offers two residential rates. The standard one, RS-1, charges the same price at every hour and nets a
+          month's exports against its imports, so a kWh sent to the grid at noon is worth exactly one bought back at
+          night. Under it a battery earns nothing. The time-of-use rate, RTR-1, adds 14.6¢ to each kWh used in
+          on-peak hours (weekday afternoons and evenings in summer, early mornings and evenings in winter) and takes
+          6.3¢ off the others. That spread is what a battery can earn.
+        </p>
+        <p>
+          Deciding when to charge and discharge is a linear program: each hour has five unknowns (energy bought,
+          energy sold, charge, discharge, and the battery's level), and the bill's tiers, net metering and on-peak
+          charges are a few extra variables tying the month together. A month comes to about 3,700 unknowns. The
+          solver is a primal-dual interior-point method I wrote for this. Its linear algebra uses the fact that each
+          hour only talks to the next, which makes the big systems it solves banded and the solve fast. It matches
+          SciPy's HiGHS solver to six decimal places.
+        </p>
+        <div class="controls">
+          <label>Year <select id="b-year"></select></label>
+          <label>Month
+            <select id="b-month">
+              <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+              <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+              <option value="7" selected>July</option><option value="8">August</option><option value="9">September</option>
+              <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+            </select>
+          </label>
+          <label>Panels
+            <select id="b-pv">
+              <option value="0">none</option><option value="4">4 kW</option><option value="6">6 kW</option>
+              <option value="8" selected>8 kW</option><option value="10">10 kW</option><option value="12">12 kW</option>
+            </select>
+          </label>
+          <label>Battery
+            <select id="b-size">
+              <option value="0">none</option><option value="10">10 kWh</option>
+              <option value="13.5" selected>13.5 kWh</option><option value="20">20 kWh</option><option value="27">27 kWh</option>
+            </select>
+          </label>
+          <label><span>Wear cost per kWh, <output id="b-wear-out">2¢</output></span>
+            <input type="range" id="b-wear" min="0" max="10" step="0.5" value="2" />
+          </label>
+          <label><span><input type="checkbox" id="b-gridcharge" checked /> Can charge from the grid</span></label>
+        </div>
+        <div class="seg" role="group" aria-label="Electricity rate" id="b-tariff">
+          <button type="button" data-v="rtr1" aria-pressed="true">Time-of-use (RTR-1)</button>
+          <button type="button" data-v="rs1" aria-pressed="false">Standard (RS-1)</button>
+          <button type="button" data-v="netbill" aria-pressed="false">Exports at 3¢</button>
+        </div>
+        <div id="battery-out">
+          <figure class="chart tall">
+            <ul class="key">
+              <li class="box" style="--c: var(--sun-fill)">Solar</li>
+              <li class="box" style="--c: var(--grid)">Bought from the grid</li>
+              <li class="box" style="--c: var(--battery)">From the battery</li>
+              <li style="--c: var(--ink)">House use</li>
+              <li class="box" style="--c: var(--peak-wash)">On-peak hours</li>
+            </ul>
+            <canvas id="battery" role="img" aria-label="One week of hourly energy flows and the battery's charge level"></canvas>
+          </figure>
+          <div class="controls">
+            <label>Week of the month <input type="range" id="b-week" min="1" max="5" step="1" value="1" /></label>
+          </div>
+          <dl class="readout">
+            <div><dt>This month, no solar, standard rate</dt><dd id="b-bill0">–</dd></div>
+            <div><dt>With panels only</dt><dd id="b-bill1">–</dd></div>
+            <div><dt>With panels and battery</dt><dd id="b-bill2">–</dd></div>
+            <div><dt>What the battery adds</dt><dd id="b-extra">–</dd></div>
+          </dl>
+          <p class="note" id="b-status">Waiting for Python…</p>
+          <figure class="chart short">
+            <ul class="key">
+              <li style="--c: var(--battery)">Duality measure μ</li>
+              <li style="--c: var(--grid)">Largest primal residual</li>
+            </ul>
+            <canvas id="conv" role="img" aria-label="Interior-point convergence by iteration"></canvas>
+            <figcaption>
+              How the solver closes in. Each iteration cuts the duality measure, the gap between the best bill found
+              and a proven lower bound, by about a factor of ten.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============================================================ money -->
+      <section class="block wrap" aria-labelledby="h-money">
+        <h2 id="h-money">Is it worth the money</h2>
+        <p>
+          Each combination of panels and battery was billed for all 24 weather years, on each rate, against the same
+          house with no solar on the standard rate. The house is a typical Miami-Dade single-family home from NREL's
+          ResStock model, using about <span data-m="baseline.load_mean" data-f="num0"></span> kWh a year with a bill
+          of about <span data-m="baseline.bill_mean" data-f="money0"></span>.
+        </p>
+        <p>
+          The costs come from 2026 installed prices in Florida: $2.12 to $2.71 per watt of panels and $820 to $1,110
+          per kWh of battery. The federal 30% tax credit for home solar ended with 2025, so it's not counted. A Monte
+          Carlo draw then picks a price from those ranges, a rate of electricity price rise from 1% to 4% a year and
+          a random sequence of weather years, 2,000 times for each option, and discounts 25 years of savings at 5%. Panels lose half a percent of output a year, a battery is
+          replaced after 15 years at 60% of today's price, and upkeep is $15 per kW of panels a year.
+        </p>
+        <div class="seg" role="group" aria-label="Electricity rate" id="money-tariff">
+          <button type="button" data-v="rs1" aria-pressed="true">Standard (RS-1)</button>
+          <button type="button" data-v="rtr1" aria-pressed="false">Time-of-use (RTR-1)</button>
+          <button type="button" data-v="netbill" aria-pressed="false">If exports paid 3¢</button>
+        </div>
+        <figure class="chart tall">
+          <ul class="key">
+            <li class="box" style="--c: var(--sun)">Panels only</li>
+            <li class="box" style="--c: var(--battery)">With a battery</li>
+          </ul>
+          <canvas id="npv" role="img" aria-label="Range of net present value for each option"></canvas>
+        </figure>
+        <div class="table-wrap">
+          <table id="money-table">
+            <thead>
+              <tr>
+                <th>Panels</th><th>Battery</th><th>Saved a year</th><th>Range over 24 years</th><th>Net present value</th>
+                <th>10th to 90th percentile</th><th>Payback</th><th>Chance it pays</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="verdict">
+          <p>
+            Panels pay. On the standard rate, 6 to 10 kW pays for itself in about 12 years and comes out
+            $4,000 to $4,700 ahead in today's money, with 8 kW the best of the sizes tried. A battery adds nothing
+            on that rate, because net metering already lets the grid store a noon kWh for free until evening.
+          </p>
+          <p>
+            On time-of-use, the battery earns about $470 a year beside 8 kW of panels. That's real money but nowhere
+            near enough to repay a $13,000 battery, and panels alone come out a little behind where they do on the
+            standard rate. If Florida ended net metering and paid 3¢ for exports, as some states have, 8 kW of
+            panels would lose about a fifth of its savings and the best size would drop to 4 kW. A battery would
+            win back only about $225 a year. On these numbers a battery is something you buy for hurricanes.
+          </p>
+        </div>
+      </section>
+
+      <!-- ============================================================ shade -->
+      <section class="block wrap" aria-labelledby="h-shade">
+        <h2 id="h-shade">Shade from trees and neighbours</h2>
+        <p>
+          Below is a plan of the lot, north at the top. The dark rectangle is the panel array on the house's south
+          roof. Drag the neighbour's building and the trees around, or pick one and change its height. For every sun
+          position on a 3° grid, the code casts rays from points across each panel toward the sun. A ray that hits a
+          building is blocked. A ray through a tree crown is dimmed according to how much leaf it passes through,
+          which is how real canopies let light through. It also casts rays over the whole sky to see how much of the
+          diffuse light the obstacles hide.
+        </p>
+        <p>
+          How the panels are wired matters as much as the shade. With an optimizer or microinverter on each panel,
+          a shaded panel only loses its own share. On a single string inverter, one shaded panel drags down its
+          whole row. The page computes both.
+        </p>
+        <div class="two">
+          <div>
+            <canvas id="plan" tabindex="0" role="application" aria-label="Site plan. Drag objects to move them. With the plan focused, arrow keys move the selected object and N selects the next one."></canvas>
+            <div class="controls">
+              <span id="obj-name">Tree 1</span>
+              <label><span>Height, <output id="obj-height-out">13 m</output></span>
+                <input type="range" id="obj-height" min="2" max="30" step="0.5" value="13" />
+              </label>
+              <button type="button" id="add-tree" class="seg-btn">Add a tree</button>
+              <button type="button" id="remove-obj" class="seg-btn">Remove selected</button>
+            </div>
+          </div>
+          <div id="shade-out">
+            <div class="stat-line">
+              <div><span>Lost with panel-level electronics</span><span id="s-mlpe">–</span></div>
+              <div><span>Lost on a string inverter</span><span id="s-string">–</span></div>
+              <div><span>Sky hidden</span><span id="s-sky">–</span></div>
+              <div><span>Energy left</span><span id="s-kwh">–</span></div>
+              <div><span>Ray cast time</span><span id="s-time">–</span></div>
+            </div>
+            <figure class="chart short">
+              <ul class="key">
+                <li class="box" style="--c: var(--sun)">Panel-level</li>
+                <li class="box" style="--c: var(--grid)">String inverter</li>
+              </ul>
+              <canvas id="shade-months" role="img" aria-label="Share of energy lost to shade each month"></canvas>
+              <figcaption>
+                Winter loses most: the sun is low in the south, right where the neighbour stands. The grey shape on
+                the sun dome at the top of the page is the same obstacles, drawn as the sky the array can't see.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ outage -->
+      <section class="block wrap" aria-labelledby="h-outage">
+        <h2 id="h-outage">When the grid goes down</h2>
+        <p>
+          After Hurricane Irma in September 2017, much of Miami-Dade was without power for days. Most home batteries
+          sold in Florida are bought for that rather than for the bill. Here the house drops to its essentials during
+          an outage: fridge, freezer, lights, fans and plug loads, about
+          <span data-m="outage.critical_kwh_day" data-f="num1"></span> kWh a day. The panels keep charging the battery
+          through the day.
+        </p>
+        <p>
+          The simulation starts an outage at 6 p.m. on every day from August to October across the 24 years, and
+          counts how often the essentials stay on the whole time. (The live numbers under the chart use every third
+          day, to stay quick.) With no battery,
+          the panels can't help at all, because a grid-tied system shuts off when the grid does and there's nothing to
+          carry the house through the night.
+        </p>
+        <figure class="chart">
+          <ul class="key">
+            <li style="--c: var(--sun)">3-day outage</li>
+            <li style="--c: var(--battery)">7 days</li>
+            <li style="--c: var(--ink)">14 days</li>
+          </ul>
+          <canvas id="survival" role="img" aria-label="Share of outages fully covered for each battery size"></canvas>
+          <figcaption>With 8 kW of panels. The steps along each curve are the battery sizes simulated.</figcaption>
+        </figure>
+        <div class="controls">
+          <label>Battery
+            <select id="u-size">
+              <option value="0">none</option><option value="10">10 kWh</option><option value="13.5" selected>13.5 kWh</option>
+              <option value="20">20 kWh</option><option value="27">27 kWh</option><option value="40">40 kWh</option>
+            </select>
+          </label>
+          <label>Panels
+            <select id="u-pv">
+              <option value="0">none</option><option value="4">4 kW</option><option value="8" selected>8 kW</option><option value="12">12 kW</option>
+            </select>
+          </label>
+          <label>Outage length
+            <select id="u-days"><option value="3">3 days</option><option value="7" selected>7 days</option><option value="14">14 days</option></select>
+          </label>
+          <label><span>Air conditioning kept on, <output id="u-ac-out">0%</output></span>
+            <input type="range" id="u-ac" min="0" max="100" step="10" value="0" />
+          </label>
+        </div>
+        <div id="outage-out">
+          <dl class="readout">
+            <div><dt>Outages fully covered</dt><dd id="u-full">–</dd></div>
+            <div><dt>Essential energy served</dt><dd id="u-served">–</dd></div>
+            <div><dt>Worst outage served</dt><dd id="u-worst">–</dd></div>
+            <div><dt>Outages simulated</dt><dd id="u-n">–</dd></div>
+            <div><dt>Essentials per day</dt><dd id="u-day">–</dd></div>
+          </dl>
+          <figure class="chart short">
+            <ul class="key">
+              <li style="--c: var(--battery)">Battery charge, kWh</li>
+              <li class="box" style="--c: var(--sun-fill)">Solar, kWh in the hour ×2</li>
+              <li class="box" style="--c: var(--peak)">Hours without power</li>
+            </ul>
+            <canvas id="irma" role="img" aria-label="The week after Hurricane Irma replayed with the chosen battery"></canvas>
+            <figcaption>The week after Irma passed, replayed with that week's real weather. The skies cleared behind the storm, so the panels made 33 to 38 kWh a day and a 13.5 kWh battery kept the essentials on throughout.</figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p>
+        Weather from NASA's POWER project. Rooftop output and the house model from the National Renewable Energy
+        Laboratory's PVDAQ and ResStock datasets. Rates from FPL's 2026 tariff. Sun positions checked against NOAA's
+        solar calculator. The location is a neighbourhood point, not an address. Details and sources are in the
+        project's README.
+      </p>
+    </footer>
+  </body>
+</html>

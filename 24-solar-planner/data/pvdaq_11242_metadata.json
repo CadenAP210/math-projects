@@ -1,0 +1,103 @@
+{
+ "System": {
+  "system_id": 11242,
+  "site_id": 4732,
+  "public_name": "Pvoutput.org Davie",
+  "area": "",
+  "power": "11.7",
+  "started_on": "2019-01-06 00:00:00",
+  "ended_on": "",
+  "comments": "PVOUTPUT_ID=68717",
+  "data_prize": "f",
+  "timezone_code": "America/New_York",
+  "us_region": "Unknown"
+ },
+ "Site": {
+  "site_id": "4732",
+  "name": "Pvoutput.org 68717 Davie",
+  "public_name": "Pvoutput.org Davie",
+  "location": "ZIP: 33330",
+  "us_region": "Unknown",
+  "latitude": "26.05479",
+  "longitude": "-80.31581",
+  "elevation": "1.81093072891235",
+  "climate_type": "Am"
+ },
+ "Mount": {
+  "Mount 0": {
+   "mount_id": 13999,
+   "name": "Pvoutput.org 68717 Davie_mount",
+   "manufacturer": "Unknown",
+   "model": "Unknown",
+   "tracking": "f",
+   "type": "unknown",
+   "azimuth": "180.0",
+   "tilt": "1.0"
+  }
+ },
+ "Inverters": {
+  "Inverter 0": {
+   "inverter_id": "17663",
+   "name": "Pvoutput.org 68717 Davie_inverter",
+   "manufacturer": "SolarEdge 7600 HD",
+   "model": "SolarEdge 7600 HD",
+   "type": "Unknown",
+   "quantity": "1",
+   "serial_num": "Unknown",
+   "comments": "",
+   "time_interval": "L",
+   "modules_per_string": "",
+   "num_strings": ""
+  }
+ },
+ "Modules": {
+  "Module 0": {
+   "module_id": "14256",
+   "inverter_id": "None",
+   "name": "Pvoutput.org 68717 Davie_module",
+   "manufacturer": "Hyundai",
+   "model": "Hyundai",
+   "type": "Unknown",
+   "quantity": "39",
+   "start_on": "2019-01-06 00:00:00",
+   "end_on": "",
+   "serial_num": "Unknown",
+   "reference_module": "False",
+   "comments": "PVOUTPUT_ID=68717"
+  }
+ },
+ "Meters": {},
+ "Other Instruments": {},
+ "Metrics": {
+  "ac_energy_inv_17663": {
+   "metric_id": 90120,
+   "sensor_name": "ac_energy_kwh",
+   "common_name": "AC energy cumulative",
+   "raw_units": "Wh",
+   "units": "kWh",
+   "calc_scale": 0.001,
+   "calc_offset": 0.0,
+   "calc_details": null,
+   "aggregation_type": "avg",
+   "source_type": "INVERTER",
+   "source_id": 17663,
+   "comments": null,
+   "offline": false
+  },
+  "ac_power_inv_17663": {
+   "metric_id": 90121,
+   "sensor_name": "ac_power_W",
+   "common_name": "AC power",
+   "raw_units": "W",
+   "units": "kW",
+   "calc_scale": 0.001,
+   "calc_offset": 0.0,
+   "calc_details": null,
+   "aggregation_type": "avg",
+   "source_type": "INVERTER",
+   "source_id": 17663,
+   "comments": null,
+   "offline": false
+  }
+ }
+}

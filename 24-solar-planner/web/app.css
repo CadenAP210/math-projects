@@ -1,0 +1,320 @@
+/* A roof in Miami.
+ *
+ * The page borrows from Miami Beach's 1930s Art Deco hotels: pastel stucco, deep-blue trim, and the concrete
+ * "eyebrow" ledges that shade their windows from the same sun this page tracks. Colors carry meaning everywhere:
+ * marigold is solar output, violet the battery, flamingo the expensive on-peak hours, slate the grid.
+ */
+
+:root {
+  --stucco: #e6f0ec;
+  --stucco-deep: #d3e3dc;
+  --panel: #f4f8f6;
+  --ink: #1d3a4c;
+  --ink-soft: #4d6575;
+  --rule: #a9c2b9;
+  --sun: #c77d00;
+  --sun-fill: #f2b544;
+  --battery: #6b46a3;
+  --battery-fill: #b9a2dd;
+  --peak: #c23a63;
+  --peak-wash: rgba(214, 79, 118, 0.12);
+  --grid: #56697a;
+  --good: #2c7a5b;
+  --focus: #6b46a3;
+  --sky-1: #f8e3b4;
+  --sky-2: #e6f0ec;
+
+  --font-deco: "Limelight", "Jost", serif;
+  --font-text: "Jost", system-ui, sans-serif;
+
+  --step--1: 0.86rem;
+  --step-0: 1.06rem;
+  --step-1: 1.3rem;
+  --step-2: 1.75rem;
+  --step-3: clamp(2.3rem, 1.4rem + 3.6vw, 3.6rem);
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 16px;
+  --s4: 24px;
+  --s5: 40px;
+  --s6: 72px;
+  --measure: 66ch;
+  --wide: 1120px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --stucco: #13232e;
+    --stucco-deep: #0e1b24;
+    --panel: #192d3a;
+    --ink: #e3eef0;
+    --ink-soft: #a4bcc6;
+    --rule: #34505f;
+    --sun: #f4b63f;
+    --sun-fill: #b8841f;
+    --battery: #bda2ec;
+    --battery-fill: #6d55a0;
+    --peak: #f17d9f;
+    --peak-wash: rgba(241, 125, 159, 0.13);
+    --grid: #93a8b6;
+    --good: #6cc9a1;
+    --focus: #bda2ec;
+    --sky-1: #3b3422;
+    --sky-2: #13232e;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --stucco: #13232e;
+  --stucco-deep: #0e1b24;
+  --panel: #192d3a;
+  --ink: #e3eef0;
+  --ink-soft: #a4bcc6;
+  --rule: #34505f;
+  --sun: #f4b63f;
+  --sun-fill: #b8841f;
+  --battery: #bda2ec;
+  --battery-fill: #6d55a0;
+  --peak: #f17d9f;
+  --peak-wash: rgba(241, 125, 159, 0.13);
+  --grid: #93a8b6;
+  --good: #6cc9a1;
+  --focus: #bda2ec;
+  --sky-1: #3b3422;
+  --sky-2: #13232e;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--stucco);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
+.wrap { max-width: var(--wide); margin: 0 auto; padding: 0 16px; }
+
+@media (min-width: 720px) { .wrap { padding: 0 32px; } }
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+  flex-wrap: wrap;
+  padding-top: var(--s3);
+  padding-bottom: var(--s3);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+/* ---------------------------------------------------------------- headings: the eyebrow ledge */
+
+h1, h2 {
+  font-family: var(--font-deco);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0.01em;
+  margin: 0;
+}
+
+h1 { font-size: var(--step-3); }
+
+h2 {
+  font-size: var(--step-2);
+  position: relative;
+  padding-top: var(--s4);
+  margin-bottom: var(--s3);
+}
+
+/* The ledge: a heavy concrete shelf over each heading, with its shadow. */
+h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(220px, 60%);
+  height: 7px;
+  background: var(--ink);
+  box-shadow: 0 7px 0 -1px var(--stucco-deep);
+}
+
+h3 { font-size: var(--step-1); font-weight: 600; margin: var(--s4) 0 var(--s2); }
+
+p, li { max-width: var(--measure); }
+
+.lede { font-size: var(--step-1); line-height: 1.45; max-width: 34ch; margin: var(--s3) 0; font-weight: 300; }
+
+.note { color: var(--ink-soft); font-size: var(--step--1); }
+
+section.block { padding-top: var(--s6); padding-bottom: var(--s4); }
+
+/* ---------------------------------------------------------------- hero */
+
+.hero {
+  display: grid;
+  gap: var(--s5);
+  padding-top: var(--s4);
+  padding-bottom: var(--s5);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+}
+
+.hero-text p { max-width: 46ch; }
+
+.runtime {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  border-left: 3px solid var(--rule);
+  padding-left: var(--s2);
+}
+.runtime[data-state="ready"] { border-color: var(--good); }
+.runtime[data-state="failed"] { border-color: var(--peak); color: var(--peak); }
+
+.dome-wrap {
+  background: radial-gradient(circle at 50% 62%, var(--sky-1), var(--sky-2) 70%);
+  border-radius: 50% 50% 6px 6px / 42% 42% 6px 6px;
+  padding: var(--s3) var(--s3) var(--s2);
+  border-bottom: 7px solid var(--ink);
+}
+
+canvas { display: block; width: 100%; }
+
+#dome { aspect-ratio: 1 / 0.86; }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s4);
+  align-items: end;
+  margin: var(--s3) 0;
+}
+
+.controls label { display: grid; align-content: end; gap: 2px; font-size: var(--step--1); color: var(--ink-soft); min-width: 0; }
+.controls input[type="range"] { width: min(260px, 100%); accent-color: var(--battery); }
+.controls select, .controls input[type="number"] {
+  font: inherit;
+  font-size: var(--step--1);
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 4px 6px;
+  max-width: 100%;
+}
+
+.readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--s2) var(--s4);
+  margin: var(--s3) 0 0;
+  padding: 0;
+}
+.readout div { display: grid; align-content: start; }
+.readout dt { font-size: var(--step--1); color: var(--ink-soft); }
+.readout .span2 { grid-column: span 2; }
+.readout dd { margin: 0; font-size: var(--step-1); font-weight: 500; }
+
+/* ---------------------------------------------------------------- figures */
+
+figure { margin: var(--s4) 0; }
+figcaption { font-size: var(--step--1); color: var(--ink-soft); margin-top: var(--s2); max-width: var(--measure); }
+
+.chart { background: var(--panel); padding: var(--s3); border-radius: 3px; border-top: 4px solid var(--ink); }
+.chart canvas { height: 300px; }
+.chart.tall canvas { height: 400px; }
+.chart.short canvas { height: 220px; }
+
+.two {
+  display: grid;
+  gap: var(--s4);
+}
+@media (min-width: 900px) { .two { grid-template-columns: 1fr 1fr; } .two figure { margin: 0; } }
+
+.key { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); font-size: var(--step--1); color: var(--ink-soft); margin: 0 0 var(--s2); padding: 0; list-style: none; }
+.key li::before { content: ""; display: inline-block; width: 14px; height: 4px; margin-right: 6px; vertical-align: middle; background: var(--c); }
+.key li.box::before { height: 10px; }
+
+.seg { display: inline-flex; border: 1px solid var(--ink); border-radius: 3px; overflow: hidden; flex-wrap: wrap; }
+.seg button {
+  font: inherit;
+  font-size: var(--step--1);
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+.seg button + button { border-left: 1px solid var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--stucco); }
+
+/* ---------------------------------------------------------------- tables */
+
+.table-wrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; font-size: var(--step--1); min-width: 100%; }
+th, td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+thead th { font-weight: 600; border-bottom: 2px solid var(--ink); vertical-align: bottom; }
+tr.pick td { background: var(--peak-wash); }
+td.neg { color: var(--peak); }
+td.pos { color: var(--good); }
+
+.verdict {
+  border-left: 7px solid var(--battery);
+  padding: var(--s2) var(--s3);
+  background: var(--panel);
+  max-width: var(--measure);
+}
+.verdict p { margin: var(--s2) 0; }
+
+/* ---------------------------------------------------------------- site plan (shade editor) */
+
+#plan { aspect-ratio: 1 / 1; max-height: 520px; touch-action: none; cursor: grab; }
+#plan.dragging { cursor: grabbing; }
+
+.stat-line { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: var(--s3) 0; }
+.stat-line div { display: grid; }
+.stat-line span:first-child { font-size: var(--step--1); color: var(--ink-soft); }
+.stat-line span:last-child { font-size: var(--step-1); font-weight: 500; }
+
+.busy { opacity: 0.55; transition: opacity 0.2s; }
+
+details { max-width: var(--measure); margin: var(--s3) 0; }
+summary { cursor: pointer; font-weight: 500; }
+
+footer { padding-top: var(--s5); padding-bottom: var(--s6); color: var(--ink-soft); font-size: var(--step--1); }
+footer p { max-width: var(--measure); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+.seg-btn {
+  font: inherit;
+  font-size: var(--step--1);
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+.seg-btn:hover { background: var(--stucco-deep); }
+#obj-name { font-weight: 500; align-self: center; }

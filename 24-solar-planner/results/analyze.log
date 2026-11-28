@@ -1,0 +1,12 @@
+solar position 0 s {'elevation': 1.517292957942118e-10, 'azimuth': 1.191864384963992e-09, 'eot': 2.2303758839825605e-10, 'declination': 1.8329870954403304e-10, 'events_min': np.float64(0.8193840682733935)}
+clear sky {"bird_vs_power_2018": {"annual_bird_kwh_m2": 2403.1110206874387, "annual_power_clr_kwh_m2": 2289.02129, "annual_allsky_kwh_m2": 1842.90047, "hourly_rmse_wm2": 37.168796812004345, "hourly_bias_wm2": 25.8014781821511}, "bird_vs_power_2023": {"annual_bird_kwh_m2": 2403.084761838976, "annual_power_clr_kwh_m2": 2274.71744, "annual_allsky_kwh_m2": 1840.92821, "hourly_rmse_wm2": 38.931676191250496, "hourly_bias_wm2": 29.059093786796314}}
+sweep {'tilt': 24.0, 'azimuth': 172.5, 'value': 1964.6847335756327} {'tilt': 20.0, 'azimuth': 195.0, 'value': 251.783142080418} {'tilt': 24.0, 'azimuth': 180.0, 'value': 2608.6819854744876}
+validation 10723 {'measured_over_model': 1.0162129037961767, 'daily_r': 0.7808191156343525, 'monthly_r': 0.6965452902488871, 'ratio_trend_per_year': -0.016775229542158356}
+validation 11242 {'measured_over_model': 1.0588132624733722, 'daily_r': 0.8186692229952964, 'monthly_r': 0.9041086489150187, 'ratio_trend_per_year': -0.016456836430918432}
+  bills 0/81  7 s
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:4671: RuntimeWarning: invalid value encountered in subtract
+  diff_b_a = subtract(b, a)
+dispatch {'rtr1': {'simultaneous_hours': 0, 'cycles': 246.91886110595044, 'on_peak_discharge_share': 0.999999998857129, 'grid_charge_kwh': 2819.6729968536565, 'min_offpeak_net_kwh': 178.39111007455006}, 'netbill': {'simultaneous_hours': 0, 'cycles': 175.01217460509955, 'on_peak_discharge_share': 0.29990758835193787, 'grid_charge_kwh': 1.5621981552223034e-05}}
+shading {'sky_view': 0.8800479798339123, 'unshaded_kwh': 11354.817348709708} 0.08268176425315554 0.2100976741780085
+outage {'full': [0.0, 0.0, 0.0, 0.6793478260869565, 0.8555253623188406, 0.9334239130434783, 0.9864130434782609, 0.9972826086956522], 'served': [0.47962890010307124, 0.7178164391863129, 0.9434900710769478, 0.980961518599868, 0.9914593001457704, 0.9963755711753777, 0.9992295992415594, 0.9996892952909021], 'full_no_pv': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+done in 85 s
