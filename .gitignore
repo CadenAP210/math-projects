@@ -17,3 +17,4 @@ __pycache__/
 22-forecasting/results/walkforward/
 22-forecasting/results/learning/
 24-solar-planner/data/raw/
+25-search-spam/data/raw/

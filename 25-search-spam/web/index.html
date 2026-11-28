@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Needle Sort</title>
+    <meta
+      name="description"
+      content="A search engine and a spam filter written from the math up in Python and running in your browser: an inverted index with TF-IDF and BM25 ranking scored by nDCG on two judged test collections, latent semantic analysis from a Lanczos SVD, and Naive Bayes against logistic regression on 5,574 real text messages."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Arvo:wght@400;700&family=Cutive+Mono&family=Karla:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 26 projects</a>
+      <span>Project 25: probability and information retrieval</span>
+    </header>
+
+    <main>
+      <!-- ============================================================ hero -->
+      <section class="hero wrap" aria-labelledby="title">
+        <div>
+          <h1 id="title">The needle sort</h1>
+          <p class="lede">A search engine and a spam filter, built from the formulas up.</p>
+          <p>
+            In the 1950s, researchers and libraries searched their files with edge-notched cards. Each card stood for one paper, and a notch cut
+            into its edge meant "this paper is about that word". Push a needle through the deck at that hole, lift,
+            and every card notched there drops out. That's an inverted index made of cardboard, and it's still the
+            core of every search engine.
+          </p>
+          <p>
+            The result cards here are this page's version. Each one is a paper, the notches along its top edge are
+            your search words (cut open where the paper uses that word), and the order comes from a ranking formula.
+            The bar at the foot of each card shows how much each word added to its score.
+          </p>
+
+          <div class="query-box hero-controls">
+            <label for="q">Search
+              <input id="q" class="query-input" type="search" autocomplete="off" spellcheck="false"
+                     value="heat transfer in a laminar boundary layer" />
+            </label>
+            <div class="row">
+              <div>
+                <span class="small soft" id="corpus-label">Collection</span><br />
+                <div class="seg" role="group" aria-labelledby="corpus-label" id="corpus">
+                  <button type="button" data-v="cranfield" aria-pressed="true">Aeronautics, 1960s</button>
+                  <button type="button" data-v="scifact" aria-pressed="false">Medical science claims</button>
+                </div>
+              </div>
+              <div>
+                <span class="small soft" id="method-label">Ranking</span><br />
+                <div class="seg" role="group" aria-labelledby="method-label" id="method">
+                  <button type="button" data-v="tfidf" aria-pressed="false">TF-IDF</button>
+                  <button type="button" data-v="bm25" aria-pressed="true">BM25</button>
+                  <button type="button" data-v="blend" aria-pressed="false">BM25 + LSA</button>
+                </div>
+              </div>
+            </div>
+            <label for="bench">Or pick one of the judged test questions
+              <select id="bench"><option value="">Loading…</option></select>
+            </label>
+            <div class="sliders">
+              <label for="k1"><span>k1, how fast repeats stop counting <output id="k1-out">1.2</output></span>
+                <input id="k1" type="range" min="0" max="4" step="0.1" value="1.2" />
+              </label>
+              <label for="b"><span>b, how much long papers are discounted <output id="b-out">0.75</output></span>
+                <input id="b" type="range" min="0" max="1" step="0.05" value="0.75" />
+              </label>
+            </div>
+            <p class="runtime" id="runtime" data-state="loading">Starting Python…</p>
+          </div>
+        </div>
+
+        <div class="drawer" aria-live="polite">
+          <div class="drawer-head">
+            <div class="term-strip" id="terms"></div>
+            <span id="search-stats"></span>
+          </div>
+          <div id="bench-score" class="small"></div>
+          <div id="results"><div class="empty">The index is being built in this tab. It takes a few seconds.</div></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ index -->
+      <section class="block wrap" aria-labelledby="h-index">
+        <h2 id="h-index">From text to an index</h2>
+        <div class="cols">
+          <div>
+            <p>
+              Each paper is split into words, lower-cased and cut down to a stem with Porter's 1980 rules, so
+              "heated", "heating" and "heats" all become <code>heat</code>. Common words like "the" and "of" are
+              dropped. My stemmer gives exactly the published answer for all 23,531 words in Porter's own test
+              vocabulary.
+            </p>
+            <p>
+              The index stores, for every stem, the list of papers that contain it and how often. A search only
+              ever touches the lists for its own words, so it never reads the papers that can't match. The
+              aeronautics collection has <span data-m="search.cranfield.terms"></span> stems and
+              <span data-m="search.cranfield.postings"></span> entries across those lists. The medical one has
+              <span data-m="search.scifact.terms"></span> stems and <span data-m="search.scifact.postings"></span>
+              entries.
+            </p>
+          </div>
+          <div>
+            <p>
+              <strong>TF-IDF</strong> turns each paper into a vector with one entry per stem. A word counts more the
+              more often it appears (with diminishing returns, 1 + log of the count) and the rarer it is across the
+              collection (the log of N over the number of papers containing it). The score is the cosine of the
+              angle between the query's vector and the paper's.
+            </p>
+            <p>
+              <strong>BM25</strong> is the formula behind most search engines since the 1990s. It has the same two
+              ideas, plus a ceiling: the tenth mention of a word adds far less than the second, and the score can
+              never exceed (k1 + 1) times the word's rarity. It also divides by how long the paper is compared with
+              the average, by an amount set by b.
+            </p>
+          </div>
+        </div>
+        <figure class="figure">
+          <div class="legend"><span><i style="background:var(--bm25)"></i>BM25 at the current k1</span><span><i style="background:var(--tfidf)"></i>TF-IDF's 1 + log(count)</span><span><i style="background:var(--ink-soft)"></i>Raw count</span></div>
+          <canvas id="c-sat" style="--h:260px" aria-label="How much one word adds to the score as it repeats"></canvas>
+          <figcaption>
+            How much one word adds as it repeats in a paper of average length, relative to a single mention.
+            Move k1 in the search panel to see the ceiling move. At k1 = 0 the count is ignored entirely; as k1
+            grows, BM25 approaches raw counting.
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ============================================================ scoreboard -->
+      <section class="block wrap" aria-labelledby="h-score">
+        <h2 id="h-score">Which ranking is better, measured</h2>
+        <p>
+          Opinions about search quality are cheap, so this uses two collections where people have already judged
+          which papers answer which questions. The aeronautics set is Cyril Cleverdon's Cranfield collection from
+          1967, the first test collection ever built: <span data-m="search.cranfield.docs"></span> paper abstracts,
+          225 questions written by the papers' own authors, and relevance graded from "complete answer" down to
+          "of minimum interest". The medical set is SciFact (2020): <span data-m="search.scifact.docs"></span>
+          abstracts and 300 test claims such as "0-dimensional biomaterials lack inductive properties", each with
+          the papers that support or refute it.
+        </p>
+        <p>
+          The measure is nDCG@10. It looks at the top ten results, gives each relevant paper credit that shrinks
+          the further down it sits (divided by log₂ of rank + 1) and counts a "complete answer" far more than a
+          "minimum interest" one, then divides by the best score possible for that question. 1 is a perfect top
+          ten. The p-values come from a randomization test: if two methods were really equal, swapping their
+          scores on any question would be a coin flip, so I flip them at random 20,000 times and see how often
+          the gap is as big as the real one.
+        </p>
+        <div class="cols">
+          <figure class="figure">
+            <div class="table-scroll"><table id="t-cran"></table></div>
+            <figcaption id="cap-cran"></figcaption>
+          </figure>
+          <figure class="figure">
+            <div class="table-scroll"><table id="t-sci"></table></div>
+            <figcaption id="cap-sci"></figcaption>
+          </figure>
+        </div>
+        <div class="cols">
+          <figure class="figure">
+            <canvas id="c-grid" style="--h:300px" aria-label="BM25 nDCG at each k1 and b on the tuning questions"></canvas>
+            <figcaption id="cap-grid"></figcaption>
+          </figure>
+          <figure class="figure">
+            <canvas id="c-scatter" style="--h:300px" aria-label="Each question's nDCG under TF-IDF against BM25"></canvas>
+            <figcaption id="cap-scatter"></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============================================================ LSA -->
+      <section class="block wrap" aria-labelledby="h-lsa">
+        <h2 id="h-lsa">Matching words that aren't there</h2>
+        <div class="cols">
+          <div>
+            <p>
+              Neither formula can find a paper that says "temperature distribution" when you typed "heating". Latent
+              semantic analysis tries. Put every paper's TF-IDF vector side by side as the columns of one big matrix
+              and take its singular value decomposition. The SVD finds the directions along which papers differ
+              most, and keeping only the strongest k of them gives the closest rank-k copy of the matrix there is
+              (the Eckart–Young theorem). Words that keep turning up in the same papers end up pointing the same
+              way, so a query and a paper can be close in those k dimensions while sharing no word.
+            </p>
+            <p>
+              The SVD here is my own Golub–Kahan–Lanczos bidiagonalization. It builds the decomposition one vector
+              at a time from products with the matrix, never forming the matrix densely, and checks every singular
+              pair it returns. Its singular values match SciPy's to 15 digits. A plain dense SVD of the medical
+              matrix would need over 1 GB of memory.
+            </p>
+            <label for="nw" class="small soft">Find the words LSA thinks are close to
+              <input id="nw" class="text-input" type="text" value="heat" autocomplete="off" />
+            </label>
+            <div class="near" id="near"></div>
+            <p class="small soft" id="near-note"></p>
+          </div>
+          <div>
+            <figure class="figure">
+              <canvas id="c-rank" style="--h:260px" aria-label="nDCG against the number of LSA dimensions"></canvas>
+              <figcaption id="cap-rank"></figcaption>
+            </figure>
+            <figure class="figure">
+              <canvas id="c-sigma" style="--h:200px" aria-label="Singular values"></canvas>
+              <figcaption id="cap-sigma"></figcaption>
+            </figure>
+          </div>
+        </div>
+        <div id="lifted"></div>
+      </section>
+
+      <!-- ============================================================ spam -->
+      <section class="block wrap" aria-labelledby="h-spam">
+        <h2 id="h-spam">Is this message spam?</h2>
+        <div class="cols">
+          <div>
+            <p>
+              The second half of the project reads text messages. Both filters below were trained in this tab on
+              the SMS Spam Collection: <span data-m="spam.messages"></span> real messages from UK and Singapore
+              phones around 2010, <span data-m="spam.spam"></span> of them spam. Type anything, or try an example.
+            </p>
+            <label for="msg" class="small soft">Message</label>
+            <textarea id="msg" class="message">URGENT! You have won a 1 week FREE membership in our £100,000 Prize Jackpot! Txt the word: CLAIM to No: 81010</textarea>
+            <div class="examples" id="msg-examples"></div>
+            <div class="verdicts">
+              <div class="verdict" id="v-nb"><h3>Naive Bayes</h3><div class="p">–</div><div class="odds"></div></div>
+              <div class="verdict" id="v-lr"><h3>Logistic regression</h3><div class="p">–</div><div class="odds"></div></div>
+            </div>
+            <p class="small soft" id="spam-status"></p>
+          </div>
+          <div>
+            <h3>What each word did</h3>
+            <p class="small soft">
+              Both models add up evidence as log odds, so each token's share is exact. Bars to the right push toward
+              spam. Tokens in angle brackets stand for patterns: a phone number, a five-digit shortcode, a money
+              amount, a web address, a word in capitals.
+            </p>
+            <div class="tokens" id="tokens"></div>
+            <div class="table-scroll"><table class="contrib" id="contrib"></table></div>
+          </div>
+        </div>
+
+        <div class="cols">
+          <div>
+            <h3>Two ways to weigh the same words</h3>
+            <p>
+              <strong>Naive Bayes</strong> imagines each message as words drawn at random from a spam bag or a ham
+              bag. Counting gives each word's chance in each bag, and Bayes' rule turns the counts into odds. Every
+              word gets one added to its count first (Laplace smoothing), so a word never seen in spam can't make
+              spam impossible. Everything stays in logarithms, because multiplying a hundred probabilities near
+              1/10,000 underflows to zero in floating point.
+            </p>
+            <p>
+              <strong>Logistic regression</strong> learns one weight per token by gradient descent on the log loss.
+              It's convex, so there's a single best answer, and mine reaches a tighter optimum than scikit-learn's
+              default solver. I checked its gradient against my autodiff engine from project 01.
+            </p>
+            <p id="spam-verdict"></p>
+          </div>
+          <div>
+            <figure class="figure">
+              <div class="legend"><span><i style="background:var(--tfidf)"></i>Naive Bayes</span><span><i style="background:var(--bm25)"></i>Logistic regression</span></div>
+              <canvas id="c-roc" style="--h:280px" aria-label="ROC curves"></canvas>
+              <figcaption id="cap-roc"></figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="cols">
+          <div>
+            <h3>Where to draw the line</h3>
+            <p class="small soft">
+              A filter turns a probability into a yes or no at some threshold. Move it and watch the two kinds of
+              mistake trade places. These are the <span data-m="spam.split.test"></span> held-out messages the
+              models never saw in training.
+            </p>
+            <div class="row">
+              <div class="seg" role="group" aria-label="Model" id="thr-model">
+                <button type="button" data-v="nb" aria-pressed="false">Naive Bayes</button>
+                <button type="button" data-v="lr" aria-pressed="true">Logistic regression</button>
+              </div>
+            </div>
+            <label for="thr" class="small soft" style="display:block;margin-top:10px">
+              <span>Call it spam above <output id="thr-out">50%</output></span>
+              <input id="thr" type="range" min="-12" max="12" step="0.25" value="0" />
+            </label>
+            <div class="confusion" id="confusion"></div>
+            <div class="readout" id="thr-readout"></div>
+          </div>
+          <div>
+            <figure class="figure">
+              <div class="legend"><span><i style="background:var(--tfidf)"></i>Naive Bayes</span><span><i style="background:var(--bm25)"></i>Logistic regression</span></div>
+              <canvas id="c-pr" style="--h:260px" aria-label="Precision against recall"></canvas>
+              <figcaption id="cap-pr"></figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <h3>The most spam-indicating words</h3>
+        <p class="small soft" id="words-note"></p>
+        <div class="wordlist">
+          <div><h3 class="small">Naive Bayes</h3><ol id="w-nb"></ol></div>
+          <div><h3 class="small">Logistic regression</h3><ol id="w-lr"></ol></div>
+        </div>
+
+        <h3 style="margin-top:28px">What they get wrong</h3>
+        <p class="small soft" id="mistakes-note"></p>
+        <ul class="mistakes" id="mistakes"></ul>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p>
+        Cranfield collection via the University of Glasgow's IR group. SciFact by Wadden and others (2020), as
+        packaged by the BEIR benchmark. SMS Spam Collection by Almeida, Gómez Hidalgo and Yamakami (2011), from the
+        UCI Machine Learning Repository. Porter's stemmer test vocabulary from tartarus.org. Everything else, the
+        stemmer, index, rankings, SVD, both classifiers and every metric, is written from scratch. Details and
+        sources are in the project's README.
+      </p>
+    </footer>
+  </body>
+</html>

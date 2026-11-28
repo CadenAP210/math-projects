@@ -1,0 +1,61 @@
+
+== cranfield: 1400 documents, 4677 terms, 83563 postings, built in 0.07 s
+   225 queries with judgements; tuning on 113, reporting on 225 (112 not used for tuning)
+   BM25 grid on tuning queries: best k1=2.0 b=0.75 nDCG@10 0.3609 (default 1.2/0.75: 0.3561)
+   SVD rank 300: 760 Lanczos steps, 1.7 s, max ‖Aᵀu − σv‖ 5.8e-10, σ₁ 7.994, σ_300 1.166
+   LSA alone on tuning queries: k=25 0.2868, k=50 0.3630, k=100 0.3705, k=150 0.3928, k=200 0.3981, k=300 0.3971
+   BM25 + LSA best on tuning queries: rank 150, weight 0.7, nDCG@10 0.4062
+   tfidf       ndcg10 0.3381  ndcg5 0.3016  ap 0.2822  p10 0.2267  r100 0.7394   | held out nDCG@10 0.3506
+   bm25        ndcg10 0.3570  ndcg5 0.3166  ap 0.2999  p10 0.2360  r100 0.7483   | held out nDCG@10 0.3579
+   bm25_tuned  ndcg10 0.3626  ndcg5 0.3217  ap 0.3062  p10 0.2418  r100 0.7566   | held out nDCG@10 0.3642
+   lsa         ndcg10 0.3958  ndcg5 0.3442  ap 0.3465  p10 0.2742  r100 0.8182   | held out nDCG@10 0.3988
+   bm25_lsa    ndcg10 0.4017  ndcg5 0.3571  ap 0.3504  p10 0.2733  r100 0.8004   | held out nDCG@10 0.3972
+   randomization tests (nDCG@10): bm25_vs_tfidf p=0.0370, bm25_lsa_vs_bm25_tuned p=0.0000, lsa_vs_bm25 p=0.0006, bm25_tuned_vs_bm25 p=0.1305, held_bm25_lsa_vs_bm25_tuned p=0.0037, held_bm25_vs_tfidf p=0.5305
+   per-query wins/losses: {'bm25_over_tfidf': [117, 69], 'fusion_over_bm25': [123, 55]}
+   relevant documents the blend lifts into the top 10 from outside BM25's: 108 (and 37 pushed out); fewest shared terms: q180 doc 619 shares 1/5, BM25 rank 43 → 10; q147 doc 1048 shares 1/9, BM25 rank 42 → 7; q156 doc 1101 shares 1/6, BM25 rank 24 → 8
+   near 'aircraft': buffet, structur, damag, vtol, fuselag, cruis, gravel, transmit
+   near 'boundari': layer, laminar, flow, effect, solut, condit, momentum, flat
+   near 'heat': transfer, temperatur, rate, laminar, conduct, flux, local, nusselt
+   near 'shock': wave, detach, weak, obliqu, reflect, stand, produc, driver
+   near 'buckl': stress, shell, hoop, circumferenti, elast, restraint, column, axial
+   near 'wing': aspect, lift, span, delta, spanwis, swept, plan, untap
+   near 'hyperson': inviscid, blunt, strong, bodi, viscou, flow, similitud, galcit
+   exported LSA cranfield: 4677 terms × 150, 1400 documents, int8 max error 0.0024
+
+== scifact: 5183 documents, 26045 terms, 447213 postings, built in 0.39 s
+   1109 queries with judgements; tuning on 809, reporting on 300 (300 not used for tuning)
+   BM25 grid on tuning queries: best k1=1.2 b=0.5 nDCG@10 0.6967 (default 1.2/0.75: 0.6950)
+   SVD rank 300: 960 Lanczos steps, 18.4 s, max ‖Aᵀu − σv‖ 4.4e-14, σ₁ 10.082, σ_300 1.632
+   LSA alone on tuning queries: k=25 0.1958, k=50 0.2976, k=100 0.4031, k=150 0.4647, k=200 0.5063, k=300 0.5451
+   BM25 + LSA best on tuning queries: rank 100, weight 0.2, nDCG@10 0.7027
+   tfidf       ndcg10 0.6452  ndcg5 0.6135  ap 0.5887  p10 0.0907  r100 0.9276   | held out nDCG@10 0.6452
+   bm25        ndcg10 0.6778  ndcg5 0.6522  ap 0.6335  p10 0.0903  r100 0.9227   | held out nDCG@10 0.6778
+   bm25_tuned  ndcg10 0.6744  ndcg5 0.6537  ap 0.6308  p10 0.0893  r100 0.9227   | held out nDCG@10 0.6744
+   lsa         ndcg10 0.4098  ndcg5 0.3805  ap 0.3640  p10 0.0650  r100 0.8677   | held out nDCG@10 0.4098
+   bm25_lsa    ndcg10 0.6926  ndcg5 0.6678  ap 0.6520  p10 0.0907  r100 0.9193   | held out nDCG@10 0.6926
+   randomization tests (nDCG@10): bm25_vs_tfidf p=0.0021, bm25_lsa_vs_bm25_tuned p=0.0001, lsa_vs_bm25 p=0.0000, bm25_tuned_vs_bm25 p=0.3186, held_bm25_lsa_vs_bm25_tuned p=0.0001, held_bm25_vs_tfidf p=0.0021
+   per-query wins/losses: {'bm25_over_tfidf': [65, 36], 'fusion_over_bm25': [38, 8]}
+   relevant documents the blend lifts into the top 10 from outside BM25's: 6 (and 2 pushed out); fewest shared terms: q239 doc 14079881 shares 2/6, BM25 rank 20 → 8; q873 doc 3315558 shares 2/5, BM25 rank 13 → 9; q212 doc 22038539 shares 3/5, BM25 rank 11 → 6
+   near 'cancer': prostat, breast, colorect, metastat, solid, tumor, malign, carcinogenesi
+   near 'vaccin': booster, immunogen, enceph, epitop, immunoregul, elicit, gp120, humor
+   near 'obes': fat, lean, adipos, viscer, adipokin, leptin, bodi, weight
+   near 'diabet': mellitu, hyperglycemia, glycem, antidiabet, hba1c, glycaem, hyperglycaemia, t2d
+   near 'mitochondri': mitochondria, bioenerget, crista, oxpho, drp1, opa1, mtdna, nucleoid
+   near 'malaria': falciparum, plasmodium, vivax, gametocyt, malari, artemisinin, uncompl, parasitolog
+   exported LSA scifact: 12997 terms × 100, 5183 documents, int8 max error 0.0027
+
+== SMS spam: 5574 messages, 747 spam (13.4%)
+   10-fold CV (79.4 s): NB (α=1) AUC 0.9831 ± 0.0126, AP 0.9743, F1 0.9501; LR (λ=1e-05) AUC 0.9949 ± 0.0044, AP 0.9864, F1 0.9649
+   NB α sweep AUC: 0.01 0.9836, 0.03 0.9844, 0.1 0.9850, 0.3 0.9849, 1 0.9831, 3 0.9786
+   LR λ sweep AUC: 0.001 0.9907, 0.0003 0.9934, 0.0001 0.9945, 3e-05 0.9949, 1e-05 0.9949, 3e-06 0.9949
+   LR beats NB on AUC in 10/10 folds (sign-flip p=0.0021)
+   split nb: AUC 0.9771 AP 0.9650  tp 141 fp 13 fn 8 tn 952  precision 0.916 recall 0.946
+   split lr: AUC 0.9936 AP 0.9814  tp 138 fp 0 fn 11 tn 965  precision 1.000 recall 0.926
+   nb: spam caught with no real message flagged 0.926; with 1% flagged 0.940
+   lr: spam caught with no real message flagged 0.940; with 1% flagged 0.960
+   LR on the split: 1659 iterations, 1.78 s, final gradient norm 1.0e-07
+   NB most spam-indicating: <shortcode>, <phone>, claim, prize, tone, award, guarante, ppm, cs, pobox, rington, entri, valid, nation, mob
+   LR most spam-indicating: <phone>, <url>, <shortcode>, <money>, text, <num>, repli, txt, free, <caps>, chat, mobil, rington, your, call
+   NB most ham-indicating: gt, lt, he, she, lor, later, much, amp, sure, said, morn, anyth, da, sleep, lol
+   messages either model gets wrong on the split: 24
+   messages given odds beyond a million to one: NB 53.1%, LR 0.0%
