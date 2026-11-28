@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cochonnet</title>
+    <meta
+      name="description"
+      content="An original bluffing card game played against an AI whose strategy is a Nash equilibrium, computed by counterfactual regret minimization in Python running in your browser, with a page showing how often it bluffs and why."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Azeret+Mono:wght@400;600&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 27 projects</a>
+      <span>Project 06: game theory</span>
+    </header>
+
+    <main>
+      <!-- ============================================================ the game -->
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="intro">
+          <h1 id="title">Cochonnet</h1>
+          <p class="lede">A bluffing game against an AI that can't be exploited.</p>
+          <p>
+            In pétanque the small wooden ball is the <i>cochonnet</i>, the jack, and the boule closest to it wins.
+            Here the boules are numbered cards. You and the AI each hold one, face down, and bet before anyone knows
+            where the jack will land.
+          </p>
+          <ol class="rules">
+            <li>You both put in 1 chip and get a secret number from 1 to 13.</li>
+            <li>A round of betting, in steps of 2. One raise allowed.</li>
+            <li>The jack lands on a third number.</li>
+            <li>Another round, in steps of 4.</li>
+            <li>Closest to the jack takes the pot. Equally close splits it.</li>
+          </ol>
+          <p class="note">
+            You take turns acting first. After each hand both cards are turned over and the AI shows its working.
+          </p>
+
+          <div class="board" aria-live="polite">
+            <div><span class="board-n" id="b-hands">0</span><span>hands</span></div>
+            <div><span class="board-n" id="b-net">0</span><span>your chips</span></div>
+            <div><span class="board-n" id="b-cost">0.0</span><span>given away by mistakes</span></div>
+          </div>
+          <p class="runtime" id="runtime" data-state="loading">Starting Python</p>
+        </div>
+
+        <div class="table">
+          <div class="pot" aria-live="polite">
+            <span>Pot</span> <b id="pot">2</b>
+            <span class="put">you <b id="put-me">1</b> · AI <b id="put-ai">1</b></span>
+          </div>
+          <div class="lane-wrap">
+            <svg id="lane" viewBox="0 0 700 220" role="img" aria-label="The lane, numbered 1 to 13"></svg>
+          </div>
+          <div class="hands-row">
+            <div class="hand you"><span class="who">You</span><span class="seat" id="seat-me"></span></div>
+            <div class="hand ai"><span class="who">AI</span><span class="seat" id="seat-ai"></span></div>
+          </div>
+          <div class="actions" id="actions">
+            <button class="primary" id="deal" disabled>Deal</button>
+          </div>
+          <ol class="log" id="log" aria-live="polite"></ol>
+        </div>
+      </section>
+
+      <!-- ============================================================ after the hand -->
+      <section class="wrap thinking" id="thinking" hidden aria-labelledby="thinking-h">
+        <h2 id="thinking-h">What the AI was thinking</h2>
+        <div id="thinking-body"></div>
+      </section>
+
+      <!-- ============================================================ why it bluffs -->
+      <section class="wrap block" aria-labelledby="why-h">
+        <h2 id="why-h">Why it bluffs</h2>
+        <div class="cols">
+          <div class="prose">
+            <p>
+              The AI's strategy is a Nash equilibrium: a way of playing that no opponent can beat in the long run,
+              however well they know it. Every number it plays was worked out by the training further down; none
+              was written by hand. Bluffing came out of the arithmetic.
+            </p>
+            <p>
+              Suppose it only ever bet when it was ahead. You'd fold every time it bet and call only when you could
+              beat it, and its bets would never earn anything. So some bets have to be bluffs. If it bluffs too
+              often, you call everything and win. The right amount is where your calls exactly break even: in a bet
+              of <i>b</i> chips into a pot of <i>p</i>, a share <i>b</i>/(<i>p</i> + 2<i>b</i>) of its bets are
+              bluffs. You're risking <i>b</i> to win <i>p</i> + <i>b</i>, so that's the share where calling and
+              folding pay the same.
+            </p>
+            <p>
+              The chart compares that rule with what the trained strategy actually does, in every second-round spot
+              where a player can open the betting. Here a "bluff" is a bet that loses more often than it wins once it's
+              called. The cards aren't sure winners or sure losers, so the textbook rule is only approximate here.
+              It still lands close.
+            </p>
+          </div>
+          <figure class="figure">
+            <canvas id="c-bluff" style="--h: 300px" aria-label="Share of bets that are bluffs, measured against pot odds"></canvas>
+            <figcaption id="cap-bluff"></figcaption>
+          </figure>
+        </div>
+
+        <h3>Every hand, every spot</h3>
+        <p class="prose narrow">
+          Pick a moment in a hand and a place for the jack. Each column is one card. The bars show how often the AI
+          takes each action holding it. The lines underneath show what each action is worth to that card, in
+          chips, if both sides keep playing the equilibrium. Wherever a card mixes two actions, its lines meet:
+          a hand that preferred one action would stop playing the other. A bluff is a bad hand at the point where
+          betting is worth exactly as much as giving up.
+        </p>
+        <div class="explorer-controls">
+          <label>Moment
+            <select id="spot"></select>
+          </label>
+          <label class="jack-pick">Jack on <b id="jack-v">3</b>
+            <input type="range" id="jack" min="1" max="13" value="3" />
+          </label>
+        </div>
+        <p class="spot-say" id="spot-say"></p>
+        <figure class="figure">
+          <canvas id="c-spot" style="--h: 380px" aria-label="Strategy and action values for each card"></canvas>
+          <figcaption id="cap-spot"></figcaption>
+        </figure>
+      </section>
+
+      <!-- ============================================================ your play -->
+      <section class="wrap block" aria-labelledby="you-h">
+        <h2 id="you-h">Where your chips went</h2>
+        <div class="cols">
+          <div class="prose">
+            <p>
+              Each of your decisions is compared with the best action for your card at that moment, against the AI's
+              strategy. The gap is chips you gave away. The AI itself doesn't try to punish you; an equilibrium is
+              just unbeatable. A sharper opponent would study your habits and go after them.
+            </p>
+            <p>
+              The model below does that. It starts by assuming you play the equilibrium, then updates with every
+              decision you make. It then works out the best possible counter-strategy to that model, an exact best
+              response, and reports how much that counter-strategy would win from you.
+            </p>
+            <button id="price" disabled>Price my habits</button>
+            <div id="price-out" class="price-out"></div>
+          </div>
+          <div>
+            <h3>Your costliest decisions</h3>
+            <ol class="leaks" id="leaks"><li class="empty">Play a few hands first.</li></ol>
+          </div>
+        </div>
+
+        <h3>Habits, priced</h3>
+        <p class="prose narrow">
+          Four ways people tend to play, each written as a strategy and scored exactly over every possible deal.
+          The first column is how much more the equilibrium AI wins per hand against each habit than against
+          perfect play. The second is what an opponent who had worked out the habit could win.
+        </p>
+        <div class="table-wrap"><table class="habits" id="t-habits"></table></div>
+      </section>
+
+      <!-- ============================================================ training -->
+      <section class="wrap block" aria-labelledby="train-h">
+        <h2 id="train-h">How it learned</h2>
+        <div class="cols">
+          <div class="prose">
+            <p>
+              <b>Counterfactual regret minimization</b> plays the game against itself, over and over. After each pass,
+              at each of the game's information sets (a card, a history of bets, and the jack if it's showing), it
+              asks how much better each action would have done than what it actually played. That shortfall is the
+              <i>regret</i>. Next time it plays each action in proportion to its total positive regret. The average
+              of all those strategies converges to a Nash equilibrium.
+            </p>
+            <p>
+              The game has 4,758 information sets. Each pass here works on all 13 cards at once, and on all 13 jack
+              positions at once after the jack, so a full pass is a few dozen array operations. The quality measure
+              is <i>exploitability</i>: how many chips per hand a perfect opponent who knew the strategy could take from it.
+              It's zero only at an equilibrium.
+            </p>
+            <p>
+              The three variants differ in how they keep score. Vanilla CFR (Zinkevich and others, 2007) counts all
+              regrets and averages all strategies equally. CFR+ (Tammelin, 2014) floors regrets at zero and gives
+              later strategies more weight. Discounted CFR (Brown and Sandholm, 2019) shrinks old regrets as it goes.
+              Run them here; the faint lines are 10,000-iteration runs made offline.
+            </p>
+            <div class="train-buttons">
+              <button data-variant="cfr" disabled>Run vanilla CFR</button>
+              <button data-variant="cfr+" disabled>Run CFR+</button>
+              <button data-variant="dcfr" disabled>Run discounted CFR</button>
+            </div>
+            <p class="train-status" id="train-status"></p>
+          </div>
+          <figure class="figure">
+            <canvas id="c-train" style="--h: 340px" aria-label="Exploitability against iterations"></canvas>
+            <figcaption id="cap-train"></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============================================================ checks -->
+      <section class="wrap block" aria-labelledby="check-h">
+        <h2 id="check-h">Checked another way</h2>
+        <div class="cols">
+          <div class="prose">
+            <p>
+              A two-player zero-sum game can also be solved as one linear program: the <i>sequence form</i> of Koller,
+              Megiddo and von Stengel (1996). It's a completely different method, so it makes a good independent
+              check. I built that LP from the same game tree and solved it with HiGHS, and for the smaller decks also
+              with my own interior-point solver from project 15. The value is what the first player to act expects to
+              win per hand; acting first is a disadvantage.
+            </p>
+            <p id="kuhn-say"></p>
+          </div>
+          <div class="table-wrap"><table class="lp" id="t-lp"></table></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <p>
+        Rules, solver, best response, opponent model and every chart are written from scratch in Python with NumPy
+        and run in this tab. The game is original. References: M. Zinkevich, M. Johanson, M. Bowling and C. Piccione,
+        "Regret Minimization in Games with Incomplete Information" (2007); O. Tammelin, "Solving Large Imperfect
+        Information Games Using CFR+" (2014); N. Brown and T. Sandholm, "Solving Imperfect-Information Games via
+        Discounted Regret Minimization" (2019); D. Koller, N. Megiddo and B. von Stengel, "Efficient Computation of
+        Equilibria for Extensive Two-Person Games" (1996); H. W. Kuhn, "A Simplified Two-Person Poker" (1950).
+      </p>
+    </footer>
+  </body>
+</html>

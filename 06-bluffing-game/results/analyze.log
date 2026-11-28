@@ -1,0 +1,42 @@
+Kuhn poker (known value −1/18 = −0.055556 for the first player)
+  LP -0.055555556   CFR+ 10k -0.055555559   exploitability 9.6e-06
+Convergence on the 13-card game
+  cfr   10000 iterations: exploitability 5.18e-03 chips/hand, 8.4 s training (8.4 s with evaluation)
+  cfr+  10000 iterations: exploitability 3.28e-06 chips/hand, 16.3 s training (16.4 s with evaluation)
+  dcfr  10000 iterations: exploitability 3.64e-06 chips/hand, 17.0 s training (17.0 s with evaluation)
+Final equilibrium: discounted CFR, 30,000 iterations
+  50 s; exploitability 1.22e-06 chips/hand; value for the first player -0.137319
+  indifference: 813 mixed spots, largest EV gap 1.5e-04, weighted mean 2.7e-06
+Sequence-form LP (independent check)
+   4 cards: LP -0.027777778   CFR -0.027777796 (ε 6.3e-06)   449 sequences   own IPM -0.027777778
+   5 cards: LP -0.050007915   CFR -0.050007899 (ε 7.9e-05)   736 sequences   own IPM -0.050007915
+   6 cards: LP -0.074479359   CFR -0.074479380 (ε 1.8e-05)   1093 sequences
+   7 cards: LP -0.093448225   CFR -0.093448517 (ε 1.7e-05)   1520 sequences
+   8 cards: LP -0.125289156   CFR -0.125289369 (ε 1.4e-05)   2017 sequences
+   9 cards: LP -0.132180959   CFR -0.132180923 (ε 1.0e-05)   2584 sequences
+  10 cards: LP -0.130990248   CFR -0.130990410 (ε 1.1e-05)   3221 sequences
+  11 cards: LP -0.135430753   CFR -0.135431344 (ε 1.9e-05)   3928 sequences
+  12 cards: LP -0.134741768   CFR -0.134741877 (ε 7.5e-06)   4705 sequences
+  13 cards: LP -0.137318671   CFR -0.137318666 (ε 1.2e-06)   5552 sequences
+Bluffing against pot odds (second round, opening bets)
+  kk/     seat 0 pot  2: bets 17%, bluffs 0.353 (pot odds 0.400), a bluff is called 0.308 (pot odds 0.333)
+  kk/k    seat 1 pot  2: bets 32%, bluffs 0.397 (pot odds 0.400), a bluff is called 0.333 (pot odds 0.333)
+  kbc/    seat 0 pot  6: bets 36%, bluffs 0.310 (pot odds 0.286), a bluff is called 0.594 (pot odds 0.600)
+  kbc/k   seat 1 pot  6: bets 55%, bluffs 0.268 (pot odds 0.286), a bluff is called 0.401 (pot odds 0.600)
+  kbbc/   seat 0 pot 10: bets 23%, bluffs 0.291 (pot odds 0.222), a bluff is called 0.623 (pot odds 0.714)
+  kbbc/k  seat 1 pot 10: bets 54%, bluffs 0.241 (pot odds 0.222), a bluff is called 0.700 (pot odds 0.714)
+  bc/     seat 0 pot  6: bets 16%, bluffs 0.301 (pot odds 0.286), a bluff is called 0.523 (pot odds 0.600)
+  bc/k    seat 1 pot  6: bets 49%, bluffs 0.303 (pot odds 0.286), a bluff is called 0.584 (pot odds 0.600)
+  bbc/    seat 0 pot 10: bets 30%, bluffs 0.248 (pot odds 0.222), a bluff is called 0.705 (pot odds 0.714)
+  bbc/k   seat 1 pot 10: bets 56%, bluffs 0.224 (pot odds 0.222), a bluff is called 0.619 (pot odds 0.714)
+Value of each card before the jack (chips per hand, from each seat)
+  seat 0: -0.85 -0.73 -0.37 -0.03 +0.33 +0.51 +0.53 +0.51 +0.33 -0.03 -0.37 -0.73 -0.85
+  seat 1: -0.71 -0.50 -0.10 +0.30 +0.64 +0.83 +0.86 +0.83 +0.64 +0.30 -0.10 -0.50 -0.71
+How much each habit costs (chips per hand, averaged over both seats)
+  station  the equilibrium AI wins 0.423 more, a best response 1.336 more
+  maniac   the equilibrium AI wins 0.581 more, a best response 2.021 more
+  scared   the equilibrium AI wins 0.432 more, a best response 2.947 more
+  honest   the equilibrium AI wins 0.022 more, a best response 0.322 more
+How often the AI bets in round 2, and how many of those bets are bluffs (both seats, all spots)
+  opens the betting 33.8% of the time; 28.8% of those bets are bluffs
+Saved 36 strategy tables (39 kB)
