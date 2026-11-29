@@ -1,0 +1,188 @@
+/* Roundel: a Cosmatesque pavement. Pale grey marble underfoot, with the three classic inlay stones of
+ * Roman church floors: porphyry red, serpentine green and giallo antico gold. The maze is the roundel at
+ * the centre of the floor; slate carries the walls. */
+
+:root {
+  --stone: #d8d6cf;
+  --stone-vein: #cbc8bf;
+  --panel: #e9e7e1;
+  --marble: #f5f4ef;
+  --ink: #201e1c;
+  --ink-soft: #55514a;
+  --rule: #b4afa4;
+  --slate: #2b2e34;
+  --porphyry: #6e1d2b;
+  --porphyry-soft: #d8b3b7;
+  --serpentine: #275845;
+  --serpentine-soft: #b9d0c4;
+  --giallo: #b4852b;
+  --giallo-soft: #ead6a6;
+  --focus: #275845;
+  --shadow: rgba(32, 30, 28, 0.25);
+
+  --f-display: Marcellus, "Trajan Pro", Georgia, serif;
+  --f-text: "Alegreya Sans", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --stone: #18171a;
+    --stone-vein: #1f1e22;
+    --panel: #222125;
+    --marble: #2b292e;
+    --ink: #ece7de;
+    --ink-soft: #aaa49a;
+    --rule: #45424a;
+    --slate: #d9d3c7;
+    --porphyry: #d0677a;
+    --porphyry-soft: #5a2a33;
+    --serpentine: #74b096;
+    --serpentine-soft: #24433a;
+    --giallo: #e2b85f;
+    --giallo-soft: #4d3f22;
+    --focus: #74b096;
+    --shadow: rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --stone: #18171a;
+  --stone-vein: #1f1e22;
+  --panel: #222125;
+  --marble: #2b292e;
+  --ink: #ece7de;
+  --ink-soft: #aaa49a;
+  --rule: #45424a;
+  --slate: #d9d3c7;
+  --porphyry: #d0677a;
+  --porphyry-soft: #5a2a33;
+  --serpentine: #74b096;
+  --serpentine-soft: #24433a;
+  --giallo: #e2b85f;
+  --giallo-soft: #4d3f22;
+  --focus: #74b096;
+  --shadow: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background-color: var(--stone);
+  /* faint veining, like the marble the inlay is set into */
+  background-image:
+    radial-gradient(ellipse 60% 18% at 20% 30%, var(--stone-vein), transparent 70%),
+    radial-gradient(ellipse 40% 12% at 80% 65%, var(--stone-vein), transparent 70%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--f-text);
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+.wrap { width: min(1220px, 100% - 32px); margin-inline: auto; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 400; line-height: 1.1; margin: 0 0 0.5em; letter-spacing: 0.01em; }
+h1 { font-size: clamp(3rem, 2rem + 4vw, 5rem); color: var(--porphyry); }
+h2 { font-size: clamp(1.8rem, 1.3rem + 1.8vw, 2.5rem); }
+h2.small-h { font-size: 1.5rem; }
+p { margin: 0 0 1em; }
+a { color: inherit; }
+i { font-style: italic; }
+kbd {
+  font-family: var(--f-text); font-size: 0.9em; padding: 0 0.35em; border: 1px solid var(--rule);
+  border-bottom-width: 2px; border-radius: 4px; background: var(--panel);
+}
+.math { white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.masthead { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0 6px; font-size: 0.95rem; color: var(--ink-soft); }
+.back { color: var(--ink-soft); }
+
+/* ---------------------------------------------------------------- hero */
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: start; padding: 12px 0 32px; }
+.lede { font-size: 1.35rem; font-weight: 500; line-height: 1.35; }
+.how { padding-left: 1.3em; margin: 0 0 1.2em; }
+.how li { margin-bottom: 0.35em; }
+.how li::marker { font-family: var(--f-display); color: var(--porphyry); }
+
+.hud {
+  display: grid; grid-template-columns: 120px 1fr; gap: 18px; align-items: center;
+  background: var(--panel); border-radius: 4px; padding: 14px 16px; margin: 6px 0 12px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.hud canvas { width: 120px; height: 120px; display: block; }
+.hud dl { margin: 0; display: grid; gap: 6px; }
+.hud dl div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dotted var(--rule); padding-bottom: 3px; }
+.hud dt { color: var(--ink-soft); }
+.hud dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.status { min-height: 3.1em; font-weight: 500; }
+.status.won { color: var(--serpentine); }
+.runtime { font-size: 0.95rem; color: var(--ink-soft); border-left: 3px solid var(--serpentine); padding-left: 10px; }
+.runtime[data-state="failed"] { border-color: var(--porphyry); color: var(--porphyry); }
+
+.stage { min-width: 0; }
+.roundel-wrap { width: 100%; max-width: 700px; margin-inline: auto; }
+#roundel { display: block; width: 100%; aspect-ratio: 1; cursor: pointer; touch-action: manipulation; border-radius: 50%; }
+#roundel.half { border-radius: 6px; }
+#roundel:focus-visible { outline-offset: 6px; }
+
+.controls { display: grid; gap: 12px; max-width: 700px; margin: 16px auto 0; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+label { display: grid; gap: 3px; font-size: 0.92rem; color: var(--ink-soft); min-width: 0; }
+label.check { display: flex; align-items: center; gap: 6px; color: var(--ink); font-size: 1rem; padding-bottom: 6px; }
+select, button {
+  font: inherit; font-size: 1rem; color: var(--ink); background: var(--marble); border: 1px solid var(--rule);
+  border-radius: 4px; padding: 7px 10px; min-height: 40px; max-width: 100%;
+}
+button { cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+button.primary { background: var(--porphyry); border-color: var(--porphyry); color: #fff; font-weight: 700; padding-inline: 18px; }
+:root[data-theme="dark"] button.primary { color: #1a0d10; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) button.primary { color: #1a0d10; } }
+.seg { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0; min-width: 0; }
+.seg legend { font-size: 0.92rem; color: var(--ink-soft); padding: 0 0 3px; width: 100%; }
+.seg button { border-radius: 0; margin-left: -1px; }
+.seg button:first-of-type { border-radius: 4px 0 0 4px; margin-left: 0; }
+.seg button:last-of-type { border-radius: 0 4px 4px 0; }
+.seg button[aria-pressed="true"] { background: var(--serpentine); border-color: var(--serpentine); color: var(--marble); position: relative; }
+.seg.small button { font-size: 0.95rem; }
+
+/* ---------------------------------------------------------------- log */
+.log-block { padding: 8px 0 24px; }
+.note { color: var(--ink-soft); font-size: 1rem; max-width: 70ch; }
+.clog { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.clog li { background: var(--panel); border-radius: 4px; padding: 10px 14px; box-shadow: inset 4px 0 0 var(--giallo); font-size: 1rem; }
+.clog li b { font-variant-numeric: tabular-nums; }
+.clog li.flat { box-shadow: inset 4px 0 0 var(--rule); color: var(--ink-soft); }
+
+/* ---------------------------------------------------------------- sections */
+.block { padding: 40px 0 16px; border-top: 1px solid var(--rule); }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.prose { max-width: 66ch; }
+.figure { margin: 0; min-width: 0; }
+.figure canvas { display: block; width: 100%; height: var(--h, 300px); background: var(--panel); border-radius: 4px; }
+.tri-fig canvas { touch-action: none; cursor: grab; }
+figcaption { font-size: 0.98rem; color: var(--ink-soft); margin-top: 8px; }
+figcaption b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.table-wrap { overflow-x: auto; margin: 18px 0; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 1rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 500; color: var(--ink-soft); }
+td.num, th.num { text-align: right; white-space: nowrap; }
+tr.hyper td { background: color-mix(in srgb, var(--serpentine-soft) 45%, transparent); }
+
+.foot { padding: 40px 0 60px; color: var(--ink-soft); font-size: 0.95rem; border-top: 1px solid var(--rule); margin-top: 24px; }
+
+@media (max-width: 900px) {
+  .hero, .cols { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+@media (max-width: 600px) {
+  body { font-size: 1.05rem; }
+  .hud { grid-template-columns: 96px 1fr; gap: 12px; }
+  .hud canvas { width: 96px; height: 96px; }
+  th, td { padding: 6px 6px; }
+  .seg button { font-size: 0.92rem; padding: 7px 8px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }

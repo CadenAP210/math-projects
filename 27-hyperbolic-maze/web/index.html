@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Roundel</title>
+    <meta
+      name="description"
+      content="A maze on the hyperbolic plane: heptagon rooms in the Poincaré disk, moved by Möbius transformations, with a compass that turns by the area of every loop you walk, and closed worlds built from PSL(2, p)."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 27 projects</a>
+      <span>Project 27: hyperbolic geometry</span>
+    </header>
+
+    <main>
+      <!-- ============================================================ the game -->
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="intro">
+          <h1 id="title">Roundel</h1>
+          <p class="lede">A maze on the hyperbolic plane, where every room is the same size and there is always room for more.</p>
+          <p>
+            The disk is a map of a floor that goes on forever. Each seven-sided room is exactly as big as every other,
+            and three rooms meet at every corner. Toward the rim they only look smaller, because the map squeezes an
+            endless plane into a circle. You always stand at the centre, and when you walk, the whole floor slides
+            under you.
+          </p>
+          <ol class="how">
+            <li>Click a neighbouring room, or turn with <kbd>←</kbd> <kbd>→</kbd> and walk through the door ahead with <kbd>↑</kbd>.</li>
+            <li>Find the lantern. It glows somewhere near the rim.</li>
+            <li>Watch the compass. Nothing ever turns it, yet it drifts every time you walk a loop.</li>
+          </ol>
+
+          <div class="hud" aria-live="polite">
+            <canvas id="compass" width="120" height="120" aria-label="Compass"></canvas>
+            <dl>
+              <div><dt>Doors walked</dt><dd id="h-steps">0</dd></div>
+              <div><dt>Shortest route</dt><dd id="h-short">–</dd></div>
+              <div><dt id="h-where-label">Room</dt><dd id="h-where">–</dd></div>
+            </dl>
+          </div>
+          <p class="status" id="status">Building the maze…</p>
+          <p class="runtime" id="runtime" data-state="loading">Starting Python</p>
+        </div>
+
+        <div class="stage">
+          <div class="roundel-wrap">
+            <canvas id="roundel" tabindex="0" aria-label="The maze. Use the arrow keys to turn and walk, or click a neighbouring room."></canvas>
+          </div>
+          <div class="controls">
+            <fieldset class="seg" id="world">
+              <legend>World</legend>
+              <button data-v="plane" aria-pressed="true">Open plane</button>
+              <button data-v="klein" aria-pressed="false">Klein quartic</button>
+              <button data-v="genus14" aria-pressed="false">Genus 14</button>
+              <button data-v="genus146" aria-pressed="false">Genus 146</button>
+            </fieldset>
+            <div class="row">
+              <label id="rings-label">Size
+                <select id="rings">
+                  <option value="4">4 rings, 232 rooms</option>
+                  <option value="5" selected>5 rings, 617 rooms</option>
+                  <option value="6">6 rings, 1,625 rooms</option>
+                  <option value="7">7 rings, 4,264 rooms</option>
+                </select>
+              </label>
+              <label>Maze
+                <select id="algorithm">
+                  <option value="wilson" selected>Uniform (Wilson)</option>
+                  <option value="backtracker">Long corridors (backtracker)</option>
+                  <option value="kruskal">Short dead ends (Kruskal)</option>
+                </select>
+              </label>
+              <label>Loops
+                <select id="loops">
+                  <option value="0">None</option>
+                  <option value="0.06" selected>Some</option>
+                  <option value="0.15">Many</option>
+                </select>
+              </label>
+              <button class="primary" id="new" disabled>New maze</button>
+            </div>
+            <div class="row">
+              <fieldset class="seg small" id="model">
+                <legend>Map</legend>
+                <button data-v="poincare" aria-pressed="true">Poincaré disk</button>
+                <button data-v="klein" aria-pressed="false">Klein disk</button>
+                <button data-v="half" aria-pressed="false">Half-plane</button>
+              </fieldset>
+              <label class="check"><input type="checkbox" id="show-way" /> Show the way</label>
+              <label class="check"><input type="checkbox" id="show-line" /> Line to the lantern</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap log-block" aria-labelledby="log-h">
+        <h2 id="log-h" class="small-h">Compass log</h2>
+        <p class="note" id="log-note">
+          Each time you come back to a room you have already passed through, the loop you just walked is checked
+          here. A loop that encloses nothing leaves the compass where it was.
+        </p>
+        <ol class="clog" id="clog"></ol>
+      </section>
+
+      <!-- ============================================================ geodesics -->
+      <section class="wrap block" aria-labelledby="lines-h">
+        <h2 id="lines-h">Straight lines that look bent</h2>
+        <div class="cols">
+          <div class="prose">
+            <p>
+              On this map the shortest path between two points is an arc of a circle that meets the rim at right
+              angles. Paths through the centre look straight; every other one bows toward the middle, because the
+              map stretches distances more and more toward the rim. The walls of the maze are drawn this way, and
+              so is every path you walk.
+            </p>
+            <p>
+              The map moves by <i>Möbius transformations</i>, maps of the form
+              <span class="math">z ↦ (az + b) / (b̄z + ā)</span> with |a|² − |b|² = 1. They slide and turn the
+              disk without changing any distance or angle, so the rooms you walk toward swell as they reach the
+              centre and the ones behind you shrink, while staying the same rooms. Each room stores its own pair
+              (a, b), and the view is drawn by composing the room's map with yours.
+            </p>
+            <p>
+              Drag the corners of the triangle. Its angles always add up to less than 180°, and the shortfall is
+              exactly its area. That is the Gauss–Bonnet theorem for a surface of curvature −1. Python checks it
+              both ways, from the angles and by integrating the area directly.
+            </p>
+          </div>
+          <figure class="figure tri-fig">
+            <canvas id="c-tri" style="--h: 380px" aria-label="A draggable geodesic triangle"></canvas>
+            <figcaption id="cap-tri">Drag a corner.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============================================================ growth -->
+      <section class="wrap block" aria-labelledby="edge-h">
+        <h2 id="edge-h">A floor that is mostly edge</h2>
+        <div class="cols">
+          <div class="prose">
+            <p>
+              Around the first room there are 7 rooms, then 21, 56, 147, 385, 1,008. Each ring is 3 times the
+              last minus the one before, so the ratio settles at φ² = (3 + √5)/2 ≈ 2.618. Room counts grow
+              exponentially with distance, where on a flat floor they would grow like the radius.
+            </p>
+            <p id="edge-say"></p>
+            <p>
+              The maze's outer ring is most of the maze. A route from the centre to the rim needs no more doors
+              than the number of rings, but there is a vast number of places to go wrong on the way.
+            </p>
+          </div>
+          <figure class="figure">
+            <canvas id="c-edge" style="--h: 300px" aria-label="Share of rooms on the outer ring"></canvas>
+            <figcaption id="cap-edge"></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============================================================ getting lost -->
+      <section class="wrap block" aria-labelledby="lost-h">
+        <h2 id="lost-h">Why it is so easy to get lost</h2>
+        <div class="cols">
+          <div class="prose">
+            <p>
+              Picture someone who picks a door at random every time. On a flat floor they wander back over the same
+              ground and, given time, return to where they began. Here most doors lead outward, so a random walker
+              drifts away at a steady speed and almost never comes home.
+            </p>
+            <p id="lost-say"></p>
+            <p>
+              The mazes are spanning trees of the room graph. The uniform one comes from Wilson's algorithm, which
+              joins loop-erased random walks and gives every possible tree the same chance. The table compares it
+              with two common alternatives, on this floor and on a flat disk with the same number of rooms.
+            </p>
+          </div>
+          <figure class="figure">
+            <canvas id="c-walk" style="--h: 300px" aria-label="Distance from the start after a random walk"></canvas>
+            <figcaption id="cap-walk"></figcaption>
+          </figure>
+        </div>
+        <div class="table-wrap"><table id="t-maze"></table></div>
+      </section>
+
+      <!-- ============================================================ holonomy -->
+      <section class="wrap block" aria-labelledby="hol-h">
+        <h2 id="hol-h">The compass that turns</h2>
+        <div class="cols">
+          <div class="prose">
+            <p>
+              The compass is carried without ever being turned. Walking straight across a room keeps its angle to
+              your path; turning to face a new door turns you, not the needle. On a flat floor that keeps it
+              pointing the same way forever.
+            </p>
+            <p>
+              Here, walk once around a single corner (three rooms) and come back, and the needle has turned
+              clockwise by 25.7°. The three room centres make a triangle whose angles add up to 6 × 180°/7, so its
+              area is 180°/7 in radians, and that is the turn. Around any loop the turn equals the area inside,
+              counted in radians, which is why mapmakers on a curved surface cannot agree on north.
+            </p>
+            <p id="hol-say"></p>
+          </div>
+          <figure class="figure">
+            <canvas id="c-hol" style="--h: 320px" aria-label="Compass turn against enclosed area"></canvas>
+            <figcaption id="cap-hol"></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============================================================ surfaces -->
+      <section class="wrap block" aria-labelledby="surf-h">
+        <h2 id="surf-h">Worlds with no rim</h2>
+        <div class="cols">
+          <div class="prose">
+            <p>
+              The other worlds are finite. Their rooms are joined into a closed surface with holes in it, like a
+              doughnut with several holes, so every door leads somewhere and walking forever never reaches an edge.
+              The map still shows the endless plane, but the same rooms appear over and over: each number is one
+              room, and its copies are the same place reached by going around a hole.
+            </p>
+            <p>
+              They come from groups. The symmetries of the heptagon floor are generated by a seventh of a turn
+              about a room's centre, A, and a half-turn about the midpoint of a door, B, with A⁷ = B² = (AB)³ = 1.
+              Find matrices a, b in PSL(2, p), the 2 × 2 matrices of determinant 1 modulo a prime p, that obey the
+              same rules and generate the whole group. Each room of the floor is then labelled by a coset of a, and
+              rooms with the same label are glued together. Python finds a and b by search and builds the rooms,
+              doors and corners from the multiplication alone.
+            </p>
+            <p>
+              The Klein quartic (p = 7) has 24 rooms and three holes, and its 168 symmetries are the most any
+              surface with three holes can have. Hurwitz proved the bound of 84(g − 1) in 1893, and every surface
+              here reaches it.
+            </p>
+          </div>
+          <div>
+            <div class="table-wrap"><table id="t-surf"></table></div>
+            <p class="note" id="cap-surf"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ precision -->
+      <section class="wrap block" aria-labelledby="num-h">
+        <h2 id="num-h">Keeping the arithmetic honest</h2>
+        <div class="cols">
+          <div class="prose">
+            <p>
+              Rooms near the rim of the map are packed tight. The outer corners of the 7-ring maze are 6 × 10⁻⁴ from
+              the rim, and seen from a room on the rim, the far side of the maze is 4 × 10⁻⁷ from it. Double
+              precision copes with that, but the gap shrinks by a factor of about 3 with every ring, and the digits
+              would run out about 35 rings out. So each room is stored as its Möbius matrix (a, b), whose entries
+              only grow, and rooms are told apart by where their centres sit on the hyperboloid
+              t² − x² − y² = 1. That is read straight off the matrix as x + iy = 2ab and t = |a|² + |b|², with
+              nothing subtracted.
+            </p>
+            <p id="num-say"></p>
+          </div>
+          <div class="table-wrap"><table id="t-drift"></table></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <p>
+        The tiling, mazes, transport, surfaces and every check are written from scratch in Python with NumPy and run
+        in this tab. References: H. Poincaré, "Théorie des groupes fuchsiens" (1882); F. Klein, "Ueber die
+        Transformation siebenter Ordnung der elliptischen Functionen" (1878); A. Hurwitz, "Über algebraische Gebilde
+        mit eindeutigen Transformationen in sich" (1893); H. S. M. Coxeter, <i>Non-Euclidean Geometry</i> (1942);
+        D. B. Wilson, "Generating Random Spanning Trees More Quickly than the Cover Time" (1996); H. Kesten, "Symmetric
+        Random Walks on Groups" (1959); N. D. Elkies, "The Klein Quartic in Number Theory" (1999).
+      </p>
+    </footer>
+  </body>
+</html>
