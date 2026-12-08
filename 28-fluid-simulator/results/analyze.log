@@ -1,0 +1,70 @@
+projection (periodic): max |div| 5.93e+02 -> 1.2e-13; applied twice changes it by 8.9e-16; energy 1.0016 -> 0.4929
+projection (box): max |div| 5.54e+02 -> 1.4e-13; applied twice changes it by 8.9e-16; energy 0.9830 -> 0.4972
+  periodic: kept and removed parts orthogonal to 9.9e-17
+  central-difference divergence of a smooth projected field: 1.93e-02 of max |u|
+stability: CFL 8.0, 60 steps, largest energy rise -3.8e-05, energy 0.4950 -> 0.0029
+  advect linear                n=  32  max error 4.68e-01
+  advect linear                n=  64  max error 2.73e-01
+  advect linear                n= 128  max error 1.48e-01
+  advect maccormack            n=  32  max error 9.40e-02
+  advect maccormack            n=  64  max error 3.49e-02
+  advect maccormack            n= 128  max error 1.38e-02
+  advect maccormack_unlimited  n=  32  max error 5.23e-02
+  advect maccormack_unlimited  n=  64  max error 1.32e-02
+  advect maccormack_unlimited  n= 128  max error 3.32e-03
+advection orders: {'linear': 0.83, 'maccormack': 1.39, 'maccormack_unlimited': 1.99}
+  Taylor–Green linear                n=  32 CFL 0.5: numerical viscosity 5.758e-03
+  Taylor–Green linear                n=  64 CFL 0.5: numerical viscosity 3.051e-03
+  Taylor–Green linear                n= 128 CFL 0.5: numerical viscosity 1.577e-03
+  Taylor–Green maccormack            n=  32 CFL 0.5: numerical viscosity 1.876e-03
+  Taylor–Green maccormack            n=  64 CFL 0.5: numerical viscosity 9.452e-04
+  Taylor–Green maccormack            n= 128 CFL 0.5: numerical viscosity 4.788e-04
+  Taylor–Green maccormack_unlimited  n=  32 CFL 0.5: numerical viscosity 1.773e-03
+  Taylor–Green maccormack_unlimited  n=  64 CFL 0.5: numerical viscosity 9.317e-04
+  Taylor–Green maccormack_unlimited  n= 128 CFL 0.5: numerical viscosity 4.771e-04
+  Taylor–Green linear                n=128 CFL 1.0  : numerical viscosity 1.486e-03
+  Taylor–Green linear                n=128 CFL 0.5  : numerical viscosity 1.606e-03
+  Taylor–Green linear                n=128 CFL 0.25 : numerical viscosity 1.666e-03
+  Taylor–Green linear                n=128 CFL 0.125: numerical viscosity 1.695e-03
+  Taylor–Green maccormack_unlimited  n=128 CFL 1.0  : numerical viscosity 9.545e-04
+  Taylor–Green maccormack_unlimited  n=128 CFL 0.5  : numerical viscosity 4.824e-04
+  Taylor–Green maccormack_unlimited  n=128 CFL 0.25 : numerical viscosity 2.425e-04
+  Taylor–Green maccormack_unlimited  n=128 CFL 0.125: numerical viscosity 1.216e-04
+order in h: {'linear': 0.93, 'maccormack': 0.99, 'maccormack_unlimited': 0.95}  order in dt: {'linear': -0.06, 'maccormack_unlimited': 0.99}
+with nu = 0.01: effective 0.01040, excess 4.00e-04
+Poiseuille tau=0.5500: max rel error 3.87e-03, slip -7.4000e-06 (formula -7.4000e-06), shape error after slip 1.6e-12
+Poiseuille tau=0.6000: max rel error 3.71e-03, slip -3.5500e-06 (formula -3.5500e-06), shape error after slip 1.5e-12
+Poiseuille tau=0.7000: max rel error 3.08e-03, slip -1.4750e-06 (formula -1.4750e-06), shape error after slip 6.6e-12
+Poiseuille tau=0.8000: max rel error 2.04e-03, slip -6.5000e-07 (formula -6.5000e-07), shape error after slip 2.4e-12
+Poiseuille tau=0.9330: max rel error 6.66e-12, slip -1.0260e-15 (formula +0.0000e+00), shape error after slip 3.8e-12
+Poiseuille tau=1.0000: max rel error 1.31e-03, slip +2.5000e-07 (formula +2.5000e-07), shape error after slip 4.3e-12
+Poiseuille tau=1.2000: max rel error 6.33e-03, slip +8.6429e-07 (formula +8.6429e-07), shape error after slip 4.3e-12
+Poiseuille tau=1.6000: max rel error 2.14e-02, slip +1.8591e-06 (formula +1.8591e-06), shape error after slip 4.4e-12
+LBM Taylor–Green n=  32 tau=0.55: nu 0.01709 vs 0.01667 (+2.53%)
+LBM Taylor–Green n=  32 tau=0.60: nu 0.03416 vs 0.03333 (+2.47%)
+LBM Taylor–Green n=  32 tau=0.80: nu 0.10177 vs 0.10000 (+1.77%)
+LBM Taylor–Green n=  32 tau=1.00: nu 0.16716 vs 0.16667 (+0.30%)
+LBM Taylor–Green n=  32 tau=1.50: nu 0.32476 vs 0.33333 (-2.57%)
+LBM Taylor–Green n=  64 tau=0.55: nu 0.01677 vs 0.01667 (+0.61%)
+LBM Taylor–Green n=  64 tau=0.60: nu 0.03353 vs 0.03333 (+0.60%)
+LBM Taylor–Green n=  64 tau=0.80: nu 0.10042 vs 0.10000 (+0.42%)
+LBM Taylor–Green n=  64 tau=1.00: nu 0.16676 vs 0.16667 (+0.06%)
+LBM Taylor–Green n=  64 tau=1.50: nu 0.32787 vs 0.33333 (-1.64%)
+LBM Taylor–Green n= 128 tau=0.55: nu 0.01669 vs 0.01667 (+0.14%)
+LBM Taylor–Green n= 128 tau=0.60: nu 0.03338 vs 0.03333 (+0.13%)
+LBM Taylor–Green n= 128 tau=0.80: nu 0.10009 vs 0.10000 (+0.09%)
+LBM Taylor–Green n= 128 tau=1.00: nu 0.16666 vs 0.16667 (-0.00%)
+LBM Taylor–Green n= 128 tau=1.50: nu 0.33192 vs 0.33333 (-0.42%)
+cavity n=64: 17500 steps, max |u - Ghia| 0.0061, rms 0.0032, vortex centre (0.6172, 0.7266), psi min -0.10091
+cavity n=128: 38000 steps, max |u - Ghia| 0.0052, rms 0.0025, vortex centre (0.6133, 0.7305), psi min -0.10216
+cylinder: kept from the last full run
+cylinder D=12 Re=100.0 width 16D upstream 12.0D tau 0.5288: St 0.1629 vs Williamson 0.1643 (-0.9%), Cd 1.576, Cl amplitude 0.511, 11 periods
+cylinder D= 8 Re=100.0 width 16D upstream 12.0D tau 0.5192: St 0.1599 vs Williamson 0.1643 (-2.7%), Cd 1.849, Cl amplitude 0.615, 10 periods
+cylinder D=16 Re=100.0 width 16D upstream 12.0D tau 0.5384: St 0.1661 vs Williamson 0.1643 (+1.1%), Cd 1.488, Cl amplitude 0.475, 11 periods
+cylinder D=12 Re=100.0 width  8D upstream 12.0D tau 0.5288: St 0.1725 vs Williamson 0.1643 (+5.0%), Cd 1.706, Cl amplitude 0.490, 11 periods
+cylinder D=12 Re=100.0 width 32D upstream 12.0D tau 0.5288: St 0.1614 vs Williamson 0.1643 (-1.8%), Cd 1.569, Cl amplitude 0.515, 11 periods
+cylinder D=12 Re=100.0 width 16D upstream  4.8D tau 0.5288: St 0.1748 vs Williamson 0.1643 (+6.4%), Cd 1.425, Cl amplitude 0.322, 12 periods
+cylinder D=12 Re=100.0 width 16D upstream 24.0D tau 0.5288: St 0.1626 vs Williamson 0.1643 (-1.0%), Cd 1.572, Cl amplitude 0.485, 11 periods
+cylinder D=12 Re= 60.0 width 16D upstream 12.0D tau 0.5480: St 0.1383 vs Williamson 0.1358 (+1.9%), Cd 1.605, Cl amplitude 0.197, 9 periods
+cylinder D=12 Re=150.0 width 16D upstream 12.0D tau 0.5192: St 0.1792 vs Williamson 0.1834 (-2.3%), Cd 1.621, Cl amplitude 0.967, 12 periods
+done in 46.4 s

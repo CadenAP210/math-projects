@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wake</title>
+    <meta
+      name="description"
+      content="Two fluid solvers written from scratch: stable fluids for an ink tank you stir, and a lattice Boltzmann wind tunnel, each checked against exact solutions and classic experiments."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="../../" class="back">All 28 projects</a>
+      <span>Project 28: fluid dynamics</span>
+    </header>
+
+    <main>
+      <!-- ============================================================ title -->
+      <section class="title wrap" aria-labelledby="title">
+        <h1 id="title">Wake</h1>
+        <p class="lede">
+          An album of fluid motion, computed. Two solvers for the Navier–Stokes equations, written from scratch in
+          NumPy and running in this tab, each checked against an exact solution or a classic experiment.
+        </p>
+        <p class="runtime" id="runtime" data-state="loading">Starting Python</p>
+      </section>
+
+      <!-- ============================================================ plate 1: the tank -->
+      <section class="spread wrap" aria-labelledby="tank-h">
+        <figure class="plate plate-square">
+          <div class="plate-frame">
+            <canvas id="tank" tabindex="0" aria-label="Ink tank. Drag across it to stir the water and drop ink."></canvas>
+            <p class="plate-hint" id="tank-hint">Drag to stir</p>
+          </div>
+          <figcaption>
+            <span class="plate-no">Plate 1</span>
+            <span id="tank-caption">Ink in still water, stirred by hand. Stable fluids on a 128 × 128 grid.</span>
+          </figcaption>
+        </figure>
+
+        <div class="side">
+          <h2 id="tank-h">The ink tank</h2>
+          <p>
+            Drag across the plate to push the water. Each stroke adds a puff of force and a drop of the selected
+            ink. The water is incompressible: every step, Python removes whatever part of the velocity would squeeze
+            or stretch it, and the number under <em>Divergence</em> says how well that worked.
+          </p>
+
+          <fieldset class="seg inks" id="ink">
+            <legend>Ink</legend>
+            <button data-v="0" aria-pressed="true"><i class="swatch s0"></i>Fluorescein</button>
+            <button data-v="1" aria-pressed="false"><i class="swatch s1"></i>Rhodamine</button>
+            <button data-v="2" aria-pressed="false"><i class="swatch s2"></i>Methylene blue</button>
+          </fieldset>
+
+          <fieldset class="seg" id="preset">
+            <legend>Start from</legend>
+            <button data-v="still" aria-pressed="true">Still water</button>
+            <button data-v="shear" aria-pressed="false">Shear layer</button>
+            <button data-v="vortices" aria-pressed="false">Three vortices</button>
+            <button data-v="taylor_green" aria-pressed="false">Taylor–Green</button>
+          </fieldset>
+
+          <fieldset class="seg" id="tank-view">
+            <legend>Show</legend>
+            <button data-v="dye" aria-pressed="true">Ink</button>
+            <button data-v="vorticity" aria-pressed="false">Vorticity</button>
+            <button data-v="speed" aria-pressed="false">Speed</button>
+          </fieldset>
+
+          <div class="row">
+            <label>Advection
+              <select id="scheme">
+                <option value="linear">Semi-Lagrangian</option>
+                <option value="maccormack" selected>MacCormack</option>
+              </select>
+            </label>
+            <label>Viscosity
+              <select id="nu">
+                <option value="0" selected>Inviscid</option>
+                <option value="0.0002">Water-like</option>
+                <option value="0.002">Syrup</option>
+              </select>
+            </label>
+            <label>Grid
+              <select id="grid">
+                <option value="64">64 × 64</option>
+                <option value="96">96 × 96</option>
+                <option value="128" selected>128 × 128</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <label class="check"><input type="checkbox" id="walls" checked /> Walls (otherwise it wraps)</label>
+            <label class="check"><input type="checkbox" id="confine" /> Vorticity confinement</label>
+            <button id="tank-reset" class="ghost">Clear</button>
+            <button id="tank-pause" class="ghost" aria-pressed="false">Pause</button>
+          </div>
+
+          <dl class="readout">
+            <div><dt>Divergence</dt><dd id="t-div">–</dd></div>
+            <div><dt>Kinetic energy</dt><dd id="t-energy">–</dd></div>
+            <div><dt>Courant number</dt><dd id="t-cfl">–</dd></div>
+            <div><dt>Python step</dt><dd id="t-ms">–</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- ============================================================ plate 2: the tunnel -->
+      <section class="tunnel wrap" aria-labelledby="tunnel-h">
+        <div class="tunnel-head">
+          <h2 id="tunnel-h">The wind tunnel</h2>
+          <p>
+            A lattice Boltzmann gas of 24,576 nodes, each holding nine populations of particles that collide and
+            stream to their neighbours. Smoke enters on the left in a rake of thin lines. Above about Re = 47 the
+            wake behind a cylinder stops being steady and starts shedding vortices from alternate sides, a
+            Kármán vortex street. Python times the shedding from a probe in the wake.
+          </p>
+        </div>
+
+        <figure class="plate plate-wide">
+          <div class="plate-frame">
+            <canvas id="tunnel" aria-label="Wind tunnel. Choose a shape, or pick Draw and paint obstacles."></canvas>
+            <p class="plate-hint" id="tunnel-hint" hidden>Paint obstacles · Shift to erase</p>
+          </div>
+          <figcaption>
+            <span class="plate-no">Plate 2</span>
+            <span id="tunnel-caption">Flow past a circular cylinder.</span>
+          </figcaption>
+        </figure>
+
+        <div class="tunnel-controls">
+          <fieldset class="seg" id="shape">
+            <legend>Obstacle</legend>
+            <button data-v="cylinder" aria-pressed="true">Cylinder</button>
+            <button data-v="square" aria-pressed="false">Square</button>
+            <button data-v="plate" aria-pressed="false">Flat plate</button>
+            <button data-v="airfoil" aria-pressed="false">Airfoil at 12°</button>
+            <button data-v="none" aria-pressed="false">Draw</button>
+          </fieldset>
+          <label class="slider">Reynolds number <output id="re-out">100</output>
+            <input type="range" id="re" min="20" max="160" step="5" value="100" />
+          </label>
+          <fieldset class="seg" id="tunnel-view">
+            <legend>Show</legend>
+            <button data-v="smoke" aria-pressed="true">Smoke</button>
+            <button data-v="vorticity" aria-pressed="false">Vorticity</button>
+            <button data-v="speed" aria-pressed="false">Speed</button>
+          </fieldset>
+          <button id="tunnel-pause" class="ghost" aria-pressed="false">Pause</button>
+        </div>
+
+        <div class="tunnel-readout">
+          <dl class="readout">
+            <div><dt>Strouhal number</dt><dd id="w-st">waiting for shedding</dd></div>
+            <div><dt>Williamson (1988)</dt><dd id="w-ref">–</dd></div>
+            <div><dt>Relaxation time τ</dt><dd id="w-tau">–</dd></div>
+            <div><dt>Lattice steps</dt><dd id="w-steps">0</dd></div>
+          </dl>
+          <div class="probe">
+            <canvas id="probe" aria-label="Cross-stream velocity at the probe, four diameters behind the obstacle"></canvas>
+            <p class="note">Cross-stream velocity at the probe, 4 diameters downstream.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ the checks -->
+      <section class="wrap essay" aria-labelledby="checks-h">
+        <h2 id="checks-h">How the solvers are checked</h2>
+        <p class="intro-p">
+          Pictures of swirling ink prove nothing. Each solver is held to a problem where the answer is known: an
+          exact solution of the equations, or a measurement that has been repeated for decades.
+        </p>
+
+        <article class="figure-block">
+          <div class="prose">
+            <h3>Channel flow, to the last digit</h3>
+            <p>
+              Push fluid down a channel with a steady force and it settles into a parabola, the Poiseuille profile.
+              The lattice solver gets the parabola's shape exact to round-off at every relaxation time τ. What
+              changes with τ is a small slip at the walls, because bounce-back puts the wall only roughly halfway
+              between nodes. Theory predicts the slip as F(16τ² − 16τ + 1)/(24ν). The measured slip matches that
+              formula to <span data-m="poiseuille.slipMatch">–</span>, and at τ = ½ + √(3/16) it vanishes: the
+              error there is <span data-m="poiseuille.magic">–</span>.
+            </p>
+          </div>
+          <figure class="chart">
+            <canvas id="c-slip" aria-label="Wall slip against relaxation time: measured points on the predicted curve"></canvas>
+            <figcaption><span class="plate-no">Fig. 3</span> Wall slip against τ. Dots are measured; the curve is the formula.</figcaption>
+          </figure>
+        </article>
+
+        <article class="figure-block">
+          <div class="prose">
+            <h3>A vortex that should just fade</h3>
+            <p>
+              The Taylor–Green vortex is a checkerboard of eddies that the nonlinear terms cannot move, so viscosity
+              only makes its energy fade as e<sup>−2νk²t</sup>. Measuring the fade gives the viscosity the lattice
+              actually has. Chapman–Enskog theory says it should be (τ − ½)/3. On a 128-node box the two agree to
+              <span data-m="tg.worst128">–</span> at every τ tested.
+            </p>
+            <p>
+              The same vortex measures the stable-fluids solver's <em>numerical</em> viscosity: with no physical
+              viscosity at all, any fading is the scheme's own. Semi-Lagrangian advection smears by an amount
+              proportional to the grid spacing (order <span data-m="nv.linH">–</span>). MacCormack's correction
+              makes advection itself second order (order <span data-m="adv.mac">–</span> on a smooth bump carried
+              round the torus), and what is left is the first-order splitting in time: it halves each time the step
+              does (order <span data-m="nv.macDt">–</span> in Δt).
+            </p>
+          </div>
+          <figure class="chart">
+            <canvas id="c-visc" aria-label="Numerical viscosity against grid size for three advection schemes"></canvas>
+            <figcaption><span class="plate-no">Fig. 4</span> Numerical viscosity of the stable-fluids solver against grid size, Courant number ½.</figcaption>
+          </figure>
+        </article>
+
+        <article class="figure-block">
+          <div class="prose">
+            <h3>The driven cavity</h3>
+            <p>
+              A square box of fluid with its lid sliding sideways is the most-used benchmark in computational
+              fluid dynamics. Ghia, Ghia and Shin's 1982 table gives the velocity along the box's centre line. At
+              Re = 100 the lattice solver lands within <span data-m="cavity.err128">–</span> of every one of their
+              points on a 128 × 128 grid, and within <span data-m="cavity.err64">–</span> on 64 × 64.
+            </p>
+          </div>
+          <figure class="chart">
+            <canvas id="c-cavity" aria-label="Horizontal velocity along the cavity's vertical centre line, against Ghia et al."></canvas>
+            <figcaption><span class="plate-no">Fig. 5</span> u along the vertical centre line at Re = 100. Rings: Ghia et al. (1982).</figcaption>
+          </figure>
+        </article>
+
+        <article class="figure-block">
+          <div class="prose">
+            <h3>The vortex street</h3>
+            <p>
+              Williamson's 1988 experiments fixed the shedding frequency behind a cylinder to within a percent:
+              St = fD/U ≈ 0.164 at Re = 100. A simulation has walls or neighbours that a towing tank does not, so
+              the table below changes one thing at a time. Crowding the cylinder, or forcing the inflow only 4.8
+              diameters in front of it, raises St by 5 to 6%. With 16 diameters across and 12 upstream, the lattice
+              gives <span data-m="cyl.base">–</span>. Resolution still moves it by a couple of percent either way
+              (<span data-m="cyl.res">–</span>), so the fair claim is agreement to about 3%, not to the 1% that one
+              run happens to show.
+            </p>
+          </div>
+          <figure class="chart">
+            <canvas id="c-st" aria-label="Strouhal number against Reynolds number, simulation against Williamson's fit"></canvas>
+            <figcaption><span class="plate-no">Fig. 6</span> Strouhal number against Re. Line: Williamson (1988). Dots: the lattice.</figcaption>
+          </figure>
+        </article>
+
+        <div class="table-wrap">
+          <table id="t-cyl">
+            <caption>Nine cylinder runs, each changing one thing from the first row</caption>
+            <thead>
+              <tr><th>Diameter (nodes)</th><th>Re</th><th>Width</th><th>Upstream</th><th class="sym">τ</th><th>St</th><th>Williamson</th><th>Difference</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap">
+          <table id="t-proj">
+            <caption>The projection, on random velocity fields (64 × 64)</caption>
+            <thead><tr><th>Domain</th><th class="sym">max |∇·u| before</th><th>after</th><th>applied twice changes it by</th><th>energy kept</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="wrap essay sources" aria-labelledby="src-h">
+        <h2 id="src-h">Sources</h2>
+        <ul>
+          <li>J. Stam, “Stable Fluids”, SIGGRAPH 1999; and “A Simple Fluid Solver based on the FFT”, Journal of Graphics Tools 6, 2001.</li>
+          <li>A. Selle, R. Fedkiw, B. Kim, Y. Liu and J. Rossignac, “An Unconditionally Stable MacCormack Method”, Journal of Scientific Computing 35, 2008.</li>
+          <li>R. Fedkiw, J. Stam and H. W. Jensen, “Visual Simulation of Smoke”, SIGGRAPH 2001.</li>
+          <li>Y. H. Qian, D. d’Humières and P. Lallemand, “Lattice BGK Models for Navier–Stokes Equation”, Europhysics Letters 17, 1992.</li>
+          <li>X. He, Q. Zou, L.-S. Luo and M. Dembo, “Analytic Solutions of Simple Flows and Analysis of Nonslip Boundary Conditions for the Lattice Boltzmann BGK Model”, Journal of Statistical Physics 87, 1997.</li>
+          <li>Z. Guo, C. Zheng and B. Shi, “Discrete Lattice Effects on the Forcing Term in the Lattice Boltzmann Method”, Physical Review E 65, 2002.</li>
+          <li>U. Ghia, K. N. Ghia and C. T. Shin, “High-Re Solutions for Incompressible Flow Using the Navier–Stokes Equations and a Multigrid Method”, Journal of Computational Physics 48, 1982.</li>
+          <li>C. H. K. Williamson, “Defining a Universal and Continuous Strouhal–Reynolds Number Relationship for the Laminar Vortex Shedding of a Circular Cylinder”, Physics of Fluids 31, 1988.</li>
+          <li>M. Van Dyke, <em>An Album of Fluid Motion</em>, Parabolic Press, 1982, whose plates this page borrows its look from.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,581 @@
+/* Wake: the plates of Van Dyke's "An Album of Fluid Motion". Warm book paper and black ink for the text; each
+ * simulation is a photographic plate, dark in either colour scheme, with a plate number and a caption. The three
+ * inks are the classic flow-visualisation dyes: fluorescein (yellow-green), rhodamine (rose) and methylene blue.
+ * Vorticity uses rose for anticlockwise and blue for clockwise, the same two dyes. */
+
+:root {
+  --paper: #f2ede3;
+  --paper-deep: #e8e1d3;
+  --ink: #1d1b17;
+  --ink-soft: #5a554b;
+  --rule: #c9bfad;
+  --plate: #0c0c0b;
+  --plate-edge: #2a2925;
+  --silver: #e9e5da;
+  --fluorescein: #c4dd3f;
+  --rhodamine: #e8557e;
+  --methylene: #4f8fe6;
+  --accent: #9b3550; /* rhodamine, darkened for text on paper */
+  --accent-2: #2c5fa8;
+  --focus: #2c5fa8;
+  --shadow: rgba(29, 27, 23, 0.28);
+
+  --f-text: Newsreader, "Iowan Old Style", Georgia, serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #16150f;
+    --paper-deep: #1e1c16;
+    --ink: #ebe5d8;
+    --ink-soft: #ada594;
+    --rule: #3c382d;
+    --plate: #050505;
+    --plate-edge: #3a372e;
+    --accent: #f08aa6;
+    --accent-2: #8ab4f5;
+    --focus: #8ab4f5;
+    --shadow: rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #16150f;
+  --paper-deep: #1e1c16;
+  --ink: #ebe5d8;
+  --ink-soft: #ada594;
+  --rule: #3c382d;
+  --plate: #050505;
+  --plate-edge: #3a372e;
+  --accent: #f08aa6;
+  --accent-2: #8ab4f5;
+  --focus: #8ab4f5;
+  --shadow: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-text);
+  font-size: 18px;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+.wrap {
+  width: min(1180px, 100% - 40px);
+  margin-inline: auto;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 500;
+  line-height: 1.1;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.9rem;
+  font-variation-settings: "opsz" 60;
+}
+
+h3 {
+  font-size: 1.3rem;
+  margin-bottom: 0.4em;
+}
+
+p {
+  margin: 0 0 0.8em;
+}
+
+em {
+  font-style: italic;
+}
+
+/* ------------------------------------------------------------ masthead and title */
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.masthead a {
+  color: inherit;
+  text-decoration: none;
+}
+.masthead a:hover {
+  color: var(--ink);
+}
+.masthead .back::before {
+  content: "← ";
+}
+
+.title {
+  padding-block: 56px 32px;
+  display: grid;
+  gap: 14px;
+}
+.title h1 {
+  font-size: clamp(4rem, 3rem + 6vw, 8.5rem);
+  font-weight: 400;
+  font-style: italic;
+  font-variation-settings: "opsz" 72;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+}
+.lede {
+  font-size: 1.35rem;
+  max-width: 42ch;
+  line-height: 1.4;
+}
+
+.runtime {
+  font-family: var(--f-mono);
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  margin: 0;
+}
+.runtime[data-state="loading"]::before {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.5em;
+  border-radius: 50%;
+  background: var(--rhodamine);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.runtime[data-state="failed"] {
+  color: var(--accent);
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ------------------------------------------------------------ plates */
+
+.plate {
+  margin: 0;
+}
+.plate-frame {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  background: var(--plate);
+  padding: 10px;
+  border: 1px solid var(--plate-edge);
+  box-shadow: 0 1px 0 var(--plate-edge), 0 18px 40px -22px var(--shadow);
+}
+.plate canvas {
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  width: 100%;
+  background: var(--plate);
+  touch-action: none;
+  cursor: crosshair;
+}
+.plate-square canvas {
+  aspect-ratio: 1;
+}
+.plate-wide canvas {
+  aspect-ratio: 256 / 96;
+}
+.plate-hint {
+  position: absolute;
+  left: 22px;
+  bottom: 18px;
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--silver);
+  opacity: 0.7;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+.plate-hint.gone {
+  opacity: 0;
+}
+
+figcaption {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding-top: 10px;
+  font-size: 0.92rem;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+.plate-no {
+  flex: none;
+  font-family: var(--f-mono);
+  font-style: normal;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------ plate 1 spread */
+
+.spread {
+  display: grid;
+  gap: 36px;
+  padding-block: 24px 64px;
+}
+@media (min-width: 900px) {
+  .spread {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.side {
+  display: grid;
+  gap: 18px;
+}
+.side > p {
+  margin: 0;
+}
+
+/* ------------------------------------------------------------ controls */
+
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+legend,
+label {
+  font-family: var(--f-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.seg legend {
+  width: 100%;
+}
+
+button,
+select {
+  font: inherit;
+  font-family: var(--f-text);
+  font-size: 0.92rem;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 6px 12px;
+  min-height: 36px;
+  cursor: pointer;
+}
+button:hover,
+select:hover {
+  border-color: var(--ink-soft);
+}
+button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button.ghost {
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+select {
+  display: block;
+  margin-top: 4px;
+  text-transform: none;
+  letter-spacing: 0;
+  padding-right: 8px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  align-items: flex-end;
+}
+label.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  cursor: pointer;
+}
+label.check input {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 50%;
+  margin-right: 0.45em;
+  vertical-align: -0.05em;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+.s0 {
+  background: var(--fluorescein);
+}
+.s1 {
+  background: var(--rhodamine);
+}
+.s2 {
+  background: var(--methylene);
+}
+
+.slider {
+  display: grid;
+  gap: 4px;
+  min-width: 220px;
+}
+.slider output {
+  font-family: var(--f-mono);
+  color: var(--ink);
+  font-size: 0.85rem;
+  letter-spacing: 0;
+}
+.slider input {
+  accent-color: var(--accent);
+  width: 100%;
+}
+
+/* ------------------------------------------------------------ readouts */
+
+.readout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+.readout dt {
+  font-family: var(--f-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.readout dd {
+  margin: 2px 0 0;
+  font-family: var(--f-mono);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------ the tunnel */
+
+.tunnel {
+  display: grid;
+  gap: 22px;
+  padding-block: 56px 72px;
+  border-top: 1px solid var(--rule);
+}
+.tunnel-head {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 900px) {
+  .tunnel-head {
+    grid-template-columns: 1fr 1.6fr;
+    gap: 40px;
+  }
+}
+.tunnel-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  align-items: flex-end;
+}
+.tunnel-readout {
+  display: grid;
+  gap: 24px;
+}
+@media (min-width: 900px) {
+  .tunnel-readout {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .tunnel-readout .readout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.probe canvas {
+  display: block;
+  width: 100%;
+  height: 90px;
+}
+.note {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--ink-soft);
+  margin: 6px 0 0;
+}
+
+/* ------------------------------------------------------------ the essay and figures */
+
+.essay {
+  padding-block: 56px 40px;
+  border-top: 1px solid var(--rule);
+}
+.intro-p {
+  font-size: 1.2rem;
+  max-width: 48ch;
+  margin: 16px 0 40px;
+}
+.figure-block {
+  display: grid;
+  gap: 24px;
+  padding-block: 32px;
+  border-top: 1px dotted var(--rule);
+}
+@media (min-width: 900px) {
+  .figure-block {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 48px;
+    align-items: start;
+  }
+  .figure-block:nth-of-type(even) .prose {
+    order: 2;
+  }
+}
+.prose {
+  max-width: 62ch;
+}
+.chart {
+  margin: 0;
+}
+.chart canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--paper-deep);
+}
+[data-m] {
+  font-family: var(--f-mono);
+  font-size: 0.86em;
+  white-space: nowrap;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 32px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+}
+caption {
+  text-align: left;
+  font-style: italic;
+  color: var(--ink-soft);
+  padding-bottom: 8px;
+}
+th,
+td {
+  padding: 7px 12px 7px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+  white-space: nowrap;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+th {
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+td {
+  font-family: var(--f-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.82rem;
+}
+tr.base td {
+  font-weight: 500;
+  background: var(--paper-deep);
+}
+
+.sources ul {
+  padding-left: 1.1em;
+  max-width: 80ch;
+  font-size: 0.92rem;
+}
+.sources li {
+  margin-bottom: 0.5em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .runtime[data-state="loading"]::before {
+    animation: none;
+  }
+}
+
+[data-m="cyl.res"] {
+  white-space: normal;
+}
+
+th.sym {
+  text-transform: none;
+}
