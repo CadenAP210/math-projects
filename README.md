@@ -1,6 +1,6 @@
 # Math-driven projects
 
-Twenty-seven software projects. Most come from the plan in `Math-Heavy Software Projects for a Maker Portfolio.pdf` (kept out of the repo); 06 (originally a hardware robot) is now a bluffing card game against a Nash-equilibrium AI, and 27 is a maze on the hyperbolic plane. Each one is built on a piece of mathematics and checked against it. Projects 01 to 18 explore the mathematics itself; 19 to 26 are practical tools. Every finished project has a page that runs its real Python code in the browser.
+Twenty-eight software projects. Most come from the plan in `Math-Heavy Software Projects for a Maker Portfolio.pdf` (kept out of the repo); 06 (originally a hardware robot) is now a bluffing card game against a Nash-equilibrium AI, 27 is a maze on the hyperbolic plane, and 28 is a pair of fluid solvers (stable fluids and lattice Boltzmann). Each one is built on a piece of mathematics and checked against it. Projects 01 to 18 explore the mathematics itself; 19 to 26 are practical tools. Every finished project has a page that runs its real Python code in the browser.
 
 ## How the pages were built
 
