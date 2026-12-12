@@ -4,58 +4,13 @@
    Text for prose, DM Mono for figures. In the dark theme the paper turns to the green-black of a vault. */
 
 :root {
-  --paper: #f1ecdc;
-  --surface: #f7f3e6;
-  --sheet: #fbf8ef;
-  --ink: #1b2a21;
-  --ink-soft: #46574c;
-  --ink-faint: #7d8a80;
-  --rule: #d3cbb0;
-  --intaglio: #1d5a43;
-  --intaglio-soft: #b9cfc0;
-  --serial: #a3262a;
-  --steel: #2b4a6f;
-  --bronze: #8a6a1f;
-  --green-zone: #4f8a5b;
-  --yellow-zone: #c79a2a;
-  --red-zone: #b23a33;
-  --focus: #2b4a6f;
-  --font-head: "Gloock", "Bodoni 72", Didot, Georgia, serif;
-  --font-text: "Libre Caslon Text", "Baskerville", Georgia, serif;
-  --font-mono: "DM Mono", ui-monospace, Menlo, monospace;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #0e1511;
-    --surface: #131c17;
-    --sheet: #18231d;
-    --ink: #e3eadf;
-    --ink-soft: #aab7ad;
-    --ink-faint: #738177;
-    --rule: #2b3a31;
-    --intaglio: #73c49d;
-    --intaglio-soft: #2a4a3a;
-    --serial: #ff8b80;
-    --steel: #93b6e3;
-    --bronze: #d9b45e;
-    --green-zone: #6fbf80;
-    --yellow-zone: #e2bb52;
-    --red-zone: #f2776d;
-    --focus: #93b6e3;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --paper: #0e1511;
-  --surface: #131c17;
-  --sheet: #18231d;
-  --ink: #e3eadf;
-  --ink-soft: #aab7ad;
-  --ink-faint: #738177;
-  --rule: #2b3a31;
+  --paper: #0d1117;
+  --surface: #151b23;
+  --sheet: #151b23;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --ink-faint: #808b99;
+  --rule: #262e39;
   --intaglio: #73c49d;
   --intaglio-soft: #2a4a3a;
   --serial: #ff8b80;
@@ -65,8 +20,15 @@
   --yellow-zone: #e2bb52;
   --red-zone: #f2776d;
   --focus: #93b6e3;
+  --font-head: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
+
+
+
+
 
 *,
 *::before,
@@ -90,7 +52,6 @@ body {
   font-size: 1.02rem;
   line-height: 1.6;
   /* fine engraved ruling, the security-paper background */
-  background-image: repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, var(--intaglio) 4%, transparent) 3px 4px);
 }
 
 .wrap {
@@ -172,10 +133,13 @@ p {
   align-items: center;
   padding: clamp(28px, 4vw, 56px);
   background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
   isolation: isolate;
 }
 
 .certificate .border {
+  display: none;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -203,8 +167,6 @@ p {
   font-family: var(--font-head);
   font-size: 1.05rem;
   color: var(--intaglio);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
   margin-bottom: 6px;
 }
 
@@ -292,13 +254,13 @@ p {
 .coupon {
   margin-top: 56px;
   padding-top: 28px;
-  border-top: 2px dashed var(--rule);
+  border-top: 1px solid var(--rule);
   position: relative;
 }
 
 .coupon::before {
-  /* the perforation's scissors mark */
-  content: "✂";
+  display: none;
+  content: "";
   position: absolute;
   top: -0.9em;
   left: 0;
@@ -487,7 +449,7 @@ output {
   display: inline-block;
   width: 18px;
   height: 0;
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid #353f4c;
   margin-right: -8px;
   vertical-align: middle;
 }

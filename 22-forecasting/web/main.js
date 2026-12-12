@@ -41,7 +41,7 @@ function blend(a, b, t) {
   const [r, g, bl] = mix(hexToRgb(a), hexToRgb(b), t);
   return `rgb(${r}, ${g}, ${bl})`;
 }
-const MONO = (px) => `${px}px "Courier Prime", "Courier New", monospace`;
+const MONO = (px) => `${px}px ui-monospace, Menlo, monospace`;
 
 /** Run calls one at a time and drop any request superseded while waiting. */
 function latest(fn) {

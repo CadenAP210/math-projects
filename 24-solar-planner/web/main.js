@@ -49,7 +49,7 @@ function colors() {
     stucco: cssColor("--stucco"), deep: cssColor("--stucco-deep"),
   };
 }
-const FONT = (px, w = 400) => `${w} ${px}px Jost, system-ui, sans-serif`;
+const FONT = (px, w = 400) => `${w} ${px}px system-ui, sans-serif`;
 
 /** A plotting frame: maps data to pixels and draws light axes. */
 function frame(ctx, w, h, pad, xr, yr, opt = {}) {

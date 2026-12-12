@@ -6,72 +6,32 @@
    amber lamps of a control room. */
 
 :root {
-  --paper: #f3efe2;
-  --surface: #faf7ee;
-  --sheet: #fdfbf5;
-  --ink: #1c1b19;
-  --ink-soft: #4d4a43;
-  --ink-faint: #85807a;
-  --rule: #d9cfbd;
-  --grid-minor: #efd9cf;
-  --grid-major: #e0b8a8;
-  --pen-fc: #1f4e9c;
-  --band-80: #b9cbe8;
-  --band-95: #dce6f4;
-  --pen-temp: #6a3d9a;
-  --pen-fpl: #2c7a3d;
-  --miss: #c2401c;
-  --amber: #a86d00;
-  --focus: #1f4e9c;
-  --font-head: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
-  --font-text: "Public Sans", system-ui, sans-serif;
-  --font-mono: "Courier Prime", "Courier New", ui-monospace, monospace;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #12110e;
-    --surface: #1a1814;
-    --sheet: #1f1c17;
-    --ink: #ece6d8;
-    --ink-soft: #b9b1a2;
-    --ink-faint: #81796c;
-    --rule: #3a342b;
-    --grid-minor: #2a241c;
-    --grid-major: #43372a;
-    --pen-fc: #8fb4ff;
-    --band-80: #2f4566;
-    --band-95: #243246;
-    --pen-temp: #c9a4f2;
-    --pen-fpl: #79cf8a;
-    --miss: #ff8a62;
-    --amber: #f0b44a;
-    --focus: #8fb4ff;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --paper: #12110e;
-  --surface: #1a1814;
-  --sheet: #1f1c17;
-  --ink: #ece6d8;
-  --ink-soft: #b9b1a2;
-  --ink-faint: #81796c;
-  --rule: #3a342b;
-  --grid-minor: #2a241c;
-  --grid-major: #43372a;
+  --paper: #0d1117;
+  --surface: #151b23;
+  --sheet: #151b23;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --ink-faint: #808b99;
+  --rule: #262e39;
+  --grid-minor: #1a212a;
+  --grid-major: #262e39;
   --pen-fc: #8fb4ff;
   --band-80: #2f4566;
-  --band-95: #243246;
+  --band-95: #1f2c40;
   --pen-temp: #c9a4f2;
   --pen-fpl: #79cf8a;
   --miss: #ff8a62;
   --amber: #f0b44a;
   --focus: #8fb4ff;
+  --font-head: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
+
+
+
+
 
 *,
 *::before,
@@ -263,7 +223,6 @@ em {
   top: 8px;
   bottom: 8px;
   width: 6px;
-  background-image: radial-gradient(circle, var(--paper) 2.2px, transparent 2.6px);
   background-size: 6px 14px;
   background-repeat: repeat-y;
 }
@@ -432,9 +391,9 @@ output {
 }
 
 .seg-b[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--sheet);
-  border-color: var(--ink);
+  background: #1c232d;
+  color: var(--ink);
+  border-color: var(--pen-fc);
   position: relative;
 }
 

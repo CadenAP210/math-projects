@@ -44,8 +44,8 @@ function blend(a, b, t) {
   const [r, g, bl] = mix(hexToRgb(a), hexToRgb(b), t);
   return `rgb(${r}, ${g}, ${bl})`;
 }
-const MONO = (px) => `${px}px "DM Mono", ui-monospace, monospace`;
-const SERIF = (px) => `${px}px "Libre Caslon Text", Georgia, serif`;
+const MONO = (px) => `${px}px ui-monospace, Menlo, monospace`;
+const SERIF = (px) => `${px}px system-ui, sans-serif`;
 
 /** Run calls one at a time and drop any request superseded while waiting. */
 function latest(fn) {
@@ -316,7 +316,7 @@ function drawRosette() {
   ctx.fillStyle = c.intaglio;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = `${Math.round(R * 0.13)}px Gloock, Georgia, serif`;
+  ctx.font = `${Math.round(R * 0.13)}px system-ui, sans-serif`;
   ctx.fillText(String(holdings), cx, cy - R * 0.05);
   ctx.font = MONO(Math.max(9, Math.round(R * 0.045)));
   ctx.fillStyle = c.soft;
@@ -483,7 +483,7 @@ function drawFrontier() {
   ctx.fillText("GMV", X(fr.gmv[0]) + 6, Y(fr.gmv[1]) + 12);
   if (fr.tangency[0] < b.x1 && fr.tangency[1] < b.y1 && fr.tangency[1] > b.y0) {
     ctx.fillStyle = c.ink;
-    ctx.font = "14px Gloock, serif";
+    ctx.font = "14px system-ui, sans-serif";
     ctx.fillText("✶", X(fr.tangency[0]) - 5, Y(fr.tangency[1]) + 6);
   }
   // chosen point and what followed

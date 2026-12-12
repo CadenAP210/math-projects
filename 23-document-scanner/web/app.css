@@ -4,57 +4,27 @@
    walnut ink and the chalk warms. */
 
 :root {
-  --paper: #efe6d2;
-  --surface: #f7f1e3;
-  --sheet: #fbf7ee;
-  --ink: #33261b;
-  --ink-soft: #66533f;
-  --ink-faint: #907d68;
-  --rule: #d8c9ac;
-  --chalk: #a8432a;
-  --lapis: #2d5089;
-  --ochre: #a87322;
-  --verdigris: #3e7a6a;
-  --focus: #2d5089;
-  --font-head: "Cormorant Garamond", Garamond, Georgia, serif;
-  --font-text: "Gelasio", Georgia, serif;
-  --font-mono: "Spline Sans Mono", ui-monospace, Menlo, monospace;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #17120d;
-    --surface: #201912;
-    --sheet: #261e16;
-    --ink: #eee3cf;
-    --ink-soft: #c5b49b;
-    --ink-faint: #918270;
-    --rule: #3c3025;
-    --chalk: #e27b5c;
-    --lapis: #8eaee8;
-    --ochre: #dcaa52;
-    --verdigris: #74baa6;
-    --focus: #8eaee8;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --paper: #17120d;
-  --surface: #201912;
-  --sheet: #261e16;
-  --ink: #eee3cf;
-  --ink-soft: #c5b49b;
-  --ink-faint: #918270;
-  --rule: #3c3025;
+  --paper: #0d1117;
+  --surface: #151b23;
+  --sheet: #151b23;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --ink-faint: #808b99;
+  --rule: #262e39;
   --chalk: #e27b5c;
   --lapis: #8eaee8;
   --ochre: #dcaa52;
   --verdigris: #74baa6;
   --focus: #8eaee8;
+  --font-head: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
+
+
+
+
 
 * {
   box-sizing: border-box;
@@ -68,9 +38,6 @@ body {
   margin: 0;
   background-color: var(--paper);
   /* Laid paper: fine horizontal laid lines and wider chain lines. */
-  background-image:
-    repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, var(--rule) 22%, transparent) 3px 4px),
-    repeating-linear-gradient(90deg, transparent 0 88px, color-mix(in srgb, var(--rule) 35%, transparent) 88px 89px);
   color: var(--ink);
   font-family: var(--font-text);
   font-size: 1.06rem;
@@ -283,9 +250,9 @@ button:hover,
 
 button.primary,
 .button.primary {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--sheet);
+  background: var(--lapis);
+  border-color: var(--lapis);
+  color: #0b1a33;
 }
 
 button:disabled {
@@ -575,8 +542,8 @@ input[type="range"] {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
-  border-left: 2px solid var(--ink);
-  border-right: 2px solid var(--ink);
+  border-left: 1px solid #353f4c;
+  border-right: 1px solid #353f4c;
 }
 
 .matrix td {

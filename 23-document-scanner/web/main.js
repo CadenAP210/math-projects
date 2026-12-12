@@ -35,7 +35,7 @@ const theme = () => ({
   lapis: cssColor("--lapis"), ochre: cssColor("--ochre"), verdigris: cssColor("--verdigris"),
 });
 let T = theme();
-const MONO = (size = 10) => `${size}px "Spline Sans Mono", ui-monospace, Menlo, monospace`;
+const MONO = (size = 10) => `${size}px ui-monospace, Menlo, monospace`;
 const rgba = (hex, a) => {
   const [r, g, b] = hexToRgb(hex);
   return `rgba(${r},${g},${b},${a})`;
@@ -185,7 +185,7 @@ function drawPhoto() {
   ctx.clearRect(0, 0, width, height);
   if (!state.photo) {
     ctx.fillStyle = T.faint;
-    ctx.font = "italic 20px 'Cormorant Garamond', Georgia, serif";
+    ctx.font = "italic 20px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("Waiting for Python…", width / 2, height / 2);
     return;
