@@ -6,54 +6,13 @@
  */
 
 :root {
-  --paper: #eceee9;
-  --sheet: #fafbf8;
-  --ink: #1d2b3a;
-  --ink-soft: #46515e;
-  --ink-faint: #6c7682;
-  --rule: #cfd4cd;
-  --rule-strong: #a3aaa2;
-  --red: #9b1c31;
-  --red-soft: #ecd3d7;
-  --blue: #2563a8;
-  --blue-soft: #cddcee;
-  --mark: #f2c230;
-  --wall: #1d2b3a;
-  --focus: #2563a8;
-  --display: "Familjen Grotesk", system-ui, sans-serif;
-  --text: "Gelasio", Georgia, serif;
-  --measure: 66ch;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #14181d;
-    --sheet: #1b2128;
-    --ink: #e4e9ee;
-    --ink-soft: #b0b9c3;
-    --ink-faint: #8a95a3;
-    --rule: #2c343e;
-    --rule-strong: #4a5563;
-    --red: #f0768a;
-    --red-soft: #4d2029;
-    --blue: #7fb0ee;
-    --blue-soft: #1d3350;
-    --mark: #f5cf4a;
-    --wall: #3b4654;
-    --focus: #7fb0ee;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --paper: #14181d;
-  --sheet: #1b2128;
-  --ink: #e4e9ee;
-  --ink-soft: #b0b9c3;
-  --ink-faint: #8a95a3;
-  --rule: #2c343e;
-  --rule-strong: #4a5563;
+  --paper: #0d1117;
+  --sheet: #151b23;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --ink-faint: #808b99;
+  --rule: #262e39;
+  --rule-strong: #353f4c;
   --red: #f0768a;
   --red-soft: #4d2029;
   --blue: #7fb0ee;
@@ -61,8 +20,15 @@
   --mark: #f5cf4a;
   --wall: #3b4654;
   --focus: #7fb0ee;
+  --display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --measure: 66ch;
   color-scheme: dark;
 }
+
+
+
+
 
 * {
   box-sizing: border-box;
@@ -287,7 +253,7 @@ canvas {
   list-style: none;
   padding: 0;
   margin: 18px 0;
-  border-left: 3px solid var(--ink);
+  border-left: 1px solid #353f4c;
 }
 
 .proof li {
@@ -382,9 +348,9 @@ legend,
 }
 
 .chips input:checked + span {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  background: #1c232d;
+  border-color: var(--blue);
+  color: var(--ink);
 }
 
 .chips input:disabled + span {
@@ -435,9 +401,9 @@ button {
   padding: 9px 16px;
   min-height: 42px;
   border-radius: 4px;
-  border: 1.5px solid var(--ink);
-  background: var(--ink);
-  color: var(--paper);
+  border: 1px solid var(--blue);
+  background: var(--blue);
+  color: #0b1a33;
   cursor: pointer;
 }
 
@@ -462,7 +428,7 @@ button:disabled {
 }
 
 .tally div {
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid #353f4c;
   padding-top: 6px;
 }
 

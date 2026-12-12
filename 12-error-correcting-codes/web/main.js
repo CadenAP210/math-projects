@@ -58,6 +58,8 @@ function fromBase64(text) {
  * what a scanner does too.
  * ------------------------------------------------------------------------- */
 
+const LABEL_PAPER = "#f3f4f1";
+const LABEL_INK = "#16181b";
 const SCALE = 12; // offscreen pixels per module
 const QUIET = 2; // modules of blank label drawn around the symbol
 const TOOL_NOTES = {
@@ -134,9 +136,9 @@ function drawLabel() {
   const { ctx, width } = fitCanvas(canvas);
   const { m, x0, y0 } = codeGeometry(width);
   const n = label.n;
-  ctx.fillStyle = cssColor("--label");
+  ctx.fillStyle = LABEL_PAPER;
   ctx.fillRect(0, 0, width, width);
-  ctx.fillStyle = cssColor("--print");
+  ctx.fillStyle = LABEL_INK;
   for (let r = 0; r < n; r++)
     for (let c = 0; c < n; c++) if (label.sym.rows[r][c] === "1") ctx.fillRect(x0 + c * m, y0 + r * m, m + 0.4, m + 0.4);
 
@@ -146,8 +148,8 @@ function drawLabel() {
   const sx = scratch.getContext("2d");
   sx.drawImage(label.opaque, 0, 0);
   const img = sx.getImageData(0, 0, scratch.width, scratch.height);
-  const marker = hexRgb(cssColor("--print"));
-  const tape = hexRgb(cssColor("--tape"));
+  const marker = hexRgb(LABEL_INK);
+  const tape = hexRgb("#f6f1df");
   for (let i = 0; i < img.data.length; i += 4) {
     if (!img.data[i + 3]) continue;
     const col = img.data[i] < 128 ? marker : tape;
@@ -656,7 +658,7 @@ function makePicture() {
   const ctx = c.getContext("2d");
   ctx.fillStyle = "#000";
   const text = "Shannon 1948";
-  const font = (px) => `900 ${px}px "Big Shoulders Display", "Arial Narrow", sans-serif`;
+  const font = (px) => `700 ${px}px system-ui, sans-serif`;
   ctx.font = font(40);
   const px = Math.min(44, Math.floor((40 * (PIC_W - 10)) / ctx.measureText(text).width));
   ctx.font = font(px);
@@ -675,8 +677,8 @@ function drawBits(id, bits, reference) {
   canvas.height = PIC_H;
   const ctx = canvas.getContext("2d");
   const img = ctx.createImageData(PIC_W, PIC_H);
-  const paper = hexRgb(cssColor("--label"));
-  const ink = hexRgb(cssColor("--print"));
+  const paper = hexRgb(LABEL_PAPER);
+  const ink = hexRgb(LABEL_INK);
   const wrong = hexRgb(cssColor("--stamp"));
   for (let i = 0; i < PIC_W * PIC_H; i++) {
     const on = bits[i] === "1";
@@ -754,7 +756,7 @@ function drawCurves() {
   const ink = cssColor("--print");
   const soft = cssColor("--print-soft");
   const rule = cssColor("--rule");
-  ctx.font = `500 12px "Instrument Sans", system-ui, sans-serif`;
+  ctx.font = `500 12px system-ui, sans-serif`;
   ctx.lineWidth = 1;
   for (let e = Y0; e <= Y1; e++) {
     ctx.strokeStyle = rule;
@@ -834,7 +836,7 @@ function drawCurves() {
   // Labels at the end of each curve instead of a legend.
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.font = `600 12px "Instrument Sans", system-ui, sans-serif`;
+  ctx.font = `600 12px system-ui, sans-serif`;
   for (const s of SERIES) {
     const pts = channel.curves.ber[s.key].filter((p) => p[1] > 0 && (p.length < 4 || p[3] >= 5));
     if (!pts.length) continue;

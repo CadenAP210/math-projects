@@ -28,8 +28,8 @@ const theme = () => ({
   gar: cssColor("--garnet"), garSoft: cssColor("--garnet-soft"),
 });
 let T = theme();
-const FONT = (size = 12, weight = 500) => `${weight} ${size}px "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif`;
-const DISPLAY = (size = 13) => `italic 500 ${size}px "Bodoni Moda", Didot, Georgia, serif`;
+const FONT = (size = 12, weight = 500) => `${weight} ${size}px system-ui, sans-serif`;
+const DISPLAY = (size = 13) => `italic 500 ${size}px system-ui, sans-serif`;
 
 /** Run a Python endpoint so that only the latest request matters: calls made while one is in flight collapse. */
 function latest(fn, onResult, onError = (e) => console.error(e)) {

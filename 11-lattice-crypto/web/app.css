@@ -1,25 +1,25 @@
 /* Lattice cryptography. Indigo-dyed cloth with ecru thread; madder red is noise, weld yellow is the key. */
 
 :root {
-  --cloth: #dfe4ea;
-  --surface: #edf0f4;
-  --ink: #17213b;
-  --ink-soft: #48526d;
-  --ink-faint: #75809a;
-  --rule: #b8c1cf;
-  --indigo: #1f2f57;
-  --indigo-deep: #16223f;
-  --thread: #eee5cf;
+  --cloth: #0d1117;
+  --surface: #151b23;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --ink-faint: #808b99;
+  --rule: #262e39;
+  --indigo: #1c232d;
+  --indigo-deep: #151b23;
+  --thread: #e6edf3;
   --thread-2: #9fb4d6;
-  --madder: #a8362b;
-  --weld: #8a6510;
-  --weld-bright: #e0ac2a;
-  --ok: #2c6b4f;
-  --focus: #a8362b;
+  --madder: #e2735f;
+  --weld: #e6b84c;
+  --weld-bright: #e6b84c;
+  --ok: #6cc39a;
+  --focus: #6ca4f8;
 
-  --font-head: "Zilla Slab", Rockwell, Georgia, serif;
-  --font-text: "Libre Franklin", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --font-head: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --step--1: 0.85rem;
   --step-0: 1.0625rem;
@@ -27,42 +27,12 @@
   --step-2: 1.8rem;
   --step-3: clamp(2.4rem, 1.6rem + 3.4vw, 3.6rem);
 
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --cloth: #0f1628;
-    --surface: #172038;
-    --ink: #e4e8f0;
-    --ink-soft: #a7b0c4;
-    --ink-faint: #7b86a0;
-    --rule: #2f3b59;
-    --indigo: #1a2850;
-    --indigo-deep: #121c38;
-    --madder: #e2735f;
-    --weld: #e6b84c;
-    --ok: #6cc39a;
-    --focus: #e6b84c;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --cloth: #0f1628;
-  --surface: #172038;
-  --ink: #e4e8f0;
-  --ink-soft: #a7b0c4;
-  --ink-faint: #7b86a0;
-  --rule: #2f3b59;
-  --indigo: #1a2850;
-  --indigo-deep: #121c38;
-  --madder: #e2735f;
-  --weld: #e6b84c;
-  --ok: #6cc39a;
-  --focus: #e6b84c;
   color-scheme: dark;
 }
+
+
+
+
 
 * {
   box-sizing: border-box;
@@ -267,13 +237,13 @@ h1 {
 .loom button {
   background: transparent;
   color: var(--thread);
-  border-color: rgba(238, 229, 207, 0.45);
+  border-color: #353f4c;
 }
 
 .loom button.primary {
-  background: var(--thread);
-  color: var(--indigo-deep);
-  border-color: var(--thread);
+  background: var(--weld);
+  color: #2b1d03;
+  border-color: var(--weld);
 }
 
 .steps {
@@ -315,9 +285,9 @@ button {
 }
 
 button.primary {
-  background: var(--ink);
-  color: var(--cloth);
-  border-color: var(--ink);
+  background: var(--weld);
+  color: #2b1d03;
+  border-color: var(--weld);
 }
 
 button:disabled {
@@ -394,9 +364,9 @@ input[type="range"] {
 }
 
 .chips label:has(input:checked) {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--cloth);
+  border-color: var(--weld);
+  background: #1c232d;
+  color: var(--ink);
 }
 
 .chips input {

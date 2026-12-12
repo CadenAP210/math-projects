@@ -26,7 +26,7 @@ const theme = () => ({
 });
 let T = theme();
 const palette = () => [T.cobalt, T.ruby, T.amber, T.emerald, T.violet, T.rose, T.pale];
-const MONO = (size = 11) => `${size}px "Red Hat Mono", ui-monospace, Menlo, monospace`;
+const MONO = (size = 11) => `${size}px ui-monospace, Menlo, monospace`;
 const rgba = (hex, a) => {
   const [r, g, b] = hexToRgb(hex);
   return `rgba(${r},${g},${b},${a})`;

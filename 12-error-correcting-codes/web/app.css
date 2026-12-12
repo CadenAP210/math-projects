@@ -2,56 +2,30 @@
    ballpoint for corrections and a rubber stamp for what couldn't be read. */
 
 :root {
-  --desk: #b48c62;
-  --desk-deep: #a27a51;
-  --desk-ink: #2b1d10;
-  --desk-ink-soft: #4d3721;
-  --label: #fcfbf7;
-  --label-edge: #e6dfd0;
-  --print: #1b1a17;
-  --print-soft: #5d5850;
-  --rule: #ddd6c7;
-  --pen: #1f47b8;
-  --pen-soft: #d7e0f6;
-  --stamp: #c2272d;
-  --stamp-soft: #f4d6d4;
-  --coffee: #7a4a22;
-  --tape: #f6f1df;
-  --focus: #1f47b8;
-  --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
-  --text: "Instrument Sans", system-ui, sans-serif;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --desk: #2a2118;
-    --desk-deep: #211a12;
-    --desk-ink: #efe2cc;
-    --desk-ink-soft: #c9b597;
-    --label: #e4ddcc;
-    --label-edge: #c9c0ab;
-    --rule: #c5bca6;
-    --pen-soft: #c3cde6;
-    --stamp-soft: #e8c9c3;
-    --focus: #8fb0ff;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --desk: #2a2118;
-  --desk-deep: #211a12;
-  --desk-ink: #efe2cc;
-  --desk-ink-soft: #c9b597;
-  --label: #e4ddcc;
-  --label-edge: #c9c0ab;
-  --rule: #c5bca6;
-  --pen-soft: #c3cde6;
-  --stamp-soft: #e8c9c3;
+  --desk: #0d1117;
+  --desk-deep: #151b23;
+  --desk-ink: #e6edf3;
+  --desk-ink-soft: #8b96a3;
+  --label: #151b23;
+  --label-edge: #262e39;
+  --print: #e6edf3;
+  --print-soft: #8b96a3;
+  --rule: #262e39;
+  --pen: #8fb0ff;
+  --pen-soft: #1f2a45;
+  --stamp: #f47067;
+  --stamp-soft: #3d2128;
+  --coffee: #c9955f;
+  --tape: #1c232d;
   --focus: #8fb0ff;
+  --display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   color-scheme: dark;
 }
+
+
+
+
 
 * {
   box-sizing: border-box;
@@ -60,8 +34,6 @@
 body {
   margin: 0;
   background-color: var(--desk);
-  /* Kraft fibres: a faint fractal noise, multiplied in. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0 0.1 0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23f)'/%3E%3C/svg%3E");
   color: var(--desk-ink);
   font: 400 1.0625rem/1.6 var(--text);
 }
@@ -163,10 +135,10 @@ button,
   gap: 0.4em;
   min-height: 2.75rem;
   padding: 0.45rem 1rem;
-  border: 2px solid var(--print);
-  border-radius: 3px;
-  background: var(--print);
-  color: var(--label);
+  border: 1px solid var(--pen);
+  border-radius: 6px;
+  background: var(--pen);
+  color: #0b1a33;
   font: 600 0.9375rem/1.2 var(--text);
   cursor: pointer;
 }
@@ -353,9 +325,9 @@ legend {
 
 .levels label:has(input:checked),
 .tools label:has(input:checked) {
-  border-color: var(--print);
-  background: var(--print);
-  color: var(--label);
+  border-color: var(--pen);
+  background: #1c232d;
+  color: var(--print);
 }
 
 .levels label:has(input:checked) span {
@@ -381,7 +353,7 @@ legend {
   gap: 0.15rem 1rem;
   margin: 0.25rem 0 0;
   padding-top: 0.9rem;
-  border-top: 1.5px dashed var(--rule);
+  border-top: 1px solid var(--rule);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
@@ -404,9 +376,6 @@ legend {
   color: var(--print);
   box-shadow: 0 12px 26px -18px rgb(40 22 5 / 0.6);
   --tooth: 9px;
-  mask:
-    conic-gradient(from -45deg at bottom, transparent 90deg, #000 0) bottom / calc(2 * var(--tooth)) var(--tooth) repeat-x,
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat;
 }
 
 .receipt h3 {
@@ -414,7 +383,7 @@ legend {
   font: 800 1.5rem/1 var(--display);
   text-align: center;
   padding-bottom: 0.6rem;
-  border-bottom: 1.5px dashed var(--rule);
+  border-bottom: 1px solid var(--rule);
 }
 
 .verdict {
@@ -430,13 +399,13 @@ legend {
   border: 3px solid currentColor;
   border-radius: 4px;
   font: 900 2rem/1.05 var(--display);
-  transform: rotate(-4deg);
+  transform: none;
   color: var(--pen);
 }
 
 .stamp.bad {
   color: var(--stamp);
-  transform: rotate(3deg);
+  transform: none;
 }
 
 .decoded {
@@ -643,7 +612,7 @@ legend {
 }
 
 .byte.hit {
-  border: 2.5px solid var(--print);
+  border: 1px solid #353f4c;
 }
 
 .byte.hit .hex {

@@ -5,23 +5,23 @@
    Bodoni Moda for headings and plate captions, Schibsted Grotesk for text and numbers. */
 
 :root {
-  --paper: #edf0ef;
-  --surface: #f8f9f8;
-  --ink: #1d2326;
-  --ink-soft: #4c565b;
-  --ink-faint: #7c878c;
-  --rule: #c4cccd;
-  --face: #dfe5e5;
-  --malachite: #1c7553;
-  --malachite-soft: #d5e9df;
-  --azurite: #2a4e9b;
-  --azurite-soft: #dbe2f2;
-  --garnet: #8e2c3e;
-  --garnet-soft: #f1dde1;
-  --focus: #2a4e9b;
+  --paper: #0d1117;
+  --surface: #151b23;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --ink-faint: #808b99;
+  --rule: #262e39;
+  --face: #1c232d;
+  --malachite: #55c394;
+  --malachite-soft: #1b3a2e;
+  --azurite: #8fa9f2;
+  --azurite-soft: #1f2a45;
+  --garnet: #e88a9a;
+  --garnet-soft: #3d2128;
+  --focus: #8fa9f2;
 
-  --font-display: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
-  --font-text: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 
   --step--1: 0.86rem;
   --step-0: 1.0625rem;
@@ -36,46 +36,12 @@
   --s5: 40px;
   --s6: 72px;
 
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #13181a;
-    --surface: #1a2023;
-    --ink: #e2e7e6;
-    --ink-soft: #aeb8bb;
-    --ink-faint: #7e8a8e;
-    --rule: #2f383b;
-    --face: #232b2e;
-    --malachite: #55c394;
-    --malachite-soft: #1b3a2e;
-    --azurite: #8fa9f2;
-    --azurite-soft: #1f2a45;
-    --garnet: #e88a9a;
-    --garnet-soft: #3d2128;
-    --focus: #8fa9f2;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --paper: #13181a;
-  --surface: #1a2023;
-  --ink: #e2e7e6;
-  --ink-soft: #aeb8bb;
-  --ink-faint: #7e8a8e;
-  --rule: #2f383b;
-  --face: #232b2e;
-  --malachite: #55c394;
-  --malachite-soft: #1b3a2e;
-  --azurite: #8fa9f2;
-  --azurite-soft: #1f2a45;
-  --garnet: #e88a9a;
-  --garnet-soft: #3d2128;
-  --focus: #8fa9f2;
   color-scheme: dark;
 }
+
+
+
+
 
 * {
   box-sizing: border-box;
@@ -128,12 +94,10 @@ h3 {
 h1 {
   font-size: var(--step-3);
   letter-spacing: -0.015em;
-  max-width: 12ch;
 }
 
 h2 {
   font-size: var(--step-2);
-  max-width: 24ch;
 }
 
 p {
@@ -179,9 +143,9 @@ button:hover:not(:disabled) {
 }
 
 button.primary {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  background: var(--malachite);
+  border-color: var(--malachite);
+  color: #062a1c;
 }
 
 button:disabled {
@@ -347,7 +311,7 @@ input[type="range"] {
 .plate {
   margin: 0;
   position: relative;
-  border: 1px solid var(--ink);
+  border: 1px solid #353f4c;
   outline: 1px solid var(--ink);
   outline-offset: 5px;
   background: var(--surface);
@@ -387,7 +351,7 @@ input[type="range"] {
   position: absolute;
   pointer-events: none;
   background: var(--paper);
-  border: 1px solid var(--ink);
+  border: 1px solid #353f4c;
   padding: 4px 8px;
   font-size: var(--step--1);
   white-space: nowrap;
@@ -524,7 +488,7 @@ input[type="range"] {
 
 .ledger thead th {
   font-weight: 600;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid #353f4c;
   color: var(--ink-soft);
 }
 
@@ -602,7 +566,7 @@ input[type="range"] {
   margin: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid #353f4c;
 }
 
 .checks li {
@@ -730,7 +694,7 @@ input[type="range"] {
 }
 
 .digits button[aria-checked="true"] {
-  border: 2px solid var(--ink);
+  border: 1px solid #353f4c;
 }
 
 .digits canvas {
@@ -826,7 +790,7 @@ input[type="range"] {
 /* ------------------------------------------------------------------------------------------------ footer */
 
 .footer {
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid #353f4c;
   padding: var(--s4) 0 var(--s6);
   color: var(--ink-soft);
   font-size: var(--step--1);

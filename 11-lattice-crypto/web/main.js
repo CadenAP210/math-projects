@@ -186,8 +186,8 @@ function drawCloth() {
     }
     ctx.stroke();
   };
-  threads(a, jMin, jMax, b, "rgba(224, 172, 42, 0.32)"); // along b₁, one per multiple of b₂
-  threads(b, iMin, iMax, a, "rgba(159, 180, 214, 0.34)"); // along b₂
+  threads(a, jMin, jMax, b, "rgba(224, 172, 42, 0.14)"); // along b₁, one per multiple of b₂
+  threads(b, iMin, iMax, a, "rgba(159, 180, 214, 0.14)"); // along b₂
 
   // crossings
   if ((iMax - iMin) * (jMax - jMin) < 60000) {
@@ -232,7 +232,7 @@ function drawCloth() {
     ctx.lineTo(x1 - 13 * Math.cos(ang + 0.42), y1 - 13 * Math.sin(ang + 0.42));
     ctx.closePath();
     ctx.fill();
-    ctx.font = "600 15px 'Zilla Slab', Georgia, serif";
+    ctx.font = "600 15px system-ui, sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillText(name, x1 + 8, y1 - 10);
@@ -449,7 +449,7 @@ function drawHoop() {
   }
   ctx.setLineDash([]);
 
-  ctx.font = `12px 'Libre Franklin', sans-serif`;
+  ctx.font = `12px system-ui, sans-serif`;
   ctx.fillStyle = T.soft;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -458,7 +458,7 @@ function drawHoop() {
   ctx.fillText("q/4", cx + R + 18, cy);
   ctx.fillText("3q/4", cx - R - 20, cy);
   ctx.fillStyle = T.ink;
-  ctx.font = `600 14px 'Zilla Slab', Georgia, serif`;
+  ctx.font = `600 14px system-ui, sans-serif`;
   ctx.fillText("reads 0", cx, cy - R * 0.45);
   ctx.fillText("reads 1", cx, cy + R * 0.45);
 

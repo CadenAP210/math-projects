@@ -5,61 +5,12 @@
    numbers. */
 
 :root {
-  --stone: #ebe5d8;
-  --surface: #f7f3ea;
-  --ink: #201c18;
-  --ink-soft: #564e44;
-  --ink-faint: #877c6e;
-  --rule: #d4cab8;
-  --lead: #26292d;
-  --came: #4b5056;
-  --gold: #a87b16;
-  --cobalt: #2a5ca8;
-  --ruby: #a3263a;
-  --amber: #d4952b;
-  --emerald: #2f7d55;
-  --violet: #6a4a9c;
-  --rose: #c4677d;
-  --pale: #e3d7b0;
-  --glass-light: 0.22;
-  --focus: #2a5ca8;
-  --font-head: "Cinzel", "Trajan Pro", Georgia, serif;
-  --font-text: "EB Garamond", Garamond, Georgia, serif;
-  --font-mono: "Red Hat Mono", ui-monospace, Menlo, monospace;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --stone: #131417;
-    --surface: #1b1d21;
-    --ink: #ece5d6;
-    --ink-soft: #b9b0a1;
-    --ink-faint: #8a8276;
-    --rule: #33363c;
-    --lead: #050607;
-    --came: #2a2d32;
-    --gold: #e0b44c;
-    --cobalt: #5b8fe0;
-    --ruby: #e0566b;
-    --amber: #f2b64a;
-    --emerald: #52b483;
-    --violet: #a283d8;
-    --rose: #ec90a6;
-    --pale: #f1e6c0;
-    --glass-light: 0.32;
-    --focus: #8fb4f0;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --stone: #131417;
-  --surface: #1b1d21;
-  --ink: #ece5d6;
-  --ink-soft: #b9b0a1;
-  --ink-faint: #8a8276;
-  --rule: #33363c;
+  --stone: #0d1117;
+  --surface: #151b23;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --ink-faint: #808b99;
+  --rule: #262e39;
   --lead: #050607;
   --came: #2a2d32;
   --gold: #e0b44c;
@@ -72,8 +23,15 @@
   --pale: #f1e6c0;
   --glass-light: 0.32;
   --focus: #8fb4f0;
+  --font-head: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
+
+
+
+
 
 * {
   box-sizing: border-box;
@@ -222,13 +180,7 @@ button.primary {
   border-color: var(--lead);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) button.primary {
-    background: var(--pale);
-    color: var(--lead);
-    border-color: var(--pale);
-  }
-}
+
 
 :root[data-theme="dark"] button.primary {
   background: var(--pale);
