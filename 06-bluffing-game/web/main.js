@@ -33,8 +33,8 @@ function colors() {
     shade: cssColor("--shade"),
   };
 }
-const FONT = (px, w = 400) => `${w} ${px}px Figtree, system-ui, sans-serif`;
-const MONO = (px) => `400 ${px}px "Azeret Mono", ui-monospace, monospace`;
+const FONT = (px, w = 400) => `${w} ${px}px system-ui, sans-serif`;
+const MONO = (px) => `400 ${px}px ui-monospace, Menlo, monospace`;
 
 /* ================================================================ the lane */
 
@@ -72,7 +72,7 @@ function drawLane(view) {
   for (let k = 0; k < 13; k++) {
     const x = posX(k);
     el("line", { x1: x, x2: x, y1: LANE.top - 6, y2: LANE.bottom + 6, stroke: "var(--rule)", "stroke-width": 1, "stroke-dasharray": "2 5" }, svg);
-    const t = el("text", { x, y: LANE.bottom + 30 + 6 * S, "text-anchor": "middle", "font-family": "Azeret Mono, monospace", "font-size": 15 * S, fill: "var(--ink-soft)" }, svg);
+    const t = el("text", { x, y: LANE.bottom + 30 + 6 * S, "text-anchor": "middle", "font-family": "ui-monospace, Menlo, monospace", "font-size": 15 * S, fill: "var(--ink-soft)" }, svg);
     t.textContent = k + 1;
   }
   // a measuring tape along the bottom edge
@@ -92,7 +92,7 @@ function drawLane(view) {
       const d = Math.abs(card - view.jack);
       // the measured distance: above your boule, below the AI's, clear of the strings
       const r = 21 * Math.min(S, 1.15);
-      const lab = el("text", { x: posX(card), y: y < cy ? y - r - 8 : y + r + 12 * S, "text-anchor": "middle", "font-family": "Azeret Mono, monospace", "font-size": 12 * S, fill: col }, svg);
+      const lab = el("text", { x: posX(card), y: y < cy ? y - r - 8 : y + r + 12 * S, "text-anchor": "middle", "font-family": "ui-monospace, Menlo, monospace", "font-size": 12 * S, fill: col }, svg);
       lab.textContent = `${d} away`;
     }
   }
@@ -103,7 +103,7 @@ function drawLane(view) {
     el("circle", { cx: posX(card), cy: y, r, fill: `url(#g-${who})`, stroke: who === "you" ? "var(--you)" : "var(--ai)", "stroke-width": 3 }, g);
     // engraved stripes, as real boules have
     el("path", { d: `M ${posX(card) - 15} ${y - 7} q 15 -6 30 0 M ${posX(card) - 15} ${y + 7} q 15 6 30 0`, fill: "none", stroke: "var(--steel-lo)", "stroke-width": 1, opacity: 0.6 }, g);
-    const t = el("text", { x: posX(card), y: y + 6 * S, "text-anchor": "middle", "font-family": "Alfa Slab One, serif", "font-size": 17 * S, fill: "#1d211e" }, g);
+    const t = el("text", { x: posX(card), y: y + 6 * S, "text-anchor": "middle", "font-family": "system-ui, sans-serif", "font-weight": 700, "font-size": 17 * S, fill: "#1d211e" }, g);
     t.textContent = card + 1;
     return g;
   };
@@ -114,7 +114,7 @@ function drawLane(view) {
     // the AI's boule, still in its hand
     const g = el("g", {}, svg);
     el("circle", { cx: LANE.x1 + 2, cy: LANE.top - 30, r: 17, fill: "var(--steel-lo)", stroke: "var(--ai)", "stroke-width": 3, opacity: 0.85 }, g);
-    const t = el("text", { x: LANE.x1 + 2, y: LANE.top - 24, "text-anchor": "middle", "font-family": "Alfa Slab One, serif", "font-size": 16, fill: "#eef" }, g);
+    const t = el("text", { x: LANE.x1 + 2, y: LANE.top - 24, "text-anchor": "middle", "font-family": "system-ui, sans-serif", "font-weight": 700, "font-size": 16, fill: "#eef" }, g);
     t.textContent = "?";
   }
   const jackAt = view.jack !== null ? view.jack : view.unseen_jack;

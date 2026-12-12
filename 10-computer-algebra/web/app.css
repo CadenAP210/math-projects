@@ -2,20 +2,20 @@
    what changed. Courier Prime for the terminal, Crimson Pro for prose, KaTeX for the mathematics. */
 
 :root {
-  --desk: #dfe3d8;
-  --paper: #f6f7ef;
-  --bar: #e1ecd9;
-  --ink: #1e2320;
-  --ink-soft: #4b544d;
-  --ink-faint: #78827a;
-  --rule: #c2ccbd;
-  --hole: #d3d8cc;
-  --red: #ae2f27;
-  --green: #4d7a50;
-  --focus: #ae2f27;
+  --desk: #0d1117;
+  --paper: #151b23;
+  --bar: #151b23;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --ink-faint: #808b99;
+  --rule: #262e39;
+  --hole: #0d1117;
+  --red: #f07a68;
+  --green: #8fc493;
+  --focus: #f07a68;
 
-  --font-type: "Courier Prime", "Courier New", ui-monospace, monospace;
-  --font-text: "Crimson Pro", "Iowan Old Style", Georgia, serif;
+  --font-type: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 
   --step--1: 0.95rem;
   --step-0: 1.2rem;
@@ -24,40 +24,12 @@
   --step-3: clamp(2.7rem, 1.8rem + 3.6vw, 4.2rem);
   --line: 1.6rem; /* one printer line; the green bars are three lines tall */
 
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --desk: #101310;
-    --paper: #181c18;
-    --bar: #1f281f;
-    --ink: #e4e9de;
-    --ink-soft: #b3bcb0;
-    --ink-faint: #848e83;
-    --rule: #333c33;
-    --hole: #0c0f0c;
-    --red: #f07a68;
-    --green: #8fc493;
-    --focus: #f07a68;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --desk: #101310;
-  --paper: #181c18;
-  --bar: #1f281f;
-  --ink: #e4e9de;
-  --ink-soft: #b3bcb0;
-  --ink-faint: #848e83;
-  --rule: #333c33;
-  --hole: #0c0f0c;
-  --red: #f07a68;
-  --green: #8fc493;
-  --focus: #f07a68;
   color-scheme: dark;
 }
+
+
+
+
 
 * {
   box-sizing: border-box;
@@ -169,31 +141,14 @@ h3 {
   color: var(--red);
 }
 
-/* The continuous-form sheet: tractor-feed holes down both margins and green bars every three lines. */
+/* The worksheet panel. */
 .sheet {
-  --margin: 34px;
+  --margin: 22px;
   position: relative;
-  background:
-    radial-gradient(circle at center, var(--hole) 0 5.5px, transparent 6.5px) left 11px top 6px / 13px 0.5in repeat-y,
-    radial-gradient(circle at center, var(--hole) 0 5.5px, transparent 6.5px) right 11px top 6px / 13px 0.5in repeat-y,
-    var(--paper);
-  padding: 22px calc(var(--margin) + 12px) 28px;
-  box-shadow: 0 1px 0 var(--rule), 0 18px 40px -28px rgb(0 0 0 / 0.35);
-  border-left: 1px dashed var(--rule);
-  border-right: 1px dashed var(--rule);
-  background-clip: padding-box;
-}
-
-@media (max-width: 560px) {
-  .sheet {
-    --margin: 22px;
-    padding-left: 30px;
-    padding-right: 30px;
-    background:
-      radial-gradient(circle at center, var(--hole) 0 4px, transparent 5px) left 6px top 6px / 10px 0.4in repeat-y,
-      radial-gradient(circle at center, var(--hole) 0 4px, transparent 5px) right 6px top 6px / 10px 0.4in repeat-y,
-      var(--paper);
-  }
+  background: var(--paper);
+  padding: 22px var(--margin) 28px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
 }
 
 .keys {
@@ -236,9 +191,9 @@ h3 {
 }
 
 .keys label:has(input:checked) {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
+  background: #1c232d;
+  color: var(--ink);
+  border-color: var(--red);
 }
 
 .keys label:has(input:focus-visible) {
@@ -318,7 +273,7 @@ button {
   font-weight: 700;
   color: var(--ink);
   background: transparent;
-  border: 1.5px solid var(--ink);
+  border: 1px solid #353f4c;
   border-radius: 3px;
   padding: 8px 16px;
   min-height: 44px;
@@ -326,8 +281,9 @@ button {
 }
 
 button.run {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--red);
+  border-color: var(--red);
+  color: #2b0b07;
 }
 
 button:disabled {
@@ -355,16 +311,11 @@ button:disabled {
   color: var(--ink-soft);
 }
 
-/* The printout: green bars every three lines, behind the session. */
+/* The session log. */
 .session {
   list-style: none;
   margin: 22px calc(-1 * 12px) 0;
   padding: 0 12px;
-  background: repeating-linear-gradient(
-    to bottom,
-    var(--bar) 0 calc(3 * var(--line)),
-    transparent calc(3 * var(--line)) calc(6 * var(--line))
-  );
   min-height: calc(6 * var(--line));
   max-height: 900px;
   overflow-y: auto;

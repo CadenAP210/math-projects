@@ -2,68 +2,30 @@
    pencil for what the sampler keeps and a red one for what it throws away. */
 
 :root {
-  --pad: #e8eedb;
-  --pad-deep: #dfe7cf;
-  --rule: #c5d3b0;
-  --rule-strong: #a9bd92;
-  --graphite: #2a2e2b;
-  --graphite-soft: #565d55;
-  --blue: #24529e;
-  --blue-soft: #c9d6ee;
-  --red: #bf3326;
-  --red-soft: #f1cfc8;
-  --sheet: #f3f6ec;
-  --focus: #24529e;
-  --chain-1: #24529e;
-  --chain-2: #bf3326;
-  --chain-3: #6b7d2a;
-  --chain-4: #8a5a12;
-  --head: "Sofia Sans Condensed", "Arial Narrow", sans-serif;
-  --text: "Sofia Sans", system-ui, sans-serif;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --pad: #17201a;
-    --pad-deep: #121914;
-    --rule: #26342a;
-    --rule-strong: #34493a;
-    --graphite: #dfe6d6;
-    --graphite-soft: #a8b3a2;
-    --blue: #8fb1f5;
-    --blue-soft: #263655;
-    --red: #ff8f7d;
-    --red-soft: #4a2622;
-    --sheet: #1c2620;
-    --focus: #8fb1f5;
-    --chain-1: #8fb1f5;
-    --chain-2: #ff8f7d;
-    --chain-3: #b9cf63;
-    --chain-4: #e2b264;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --pad: #17201a;
-  --pad-deep: #121914;
-  --rule: #26342a;
-  --rule-strong: #34493a;
-  --graphite: #dfe6d6;
-  --graphite-soft: #a8b3a2;
+  --pad: #0d1117;
+  --pad-deep: #151b23;
+  --rule: #262e39;
+  --rule-strong: #353f4c;
+  --graphite: #e6edf3;
+  --graphite-soft: #8b96a3;
   --blue: #8fb1f5;
   --blue-soft: #263655;
   --red: #ff8f7d;
   --red-soft: #4a2622;
-  --sheet: #1c2620;
+  --sheet: #151b23;
   --focus: #8fb1f5;
   --chain-1: #8fb1f5;
   --chain-2: #ff8f7d;
   --chain-3: #b9cf63;
   --chain-4: #e2b264;
+  --head: "Sofia Sans Condensed", "Arial Narrow", sans-serif;
+  --text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   color-scheme: dark;
 }
+
+
+
+
 
 * {
   box-sizing: border-box;
@@ -73,11 +35,6 @@ body {
   margin: 0;
   background-color: var(--pad);
   /* The pad's ruling: a fine 5 mm grid with every fifth line heavier. */
-  background-image:
-    linear-gradient(var(--rule-strong) 1px, transparent 1px),
-    linear-gradient(90deg, var(--rule-strong) 1px, transparent 1px),
-    linear-gradient(var(--rule) 1px, transparent 1px),
-    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
   background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
   background-position: -1px -1px;
   color: var(--graphite);
@@ -136,10 +93,8 @@ code {
 
 h1 {
   margin: 0.6rem 0 0.9rem;
-  padding-bottom: 0.4rem;
   font: 800 clamp(2.75rem, 8.5vw, 6rem) / 0.92 var(--head);
   letter-spacing: -0.01em;
-  border-bottom: 3px double var(--graphite);
   max-width: max-content;
 }
 
@@ -166,7 +121,7 @@ main > .wrap + .wrap {
 }
 
 .sheet-head {
-  border-bottom: 1.5px solid var(--graphite);
+  border-bottom: 1px solid #353f4c;
   margin-bottom: 0.9rem;
 }
 
@@ -218,10 +173,10 @@ button {
   display: inline-flex;
   align-items: center;
   padding: 0.45rem 1rem;
-  border: 1.5px solid var(--graphite);
-  border-radius: 2px;
-  background: var(--graphite);
-  color: var(--pad);
+  border: 1px solid var(--blue);
+  border-radius: 6px;
+  background: var(--blue);
+  color: #0b1a33;
   cursor: pointer;
 }
 
@@ -279,9 +234,9 @@ legend {
 }
 
 .chips label:has(input:checked) {
-  border-color: var(--graphite);
-  background: var(--graphite);
-  color: var(--pad);
+  border-color: var(--blue);
+  background: #1c232d;
+  color: var(--graphite);
 }
 
 .chips label:has(input:focus-visible) {

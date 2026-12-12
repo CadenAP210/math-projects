@@ -1,20 +1,20 @@
 /* Persistent homology. Oak-gall ink spreading on stone-grey paper; verdigris marks loops, cinnabar the current scale. */
 
 :root {
-  --paper: #e3e3de;
-  --surface: #ecedea;
-  --ink: #221a14;
-  --ink-soft: #564c43;
-  --ink-faint: #877d73;
-  --rule: #c3c0b8;
-  --blot: #3b3027;
-  --loop: #0c6668;
-  --loop-soft: #9fc7c3;
-  --seal: #ad2a20;
-  --focus: #0c6668;
+  --paper: #0d1117;
+  --surface: #151b23;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --ink-faint: #808b99;
+  --rule: #262e39;
+  --blot: #d8cdbd;
+  --loop: #5cc2b9;
+  --loop-soft: #2b5653;
+  --seal: #ef6a58;
+  --focus: #5cc2b9;
 
-  --font-head: "Alegreya", "Iowan Old Style", Georgia, serif;
-  --font-text: "Alegreya Sans", "Gill Sans", system-ui, sans-serif;
+  --font-head: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 
   --step--1: 0.9rem;
   --step-0: 1.125rem;
@@ -22,40 +22,12 @@
   --step-2: 1.95rem;
   --step-3: clamp(2.6rem, 1.7rem + 3.6vw, 4rem);
 
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #15120f;
-    --surface: #1e1a16;
-    --ink: #ece5da;
-    --ink-soft: #bcb2a5;
-    --ink-faint: #8a8074;
-    --rule: #3b342d;
-    --blot: #d8cdbd;
-    --loop: #5cc2b9;
-    --loop-soft: #2b5653;
-    --seal: #ef6a58;
-    --focus: #5cc2b9;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --paper: #15120f;
-  --surface: #1e1a16;
-  --ink: #ece5da;
-  --ink-soft: #bcb2a5;
-  --ink-faint: #8a8074;
-  --rule: #3b342d;
-  --blot: #d8cdbd;
-  --loop: #5cc2b9;
-  --loop-soft: #2b5653;
-  --seal: #ef6a58;
-  --focus: #5cc2b9;
   color-scheme: dark;
 }
+
+
+
+
 
 * {
   box-sizing: border-box;
@@ -286,9 +258,9 @@ button {
 }
 
 button.primary {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  background: var(--loop);
+  border-color: var(--loop);
+  color: #04201e;
 }
 
 button:disabled {
@@ -355,9 +327,9 @@ input[type="range"] {
 }
 
 .segmented label:has(input:checked) {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
+  background: #1c232d;
+  color: var(--ink);
+  border-color: var(--loop);
 }
 
 .segmented label:has(input:focus-visible) {

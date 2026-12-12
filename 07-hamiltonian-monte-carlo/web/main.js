@@ -118,7 +118,7 @@ function drawPlane(extra = {}) {
   ctx.globalAlpha = 1;
   // axis labels
   ctx.fillStyle = c.soft;
-  ctx.font = "12px 'Sofia Sans', sans-serif";
+  ctx.font = "12px system-ui, sans-serif";
   const [xl, yl] = hero.target === "funnel" ? ["x₁", "v"] : ["q₁", "q₂"];
   ctx.fillText(xl, w - 18, h - 8);
   ctx.fillText(yl, 6, 14);
@@ -399,7 +399,7 @@ function drawPhase(canvas, out, note, name) {
   const [ox, oy] = toPx(PBOX, w, h, 0, 0);
   ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(w, oy); ctx.moveTo(ox, 0); ctx.lineTo(ox, h); ctx.stroke();
   ctx.fillStyle = c.soft;
-  ctx.font = "12px 'Sofia Sans', sans-serif";
+  ctx.font = "12px system-ui, sans-serif";
   ctx.fillText("q", w - 12, oy - 6);
   ctx.fillText("p", ox + 6, 14);
   if (!out) return;
@@ -471,7 +471,7 @@ function drawTraces() {
   if (!credit.trace) return;
   const names = Object.keys(credit.trace);
   const band = h / names.length;
-  ctx.font = "600 13px 'Sofia Sans', sans-serif";
+  ctx.font = "600 13px system-ui, sans-serif";
   names.forEach((name, k) => {
     const chains = credit.trace[name];
     const all = chains.flat();
@@ -519,13 +519,13 @@ function drawForest() {
   for (let t = Math.ceil(lo); t <= Math.floor(hi); t++) {
     ctx.beginPath(); ctx.moveTo(X(t), 0); ctx.lineTo(X(t), h - 24); ctx.stroke();
     ctx.fillStyle = c.soft;
-    ctx.font = "11px 'Sofia Sans', sans-serif";
+    ctx.font = "11px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(String(t).replace("-", "−"), X(t), h - 8);
   }
   ctx.strokeStyle = c.graphite;
   ctx.beginPath(); ctx.moveTo(X(0), 0); ctx.lineTo(X(0), h - 24); ctx.stroke();
-  ctx.font = "12px 'Sofia Sans', sans-serif";
+  ctx.font = "12px system-ui, sans-serif";
   rows.forEach((r, i) => {
     const y = i * rowH + rowH / 2 + 2;
     ctx.textAlign = "right";
@@ -603,7 +603,7 @@ function drawBars() {
   const lo = Math.floor(Math.log10(Math.min(...vals))), hi = Math.ceil(Math.log10(Math.max(...vals)));
   const X = (v) => left + ((Math.log10(v) - lo) / (hi - lo)) * (right - left);
   const groupH = (h - top - 10) / targets.length;
-  ctx.font = "11px 'Sofia Sans', sans-serif";
+  ctx.font = "11px system-ui, sans-serif";
   ctx.textAlign = "center";
   for (let e = lo; e <= hi; e++) {
     ctx.strokeStyle = c.rule;
@@ -615,7 +615,7 @@ function drawBars() {
     const y0 = top + g * groupH;
     ctx.textAlign = "left";
     ctx.fillStyle = c.graphite;
-    ctx.font = "600 13px 'Sofia Sans', sans-serif";
+    ctx.font = "600 13px system-ui, sans-serif";
     if (narrow) ctx.fillText(t, left, y0 + 12);
     else ctx.fillText(t, 4, y0 + groupH / 2 + 4);
     const bh = Math.min(16, (groupH - (narrow ? 26 : 12)) / 3);
@@ -626,7 +626,7 @@ function drawBars() {
       ctx.fillStyle = col;
       ctx.fillRect(left, y, Math.max(2, X(r.ess_per_s) - left), bh);
       ctx.fillStyle = c.graphite;
-      ctx.font = "12px 'Sofia Sans', sans-serif";
+      ctx.font = "12px system-ui, sans-serif";
       ctx.fillText(`${name} ${Math.round(r.ess_per_s).toLocaleString()}`, X(r.ess_per_s) + 5, y + bh - 3);
     });
   });
@@ -687,7 +687,7 @@ function drawFunnel() {
   ctx.strokeStyle = c.graphite;
   ctx.beginPath(); ctx.moveTo(0, q1); ctx.lineTo(w, q1); ctx.stroke();
   ctx.fillStyle = c.graphite;
-  ctx.font = "12px 'Sofia Sans', sans-serif";
+  ctx.font = "12px system-ui, sans-serif";
   ctx.fillText("1% of the true mass lies below this line", 6, q1 - 5);
   ctx.fillStyle = c.soft;
   ctx.fillText("x₁", w - 16, h - 8);

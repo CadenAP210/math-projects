@@ -1,47 +1,23 @@
 /* Derivatives pricing engine: banknote ink on cool security paper. */
 
 :root {
-  --paper: #edf1ec;
-  --paper-deep: #e1e8e2;
-  --ink: #12302a;
-  --ink-soft: #4f665d;
-  --rule: #b6c6bd;
-  --call: #1d6a53;
-  --put: #7c3150;
-  --market: #9a7424;
-  --focus: #2f6fb0;
-  --serif: "Spectral", Georgia, serif;
-  --sans: "Public Sans", system-ui, sans-serif;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #0f1a17;
-    --paper-deep: #16241f;
-    --ink: #dbe6df;
-    --ink-soft: #93a89e;
-    --rule: #2e4239;
-    --call: #5cbf9a;
-    --put: #d98aac;
-    --market: #d6b061;
-    --focus: #7fb3ea;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --paper: #0f1a17;
-  --paper-deep: #16241f;
-  --ink: #dbe6df;
-  --ink-soft: #93a89e;
-  --rule: #2e4239;
+  --paper: #0d1117;
+  --paper-deep: #151b23;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --rule: #262e39;
   --call: #5cbf9a;
   --put: #d98aac;
   --market: #d6b061;
   --focus: #7fb3ea;
+  --serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   color-scheme: dark;
 }
+
+
+
+
 
 * {
   box-sizing: border-box;
@@ -174,17 +150,17 @@ section + section::before {
 button {
   font: 500 0.875rem/1 var(--sans);
   color: var(--ink);
-  background: transparent;
-  border: 1px solid var(--ink);
-  border-radius: 2px;
+  background: #1c232d;
+  border: 1px solid #353f4c;
+  border-radius: 6px;
   padding: 0.6rem 0.9rem;
   min-height: 44px;
   cursor: pointer;
 }
 
 button:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--paper);
+  background: #242c37;
+  border-color: #45505e;
 }
 
 button:disabled {
@@ -203,7 +179,7 @@ button:disabled {
   width: 100%;
   height: clamp(15rem, 34vw, 23rem);
   background: var(--paper-deep);
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid #353f4c;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -235,7 +211,7 @@ figcaption {
 
 .seg {
   display: inline-flex;
-  border: 1px solid var(--ink);
+  border: 1px solid #353f4c;
   border-radius: 2px;
 }
 
@@ -250,7 +226,7 @@ figcaption {
 }
 
 .seg label + label {
-  border-left: 1px solid var(--ink);
+  border-left: 1px solid #353f4c;
 }
 
 .seg input {
@@ -262,8 +238,9 @@ figcaption {
 }
 
 .seg label:has(input:checked) {
-  background: var(--ink);
-  color: var(--paper);
+  background: #1c232d;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--call);
 }
 
 .seg label:has(input:focus-visible) {
@@ -317,7 +294,7 @@ th {
   color: var(--ink-soft);
   text-align: right;
   padding: 0 0 0.5rem 1rem;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid #353f4c;
 }
 
 th:first-child,
@@ -424,7 +401,7 @@ td.zero {
 .colophon::before {
   content: "";
   display: block;
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid #353f4c;
   margin-bottom: 1.25rem;
 }
 
