@@ -5,21 +5,21 @@
  * Dark mode is the dim night palette used on bridge displays. */
 
 :root {
-  --page: #fbfcfd;
-  --surface: #ffffff;
-  --shoal: #d3e8f3;
-  --shoal-2: #a8d0e6;
-  --ink: #0f1a22;
-  --ink-soft: #4a5a66;
-  --rule: #c4d3dc;
-  --sea: #1b5e8e;
-  --official: #a0157a;
-  --official-tint: #f6e3ef;
-  --warn: #8a5a00;
-  --focus: #1b5e8e;
+  --page: #0d1117;
+  --surface: #151b23;
+  --shoal: #132c40;
+  --shoal-2: #1b3f5c;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --rule: #262e39;
+  --sea: #82c1ee;
+  --official: #f082cb;
+  --official-tint: #3a1a30;
+  --warn: #e9b44c;
+  --focus: #82c1ee;
 
-  --font-text: "Archivo", system-ui, sans-serif;
-  --font-sounding: "Source Serif 4", Georgia, serif;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-sounding: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 
   --step--1: 0.875rem;
   --step-0: 1.0625rem;
@@ -34,42 +34,12 @@
   --s5: 40px;
   --s6: 72px;
 
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --page: #0a131a;
-    --surface: #0f1c26;
-    --shoal: #132c40;
-    --shoal-2: #1b3f5c;
-    --ink: #dbe5eb;
-    --ink-soft: #95a8b5;
-    --rule: #233848;
-    --sea: #82c1ee;
-    --official: #f082cb;
-    --official-tint: #3a1a30;
-    --warn: #e9b44c;
-    --focus: #82c1ee;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --page: #0a131a;
-  --surface: #0f1c26;
-  --shoal: #132c40;
-  --shoal-2: #1b3f5c;
-  --ink: #dbe5eb;
-  --ink-soft: #95a8b5;
-  --rule: #233848;
-  --sea: #82c1ee;
-  --official: #f082cb;
-  --official-tint: #3a1a30;
-  --warn: #e9b44c;
-  --focus: #82c1ee;
   color-scheme: dark;
 }
+
+
+
+
 
 *,
 *::before,
@@ -250,7 +220,7 @@ input[type="date"],
 #other-id {
   min-height: 44px;
   padding: 0 var(--s2);
-  border: 1px solid var(--ink);
+  border: 1px solid #353f4c;
   border-radius: 2px;
   background: var(--surface);
 }
@@ -267,10 +237,10 @@ input[type="date"],
 .button {
   min-height: 44px;
   padding: 0 var(--s3);
-  border: 1px solid var(--ink);
-  border-radius: 2px;
-  background: var(--ink);
-  color: var(--page);
+  border: 1px solid var(--sea);
+  border-radius: 6px;
+  background: var(--sea);
+  color: #06202f;
   font-weight: 600;
   cursor: pointer;
 }
@@ -308,13 +278,14 @@ input[type="date"],
   align-items: center;
   min-height: 44px;
   padding: 0 var(--s3);
-  border: 1px solid var(--ink);
+  border: 1px solid #353f4c;
   background: var(--surface);
 }
 
 .toggle input:checked + span {
-  background: var(--ink);
-  color: var(--page);
+  background: #1c232d;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--sea);
 }
 
 .toggle input:focus-visible + span {
@@ -402,22 +373,13 @@ input[type="range"] {
   }
 }
 
-/* The neatline: the alternating border a nautical chart uses for its latitude and longitude scale. */
+/* The chart frame. */
 .neatline {
-  --bar: 6px;
-  --seg: 36px;
-  padding: calc(var(--bar) + 1px);
-  border: 1px solid var(--ink);
-  background:
-    repeating-linear-gradient(90deg, var(--ink) 0 var(--seg), var(--surface) var(--seg) calc(2 * var(--seg))) top /
-      100% var(--bar) no-repeat,
-    repeating-linear-gradient(90deg, var(--ink) 0 var(--seg), var(--surface) var(--seg) calc(2 * var(--seg))) bottom /
-      100% var(--bar) no-repeat,
-    repeating-linear-gradient(180deg, var(--ink) 0 var(--seg), var(--surface) var(--seg) calc(2 * var(--seg))) left /
-      var(--bar) 100% no-repeat,
-    repeating-linear-gradient(180deg, var(--ink) 0 var(--seg), var(--surface) var(--seg) calc(2 * var(--seg))) right /
-      var(--bar) 100% no-repeat,
-    var(--surface);
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
 }
 
 .neatline .chart {
@@ -483,7 +445,7 @@ th.official {
 }
 
 .tide-table tr.is-day-start td {
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid #353f4c;
 }
 
 .tide-table .kind-H {
@@ -503,7 +465,7 @@ th.official {
   display: grid;
   gap: var(--s4);
   padding-block: var(--s6) var(--s5);
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid #353f4c;
 }
 
 .section-head {
@@ -760,7 +722,7 @@ th.official {
 .surge {
   min-height: 44px;
   padding: 0 var(--s3);
-  border: 1px solid var(--ink);
+  border: 1px solid #353f4c;
   border-radius: 2px;
   background: var(--surface);
   font-size: var(--step--1);
@@ -777,7 +739,7 @@ th.official {
 
 .footer {
   padding-block: var(--s5);
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid #353f4c;
 }
 
 @media (prefers-reduced-motion: reduce) {

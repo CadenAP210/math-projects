@@ -24,7 +24,7 @@ const theme = () => ({
   cyan: cssColor("--cyan"), cyanSoft: cssColor("--cyan-soft"),
 });
 let T = theme();
-const MONO = (size = 11) => `${size}px "Fragment Mono", ui-monospace, Menlo, monospace`;
+const MONO = (size = 11) => `${size}px ui-monospace, Menlo, monospace`;
 
 /** Run a Python endpoint so that only the latest request matters: calls made while one is in flight collapse. */
 function latest(fn, onResult, onError = (e) => console.error(e)) {

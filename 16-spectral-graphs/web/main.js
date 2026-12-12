@@ -26,7 +26,7 @@ const theme = () => ({
   teal: cssColor("--teal"), red: cssColor("--vermilion"),
 });
 let T = theme();
-const MONO = (size = 10) => `${size}px "Martian Mono", ui-monospace, Menlo, monospace`;
+const MONO = (size = 10) => `${size}px ui-monospace, Menlo, monospace`;
 const rgba = (hex, a) => {
   const [r, g, b] = hexToRgb(hex);
   return `rgba(${r},${g},${b},${a})`;
@@ -313,7 +313,7 @@ function drawPlateGraph() {
   }
   if (PL.draw && n === 0) {
     ctx.fillStyle = rgba(T.sand, 0.6);
-    ctx.font = '16px "Newsreader", Georgia, serif';
+    ctx.font = '16px system-ui, sans-serif';
     ctx.textAlign = "center";
     ctx.fillText("Click to place a vertex.", width / 2, height / 2);
   }

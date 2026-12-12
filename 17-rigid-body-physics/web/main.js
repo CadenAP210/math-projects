@@ -267,7 +267,7 @@ function drawSpin() {
   const y = (w) => pad.t + ((limit - w) / (2 * limit)) * (height - pad.t - pad.b);
   ctx.strokeStyle = rule;
   ctx.lineWidth = 1;
-  ctx.font = "500 12px 'Barlow Condensed', sans-serif";
+  ctx.font = "500 12px system-ui, sans-serif";
   ctx.fillStyle = soft;
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";

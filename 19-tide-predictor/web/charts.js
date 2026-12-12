@@ -27,8 +27,8 @@ function rgba(token, alpha) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-const textFont = (size = 12, weight = 500) => `${weight} ${size}px Archivo, system-ui, sans-serif`;
-const soundingFont = (size = 13) => `italic 600 ${size}px "Source Serif 4", Georgia, serif`;
+const textFont = (size = 12, weight = 500) => `${weight} ${size}px system-ui, sans-serif`;
+const soundingFont = (size = 13) => `italic 600 ${size}px system-ui, sans-serif`;
 
 function niceStep(span, target) {
   const raw = span / target;

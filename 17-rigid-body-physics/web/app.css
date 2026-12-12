@@ -4,20 +4,20 @@
  * Sodium yellow appears only where you act on the plate. */
 
 :root {
-  --mount: #c9ccc5;
-  --mount-2: #bdc0b8;
-  --surface: #d8dad4;
-  --ink: #1d1f1c;
-  --ink-soft: #4d514b;
-  --rule: #a5a99f;
-  --plate: #1c1b18;
+  --mount: #0d1117;
+  --mount-2: #151b23;
+  --surface: #151b23;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --rule: #262e39;
+  --plate: #0a0d11;
   --chalk: #ece8dc;
   --sodium: #f0c03a;
-  --active: #6b5200;
-  --focus: #1d1f1c;
+  --active: #f0c03a;
+  --focus: #f0c03a;
 
-  --font-text: "Newsreader", Georgia, serif;
-  --font-label: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-label: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 
   /* Scale 1.25 from 18px body serif */
   --step--1: 0.9rem;
@@ -33,34 +33,12 @@
   --s5: 40px;
   --s6: 72px;
 
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --mount: #2a2c29;
-    --mount-2: #343632;
-    --surface: #30322e;
-    --ink: #e6e3da;
-    --ink-soft: #a9a89f;
-    --rule: #4a4c46;
-    --active: #f0c03a;
-    --focus: #f0c03a;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --mount: #2a2c29;
-  --mount-2: #343632;
-  --surface: #30322e;
-  --ink: #e6e3da;
-  --ink-soft: #a9a89f;
-  --rule: #4a4c46;
-  --active: #f0c03a;
-  --focus: #f0c03a;
   color-scheme: dark;
 }
+
+
+
+
 
 *,
 *::before,
@@ -121,7 +99,6 @@ h1 {
   line-height: 0.92;
   letter-spacing: -0.01em;
   margin: var(--s3) 0 var(--s4);
-  max-width: 12ch;
 }
 
 .lede {
@@ -310,9 +287,9 @@ select:hover {
 }
 
 #play {
-  background: var(--ink);
-  color: var(--mount);
-  border-color: var(--ink);
+  background: var(--sodium);
+  color: #2b1d03;
+  border-color: var(--sodium);
   min-width: 5.5em;
 }
 
@@ -407,7 +384,7 @@ input[type="range"] {
 /* Proof section */
 
 .proof {
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid #353f4c;
   padding-block: var(--s4) var(--s6);
 }
 

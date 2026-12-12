@@ -258,7 +258,7 @@ function drawGrid(ctx, camera, { labels = true, floor = true } = {}) {
   if (!labels) return;
   // Muybridge numbered his backdrop's lines; these count metres.
   ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.55)`;
-  ctx.font = "500 12px 'Barlow Condensed', sans-serif";
+  ctx.font = "500 12px system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
   for (let x = Math.ceil(x0); x <= x1; x++) {

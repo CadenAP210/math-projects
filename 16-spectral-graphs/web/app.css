@@ -4,55 +4,12 @@
    vermilion an error or a leak. IM Fell English for headings, Newsreader for text, Martian Mono for numbers. */
 
 :root {
-  --stone: #e6eaec;
-  --surface: #f3f5f6;
-  --ink: #19202a;
-  --ink-soft: #485261;
-  --ink-faint: #737e8c;
-  --rule: #c6ced6;
-  --plate: #1c2129;
-  --plate-edge: #39414c;
-  --plate-line: #5a6472;
-  --sand: #eadfc4;
-  --pos: #d6a23a;
-  --neg: #6f82e6;
-  --teal: #23848a;
-  --vermilion: #c64f36;
-  --focus: #2f5fb3;
-  --font-head: "IM Fell English", Georgia, serif;
-  --font-text: "Newsreader", Georgia, serif;
-  --font-mono: "Martian Mono", ui-monospace, Menlo, monospace;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --stone: #0f1317;
-    --surface: #161b21;
-    --ink: #e2e6ea;
-    --ink-soft: #aeb6c0;
-    --ink-faint: #7d8794;
-    --rule: #2c333c;
-    --plate: #0a0d11;
-    --plate-edge: #2b323b;
-    --plate-line: #4a5462;
-    --sand: #efe5cb;
-    --pos: #e6b553;
-    --neg: #8797f0;
-    --teal: #4fb3b8;
-    --vermilion: #e2735a;
-    --focus: #8fb0f0;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --stone: #0f1317;
-  --surface: #161b21;
-  --ink: #e2e6ea;
-  --ink-soft: #aeb6c0;
-  --ink-faint: #7d8794;
-  --rule: #2c333c;
+  --stone: #0d1117;
+  --surface: #151b23;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --ink-faint: #808b99;
+  --rule: #262e39;
   --plate: #0a0d11;
   --plate-edge: #2b323b;
   --plate-line: #4a5462;
@@ -62,8 +19,15 @@
   --teal: #4fb3b8;
   --vermilion: #e2735a;
   --focus: #8fb0f0;
+  --font-head: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
+
+
+
+
 
 * {
   box-sizing: border-box;
@@ -248,13 +212,7 @@ button.primary {
   border-color: var(--plate);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) button.primary {
-    background: var(--sand);
-    color: var(--plate);
-    border-color: var(--sand);
-  }
-}
+
 
 :root[data-theme="dark"] button.primary {
   background: var(--sand);
@@ -578,9 +536,9 @@ select {
 }
 
 .tabs button[aria-selected="true"] {
-  background: var(--ink);
-  color: var(--surface);
-  border-color: var(--ink);
+  background: #1c232d;
+  color: var(--ink);
+  border-color: var(--teal);
 }
 
 .readout.stacked3 {

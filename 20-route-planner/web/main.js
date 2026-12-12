@@ -577,7 +577,7 @@ function lineChart(canvas, { xs, series, xLabel, yLabel, yMax = 100, marks = [],
   const x1 = Math.max(...xs);
   const X = (x) => pad.l + ((x - x0) / (x1 - x0)) * (width - pad.l - pad.r);
   const Y = (y) => height - pad.b - (y / yMax) * (height - pad.t - pad.b);
-  ctx.font = "500 11px Overpass, sans-serif";
+  ctx.font = "500 11px system-ui, sans-serif";
   ctx.strokeStyle = T.rule;
   ctx.fillStyle = T.soft;
   ctx.lineWidth = 1;

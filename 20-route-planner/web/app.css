@@ -7,63 +7,13 @@
  */
 
 :root {
-  --paper: #eef1f0;
-  --sheet: #fbfcfc;
-  --ink: #1f2529;
-  --ink-soft: #4b555c;
-  --ink-faint: #6f7a81;
-  --rule: #d3d9d8;
-  --rule-strong: #a3adb1;
-  --street: #8a949a;
-  --green: #00733f;
-  --green-ink: #ffffff;
-  --yellow: #e5a800;
-  --amber: #b8860b;
-  --red: #c8102e;
-  --blue: #2f6db5;
-  --water: #b9d0e4;
-  --flood: #3f7cc4;
-  --land-lo: #f3f2ea;
-  --land-hi: #dfe3d4;
-  --focus: #2f6db5;
-  --display: "Overpass", system-ui, sans-serif;
-  --text: "Charis SIL", Georgia, serif;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #101517;
-    --sheet: #161c1f;
-    --ink: #e5ebed;
-    --ink-soft: #b0bcc1;
-    --ink-faint: #85939a;
-    --rule: #283136;
-    --rule-strong: #46535a;
-    --street: #6c7a82;
-    --green: #1f9d5c;
-    --green-ink: #ffffff;
-    --yellow: #f2c230;
-    --amber: #f2c230;
-    --red: #ff5a6e;
-    --blue: #7fb0ee;
-    --water: #142a3e;
-    --flood: #3d82d4;
-    --land-lo: #242c2b;
-    --land-hi: #36412f;
-    --focus: #7fb0ee;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --paper: #101517;
-  --sheet: #161c1f;
-  --ink: #e5ebed;
-  --ink-soft: #b0bcc1;
-  --ink-faint: #85939a;
-  --rule: #283136;
-  --rule-strong: #46535a;
+  --paper: #0d1117;
+  --sheet: #151b23;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --ink-faint: #808b99;
+  --rule: #262e39;
+  --rule-strong: #353f4c;
   --street: #6c7a82;
   --green: #1f9d5c;
   --green-ink: #ffffff;
@@ -73,11 +23,17 @@
   --blue: #7fb0ee;
   --water: #142a3e;
   --flood: #3d82d4;
-  --land-lo: #242c2b;
-  --land-hi: #36412f;
+  --land-lo: #1a2124;
+  --land-hi: #26302a;
   --focus: #7fb0ee;
+  --display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   color-scheme: dark;
 }
+
+
+
+
 
 * {
   box-sizing: border-box;
@@ -175,38 +131,15 @@ section.wrap {
   padding: 8px 0 22px !important;
 }
 
-/* The one loud thing: the title as a green guide sign, white border inset from a rounded panel. */
-.sign {
-  background: var(--green);
-  color: var(--green-ink);
-  border-radius: 14px;
-  padding: 6px;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
-}
-
+/* Title block. */
 .sign > * {
   margin: 0;
 }
 
-.sign h1 {
-  border: 3px solid var(--green-ink);
-  border-bottom: 0;
-  border-radius: 9px 9px 0 0;
-  padding: 18px 26px 6px;
-  font-size: clamp(2.4rem, 6vw, 4.4rem);
-  font-weight: 800;
-  letter-spacing: 0.005em;
-  line-height: 1;
-}
-
 .sign-sub {
-  border: 3px solid var(--green-ink);
-  border-top: 0;
-  border-radius: 0 0 9px 9px;
-  padding: 2px 26px 16px;
-  font-family: var(--display);
-  font-size: 1.05rem;
-  font-weight: 600;
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: 1rem;
 }
 
 .lede {
@@ -355,7 +288,7 @@ section.wrap {
 
 .tabs {
   display: flex;
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 1px solid #353f4c;
 }
 
 .tabs button {
@@ -371,8 +304,9 @@ section.wrap {
 }
 
 .tabs button[aria-selected="true"] {
-  background: var(--ink);
-  color: var(--sheet);
+  background: #1c232d;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--green);
 }
 
 .pane {
@@ -476,9 +410,9 @@ legend,
 }
 
 .chips input:checked + span {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--sheet);
+  background: #1c232d;
+  border-color: var(--blue);
+  color: var(--ink);
 }
 
 .chips input:focus-visible + span {
@@ -565,7 +499,7 @@ input[type="range"] {
 }
 
 .tally div {
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid #353f4c;
   padding-top: 5px;
 }
 
@@ -765,7 +699,7 @@ canvas {
 .bench thead th {
   font-weight: 600;
   color: var(--ink-soft);
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 1px solid #353f4c;
   vertical-align: bottom;
 }
 
@@ -793,7 +727,7 @@ canvas {
 }
 
 .facts div {
-  border-top: 3px solid var(--ink);
+  border-top: 1px solid #353f4c;
   padding-top: 6px;
 }
 
@@ -856,10 +790,6 @@ canvas {
 
   .sign h1 {
     padding: 14px 16px 4px;
-  }
-
-  .sign-sub {
-    padding: 2px 16px 12px;
   }
 
   .chart {
