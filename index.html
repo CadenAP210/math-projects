@@ -3,268 +3,302 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
     <title>Math-Driven Projects</title>
     <meta
       name="description"
       content="Twenty-eight software projects, each built on one piece of mathematics, each with a page where you can run it."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Martian+Mono:wght@400;500&display=swap"
-    />
-    <link rel="stylesheet" href="shared/base.css" />
+    <link rel="stylesheet" href="shared/workbench.css" />
     <style>
-      .hub-head {
-        display: grid;
-        gap: var(--s3);
-        padding-block: var(--s6) var(--s5);
+      body { display: block; height: auto; }
+      .topbar { grid-template-columns: minmax(0, 1fr) auto; position: sticky; top: 0; z-index: 1; }
+      .filter { display: flex; align-items: center; gap: 10px; }
+      .filter input {
+        width: 280px;
+        padding: 7px 10px;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        background: var(--bg);
       }
-      .hub-head p {
-        font-size: var(--step-1);
-        line-height: 1.45;
+      .filter input::placeholder { color: var(--faint); }
+      .filter input:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; border-color: transparent; }
+      .count { min-width: 9ch; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
+
+      main { max-width: 1080px; margin: 0 auto; padding: 28px 24px 40px; }
+      .lede { max-width: 68ch; margin: 0 0 28px; color: var(--muted); font-size: 15px; }
+
+      .group { margin-bottom: 32px; }
+      .group[hidden] { display: none; }
+      .group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 10px; }
+      .group-head h2 { font-size: 15px; }
+      .group-head p { margin: 0; color: var(--muted); font-size: 13px; }
+
+      table {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        border-collapse: separate;
+        border-spacing: 0;
+        overflow: hidden;
+        background: var(--panel);
       }
-      .projects {
-        margin: 0 0 var(--s6);
-        padding: 0;
-        list-style: none;
-        border-top: 1px solid var(--rule);
+      thead th {
+        padding: 8px 14px;
+        border-bottom: 1px solid var(--line);
+        background: var(--raised);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 500;
+        text-align: left;
       }
-      .projects li {
-        display: grid;
-        grid-template-columns: 2.5rem 1fr;
-        gap: var(--s1) var(--s3);
-        padding-block: var(--s3);
-        border-bottom: 1px solid var(--rule);
+      td, tbody th { padding: 9px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: baseline; }
+      tbody tr:last-child > * { border-bottom: 0; }
+      tbody th { font-weight: 500; }
+      tbody tr { position: relative; }
+      tbody tr:hover { background: var(--raised); }
+      tbody a { text-decoration: none; }
+      /* the whole row opens the demo */
+      tbody a::after { content: ''; position: absolute; inset: 0; }
+      tbody tr:hover a { color: var(--accent-strong); }
+      tbody a:focus-visible { outline: none; }
+      tbody tr:has(a:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
+      .num { width: 4.5rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .area { width: 38%; color: var(--muted); }
+      .empty { padding: 24px; border: 1px dashed var(--line-strong); border-radius: var(--radius); color: var(--muted); text-align: center; }
+
+      .credit { margin: 8px 0 0; color: var(--faint); font-size: 12px; }
+
+      @media (max-width: 720px) {
+        .topbar { position: static; grid-template-columns: 1fr; gap: 12px; padding: 12px; }
+        .filter input { width: 100%; }
+        main { padding: 20px 12px 32px; }
+        thead { display: none; }
+        tbody tr { display: grid; grid-template-columns: 2.5rem 1fr; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+        tbody tr:last-child { border-bottom: 0; }
+        td, tbody th { padding: 0; border: 0; }
+        .num { width: auto; grid-row: span 2; }
+        .area { width: auto; grid-column: 2; font-size: 13px; }
       }
-      @media (min-width: 768px) {
-        .projects li {
-          grid-template-columns: 3rem 1fr 14rem;
-          align-items: baseline;
-        }
-      }
-      .projects .num {
-        font-family: var(--font-math);
-        color: var(--ink-soft);
-      }
-      .projects h2 {
-        font-size: var(--step-1);
-      }
-      .projects .area {
-        grid-column: 2;
-        color: var(--ink-soft);
-        font-size: var(--step--1);
-      }
-      .projects .state {
-        grid-column: 2;
-        font-size: var(--step--1);
-      }
-      @media (min-width: 768px) {
-        .projects .state {
-          grid-column: 3;
-          grid-row: 1;
-          text-align: right;
-        }
-      }
-      .group-title {
-        margin-bottom: var(--s3);
-        font-size: var(--step-2);
-      }
-      .projects .pending {
-        color: var(--ink-soft);
-      }
-      .projects li.is-built h2 a {
-        color: var(--ink);
-      }
-          .credit { margin: 48px 0 32px; font-size: 0.9rem; color: var(--ink-soft, inherit); opacity: 0.85; }
     </style>
   </head>
   <body>
-    <header class="page hub-head">
-      <h1>Math-driven projects</h1>
-      <p>
-        Twenty-eight software projects, each built on one piece of mathematics and checked against it. The first
-        eighteen are about the mathematics itself and the next eight are practical tools. Two are games: a bluffing
-        card game in the 06 slot and a hyperbolic maze at 27. Number 28 is a pair of fluid solvers. Every finished
-        project has a page that runs its real code in your browser.
-      </p>
+    <header class="topbar">
+      <div class="ident">
+        <h1>Math-driven projects</h1>
+        <p class="sub">Twenty-eight projects, each built on one piece of mathematics, each with a page that runs it.</p>
+      </div>
+      <div class="filter">
+        <label class="visually-hidden" for="q">Filter projects</label>
+        <input id="q" type="search" placeholder="Filter by name or mathematics" autocomplete="off" aria-keyshortcuts="/" />
+        <span class="count" id="count" aria-live="polite">28 projects</span>
+      </div>
     </header>
-    <main class="page">
-      <ol class="projects">
-        <li class="is-built">
-          <span class="num">01</span>
-          <h2><a href="01-autodiff-engine/web/">Autodiff and neural network engine</a></h2>
-          <span class="area">Multivariable calculus, linear algebra</span>
-          <a class="state" href="01-autodiff-engine/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">02</span>
-          <h2><a href="02-finite-element-solver/web/">Finite element PDE solver</a></h2>
-          <span class="area">PDEs, functional analysis, numerical linear algebra</span>
-          <a class="state" href="02-finite-element-solver/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">03</span>
-          <h2><a href="03-spectral-fft-lab/web/">Spectral methods and FFT lab</a></h2>
-          <span class="area">Fourier analysis, complex numbers, chaos</span>
-          <a class="state" href="03-spectral-fft-lab/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">04</span>
-          <h2><a href="04-path-tracer/web/">Monte Carlo path tracer</a></h2>
-          <span class="area">Integral calculus, probability, geometry</span>
-          <a class="state" href="04-path-tracer/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">05</span>
-          <h2><a href="05-elliptic-curve-crypto/web/">Elliptic curve crypto from scratch</a></h2>
-          <span class="area">Number theory, abstract algebra, security</span>
-          <a class="state" href="05-elliptic-curve-crypto/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">06</span>
-          <h2><a href="06-bluffing-game/web/">Cochonnet: a bluffing game against a Nash equilibrium</a></h2>
-          <span class="area">Game theory, counterfactual regret minimization</span>
-          <a class="state" href="06-bluffing-game/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">07</span>
-          <h2><a href="07-hamiltonian-monte-carlo/web/">Hamiltonian Monte Carlo sampler</a></h2>
-          <span class="area">Probability, Hamiltonian mechanics, statistics</span>
-          <a class="state" href="07-hamiltonian-monte-carlo/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">08</span>
-          <h2><a href="08-persistent-homology/web/">Persistent homology: barcodes, loops in handwriting, Mapper</a></h2>
-          <span class="area">Algebraic topology, linear algebra over ℤ/2, data science</span>
-          <a class="state" href="08-persistent-homology/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">09</span>
-          <h2><a href="09-derivatives-pricing/web/">Derivatives pricing engine</a></h2>
-          <span class="area">Stochastic calculus, PDEs, numerical methods</span>
-          <a class="state" href="09-derivatives-pricing/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">10</span>
-          <h2><a href="10-computer-algebra/web/">Computer algebra system: integrals, factoring, Gröbner bases</a></h2>
-          <span class="area">Symbolic computation, abstract algebra, logic</span>
-          <a class="state" href="10-computer-algebra/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">11</span>
-          <h2><a href="11-lattice-crypto/web/">Lattice cryptography: LWE, LLL and ML-KEM</a></h2>
-          <span class="area">Linear algebra, number theory, security</span>
-          <a class="state" href="11-lattice-crypto/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">12</span>
-          <h2><a href="12-error-correcting-codes/web/">Error-correcting codes: Reed–Solomon</a></h2>
-          <span class="area">Finite fields, linear algebra, coding theory</span>
-          <a class="state" href="12-error-correcting-codes/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">13</span>
-          <h2><a href="13-delaunay-voronoi/web/">Delaunay and Voronoi geometry: exact predicates, terrain meshes, blue noise</a></h2>
-          <span class="area">Computational geometry, linear algebra, topology</span>
-          <a class="state" href="13-delaunay-voronoi/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">14</span>
-          <h2><a href="14-reinforcement-learning/web/">Reinforcement learning from Bellman</a></h2>
-          <span class="area">Probability, optimization, dynamic programming</span>
-          <a class="state" href="14-reinforcement-learning/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">15</span>
-          <h2><a href="15-lp-solver/web/">LP simplex and interior-point solver</a></h2>
-          <span class="area">Linear algebra, convex analysis, optimization</span>
-          <a class="state" href="15-lp-solver/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">16</span>
-          <h2><a href="16-spectral-graphs/web/">Spectral graphs: PageRank, Lanczos, clustering and the Cheeger inequality</a></h2>
-          <span class="area">Linear algebra, Markov chains, graphs</span>
-          <a class="state" href="16-spectral-graphs/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">17</span>
-          <h2><a href="17-rigid-body-physics/web/">Rigid-body physics engine</a></h2>
-          <span class="area">Mechanics, linear algebra, geometry</span>
-          <a class="state" href="17-rigid-body-physics/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">18</span>
-          <h2><a href="18-wavelets-compressed-sensing/web/">Wavelets and compressed sensing</a></h2>
-          <span class="area">Harmonic analysis, linear algebra, optimization</span>
-          <a class="state" href="18-wavelets-compressed-sensing/web/">Open the demo</a>
-        </li>
-      </ol>
-      <h2 class="group-title" id="practical">Practical tools</h2>
-      <ol class="projects" start="19" aria-labelledby="practical">
-        <li class="is-built">
-          <span class="num">19</span>
-          <h2><a href="19-tide-predictor/web/">Tide predictor from harmonic analysis</a></h2>
-          <span class="area">Fourier analysis, least squares</span>
-          <a class="state" href="19-tide-predictor/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">20</span>
-          <h2><a href="20-route-planner/web/">Key West, routed</a></h2>
-          <span class="area">Graph theory, algorithms</span>
-          <a class="state" href="20-route-planner/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">21</span>
-          <h2><a href="21-portfolio-optimizer/web/">Portfolio optimizer and risk dashboard</a></h2>
-          <span class="area">Statistics, optimization, finance</span>
-          <a class="state" href="21-portfolio-optimizer/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">22</span>
-          <h2><a href="22-forecasting/web/">Tomorrow's load: forecasting Florida's electricity demand</a></h2>
-          <span class="area">Statistics, signal processing</span>
-          <a class="state" href="22-forecasting/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">23</span>
-          <h2><a href="23-document-scanner/web/">Document scanner with computer vision</a></h2>
-          <span class="area">Projective geometry, image processing</span>
-          <a class="state" href="23-document-scanner/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">24</span>
-          <h2><a href="24-solar-planner/web/">A roof in Miami: home solar and battery planner</a></h2>
-          <span class="area">Geometry, optimization, energy</span>
-          <a class="state" href="24-solar-planner/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">25</span>
-          <h2><a href="25-search-spam/web/">The needle sort: search engine and spam filter</a></h2>
-          <span class="area">Probability, information retrieval</span>
-          <a class="state" href="25-search-spam/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">26</span>
-          <h2><a href="26-audio-tuner/web/">Strobe tuner and effects</a></h2>
-          <span class="area">Signal processing, filter design</span>
-          <a class="state" href="26-audio-tuner/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">27</span>
-          <h2><a href="27-hyperbolic-maze/web/">Roundel: a maze on the hyperbolic plane</a></h2>
-          <span class="area">Hyperbolic geometry, Möbius transformations</span>
-          <a class="state" href="27-hyperbolic-maze/web/">Open the demo</a>
-        </li>
-        <li class="is-built">
-          <span class="num">28</span>
-          <h2><a href="28-fluid-simulator/web/">Wake: stable fluids and a lattice Boltzmann wind tunnel</a></h2>
-          <span class="area">Navier–Stokes, kinetic theory, spectral methods</span>
-          <a class="state" href="28-fluid-simulator/web/">Open the demo</a>
-        </li>
-      </ol>
+    <main>
+      <p class="lede">
+        Each project is checked against the mathematics it is built on. The first eighteen are about the mathematics
+        itself and the next eight are practical tools; 27 is a maze on the hyperbolic plane and 28 a pair of fluid
+        solvers. Every page runs the project's real code in your browser.
+      </p>
+
+      <section class="group" aria-labelledby="g0">
+        <div class="group-head">
+          <h2 id="g0">The mathematics</h2>
+          <p>Projects about a piece of mathematics itself. 06 is a bluffing card game.</p>
+        </div>
+        <table>
+          <thead><tr><th scope="col" class="num">No.</th><th scope="col">Project</th><th scope="col">Mathematics</th></tr></thead>
+          <tbody>
+          <tr>
+            <td class="num">01</td>
+            <th scope="row"><a href="01-autodiff-engine/web/">Autodiff and neural network engine</a></th>
+            <td class="area">Multivariable calculus, linear algebra</td>
+          </tr>
+          <tr>
+            <td class="num">02</td>
+            <th scope="row"><a href="02-finite-element-solver/web/">Finite element PDE solver</a></th>
+            <td class="area">PDEs, functional analysis, numerical linear algebra</td>
+          </tr>
+          <tr>
+            <td class="num">03</td>
+            <th scope="row"><a href="03-spectral-fft-lab/web/">Spectral methods and FFT lab</a></th>
+            <td class="area">Fourier analysis, complex numbers, chaos</td>
+          </tr>
+          <tr>
+            <td class="num">04</td>
+            <th scope="row"><a href="04-path-tracer/web/">Monte Carlo path tracer</a></th>
+            <td class="area">Integral calculus, probability, geometry</td>
+          </tr>
+          <tr>
+            <td class="num">05</td>
+            <th scope="row"><a href="05-elliptic-curve-crypto/web/">Elliptic curve crypto from scratch</a></th>
+            <td class="area">Number theory, abstract algebra, security</td>
+          </tr>
+          <tr>
+            <td class="num">06</td>
+            <th scope="row"><a href="06-bluffing-game/web/">Cochonnet: a bluffing game against a Nash equilibrium</a></th>
+            <td class="area">Game theory, counterfactual regret minimization</td>
+          </tr>
+          <tr>
+            <td class="num">07</td>
+            <th scope="row"><a href="07-hamiltonian-monte-carlo/web/">Hamiltonian Monte Carlo sampler</a></th>
+            <td class="area">Probability, Hamiltonian mechanics, statistics</td>
+          </tr>
+          <tr>
+            <td class="num">08</td>
+            <th scope="row"><a href="08-persistent-homology/web/">Persistent homology: barcodes, loops in handwriting, Mapper</a></th>
+            <td class="area">Algebraic topology, linear algebra over ℤ/2, data science</td>
+          </tr>
+          <tr>
+            <td class="num">09</td>
+            <th scope="row"><a href="09-derivatives-pricing/web/">Derivatives pricing engine</a></th>
+            <td class="area">Stochastic calculus, PDEs, numerical methods</td>
+          </tr>
+          <tr>
+            <td class="num">10</td>
+            <th scope="row"><a href="10-computer-algebra/web/">Computer algebra system: integrals, factoring, Gröbner bases</a></th>
+            <td class="area">Symbolic computation, abstract algebra, logic</td>
+          </tr>
+          <tr>
+            <td class="num">11</td>
+            <th scope="row"><a href="11-lattice-crypto/web/">Lattice cryptography: LWE, LLL and ML-KEM</a></th>
+            <td class="area">Linear algebra, number theory, security</td>
+          </tr>
+          <tr>
+            <td class="num">12</td>
+            <th scope="row"><a href="12-error-correcting-codes/web/">Error-correcting codes: Reed–Solomon</a></th>
+            <td class="area">Finite fields, linear algebra, coding theory</td>
+          </tr>
+          <tr>
+            <td class="num">13</td>
+            <th scope="row"><a href="13-delaunay-voronoi/web/">Delaunay and Voronoi geometry: exact predicates, terrain meshes, blue noise</a></th>
+            <td class="area">Computational geometry, linear algebra, topology</td>
+          </tr>
+          <tr>
+            <td class="num">14</td>
+            <th scope="row"><a href="14-reinforcement-learning/web/">Reinforcement learning from Bellman</a></th>
+            <td class="area">Probability, optimization, dynamic programming</td>
+          </tr>
+          <tr>
+            <td class="num">15</td>
+            <th scope="row"><a href="15-lp-solver/web/">LP simplex and interior-point solver</a></th>
+            <td class="area">Linear algebra, convex analysis, optimization</td>
+          </tr>
+          <tr>
+            <td class="num">16</td>
+            <th scope="row"><a href="16-spectral-graphs/web/">Spectral graphs: PageRank, Lanczos, clustering and the Cheeger inequality</a></th>
+            <td class="area">Linear algebra, Markov chains, graphs</td>
+          </tr>
+          <tr>
+            <td class="num">17</td>
+            <th scope="row"><a href="17-rigid-body-physics/web/">Rigid-body physics engine</a></th>
+            <td class="area">Mechanics, linear algebra, geometry</td>
+          </tr>
+          <tr>
+            <td class="num">18</td>
+            <th scope="row"><a href="18-wavelets-compressed-sensing/web/">Wavelets and compressed sensing</a></th>
+            <td class="area">Harmonic analysis, linear algebra, optimization</td>
+          </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="group" aria-labelledby="g1">
+        <div class="group-head">
+          <h2 id="g1">Practical tools</h2>
+          <p>Everyday tools with the mathematics underneath.</p>
+        </div>
+        <table>
+          <thead><tr><th scope="col" class="num">No.</th><th scope="col">Project</th><th scope="col">Mathematics</th></tr></thead>
+          <tbody>
+          <tr>
+            <td class="num">19</td>
+            <th scope="row"><a href="19-tide-predictor/web/">Tide predictor from harmonic analysis</a></th>
+            <td class="area">Fourier analysis, least squares</td>
+          </tr>
+          <tr>
+            <td class="num">20</td>
+            <th scope="row"><a href="20-route-planner/web/">Key West, routed</a></th>
+            <td class="area">Graph theory, algorithms</td>
+          </tr>
+          <tr>
+            <td class="num">21</td>
+            <th scope="row"><a href="21-portfolio-optimizer/web/">Portfolio optimizer and risk dashboard</a></th>
+            <td class="area">Statistics, optimization, finance</td>
+          </tr>
+          <tr>
+            <td class="num">22</td>
+            <th scope="row"><a href="22-forecasting/web/">Tomorrow's load: forecasting Florida's electricity demand</a></th>
+            <td class="area">Statistics, signal processing</td>
+          </tr>
+          <tr>
+            <td class="num">23</td>
+            <th scope="row"><a href="23-document-scanner/web/">Document scanner with computer vision</a></th>
+            <td class="area">Projective geometry, image processing</td>
+          </tr>
+          <tr>
+            <td class="num">24</td>
+            <th scope="row"><a href="24-solar-planner/web/">A roof in Miami: home solar and battery planner</a></th>
+            <td class="area">Geometry, optimization, energy</td>
+          </tr>
+          <tr>
+            <td class="num">25</td>
+            <th scope="row"><a href="25-search-spam/web/">The needle sort: search engine and spam filter</a></th>
+            <td class="area">Probability, information retrieval</td>
+          </tr>
+          <tr>
+            <td class="num">26</td>
+            <th scope="row"><a href="26-audio-tuner/web/">Strobe tuner and effects</a></th>
+            <td class="area">Signal processing, filter design</td>
+          </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="group" aria-labelledby="g2">
+        <div class="group-head">
+          <h2 id="g2">Two more</h2>
+          <p>A maze on the hyperbolic plane and a pair of fluid solvers.</p>
+        </div>
+        <table>
+          <thead><tr><th scope="col" class="num">No.</th><th scope="col">Project</th><th scope="col">Mathematics</th></tr></thead>
+          <tbody>
+          <tr>
+            <td class="num">27</td>
+            <th scope="row"><a href="27-hyperbolic-maze/web/">Roundel: a maze on the hyperbolic plane</a></th>
+            <td class="area">Hyperbolic geometry, Möbius transformations</td>
+          </tr>
+          <tr>
+            <td class="num">28</td>
+            <th scope="row"><a href="28-fluid-simulator/web/">Wake: stable fluids and a lattice Boltzmann wind tunnel</a></th>
+            <td class="area">Navier–Stokes, kinetic theory, spectral methods</td>
+          </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <p class="empty" id="empty" hidden>No project matches. Try a broader word, like “algebra”.</p>
       <p class="credit">Claude, Anthropic's AI assistant, was used to aid front-end development of these pages.</p>
     </main>
+    <script>
+      const q = document.getElementById('q');
+      const rows = [...document.querySelectorAll('tbody tr')];
+      function filter() {
+        const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+        let shown = 0;
+        for (const r of rows) {
+          const hit = words.every((w) => r.textContent.toLowerCase().includes(w));
+          r.hidden = !hit;
+          shown += hit;
+        }
+        for (const g of document.querySelectorAll('.group')) g.hidden = !g.querySelector('tbody tr:not([hidden])');
+        document.getElementById('empty').hidden = shown > 0;
+        document.getElementById('count').textContent = shown === rows.length ? `${rows.length} projects` : `${shown} of ${rows.length}`;
+      }
+      q.addEventListener('input', filter);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+      });
+    </script>
   </body>
 </html>

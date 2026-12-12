@@ -18,3 +18,6 @@ __pycache__/
 22-forecasting/results/learning/
 24-solar-planner/data/raw/
 25-search-spam/data/raw/
+
+# Impeccable review captures
+.impeccable/review/

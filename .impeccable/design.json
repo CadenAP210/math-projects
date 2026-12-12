@@ -1,0 +1,95 @@
+{
+ "schemaVersion": 2,
+ "generatedAt": "2026-12-12T20:22:31.092590+00:00",
+ "title": "Design System: Math-driven projects",
+ "extensions": {
+  "colorMeta": {
+   "link-blue": {
+    "role": "primary",
+    "displayName": "Link Blue",
+    "canonical": "#6ca4f8",
+    "tonalRamp": [
+     "#061a38",
+     "#0f2c5a",
+     "#1d4a8a",
+     "#3570c4",
+     "#5590e8",
+     "#6ca4f8",
+     "#a9cafb",
+     "#e3eefe"
+    ]
+   },
+   "bg": {
+    "role": "neutral",
+    "displayName": "Stage Black",
+    "canonical": "#0d1117",
+    "tonalRamp": [
+     "#0d1117",
+     "#151b23",
+     "#1c232d",
+     "#262e39",
+     "#353f4c",
+     "#808b99",
+     "#c9d1d9",
+     "#e6edf3"
+    ]
+   }
+  },
+  "shadows": [],
+  "motion": [
+   {
+    "name": "control-ease",
+    "value": "120ms ease-out",
+    "purpose": "Button and switch colour changes."
+   }
+  ],
+  "breakpoints": [
+   {
+    "name": "narrow",
+    "value": "720px"
+   }
+  ]
+ },
+ "components": [
+  {
+   "name": "Project Row",
+   "kind": "list",
+   "refersTo": "project-row",
+   "description": "A project in the index; the whole row opens its demo.",
+   "html": "<table class=\"ds-t\"><tbody><tr><td class=\"n\">03</td><th><a href=\"#\">Spectral methods and FFT lab</a></th><td class=\"a\">Fourier analysis, complex numbers, chaos</td></tr></tbody></table>",
+   "css": ".ds-t{width:640px;border:1px solid #262e39;border-radius:6px;border-spacing:0;background:#151b23;font:14px system-ui,sans-serif;color:#e6edf3}.ds-t td,.ds-t th{padding:9px 14px;text-align:left}.ds-t th{font-weight:500}.ds-t .n,.ds-t .a{color:#8b96a3}.ds-t a{color:inherit;text-decoration:none}.ds-t tr:hover{background:#1c232d}.ds-t tr:hover a{color:#8db9fa}.ds-t a:focus-visible{outline:2px solid #6ca4f8}"
+  },
+  {
+   "name": "Filter",
+   "kind": "input",
+   "description": "Filters the index by name or mathematics.",
+   "html": "<input class=\"ds-f\" type=\"search\" placeholder=\"Filter by name or mathematics\">",
+   "css": ".ds-f{width:280px;padding:7px 10px;border:1px solid #353f4c;border-radius:6px;background:#0d1117;color:#e6edf3;font:14px system-ui,sans-serif}.ds-f::placeholder{color:#808b99}.ds-f:focus-visible{outline:2px solid #6ca4f8;border-color:transparent}"
+  }
+ ],
+ "narrative": {
+  "northStar": "The Instrument Bench",
+  "overview": "The hub is a dense, filterable index: a sticky top bar with the title and a filter field, one line on what the collection is, then three grouped tables (the mathematics, practical tools, two more) of number, project and mathematics, where each whole row opens its demo. It replaced a light editorial list with Google fonts and fixed that list's duplicated rows for 19\u201328. `shared/workbench.css` carries the same tokens and components (top bar, buttons, segmented control, switch, key caps) for the project pages, which move onto it in batches. The treatment is shared with Caden's other project front ends; the craft bar is Observable and Chrome DevTools.",
+  "keyCharacteristics": [
+   "An index is a table, not a gallery of cards.",
+   "Find by name or by mathematics: the filter matches every word typed, and / focuses it.",
+   "One shared base; a page may override the accent for its subject."
+  ],
+  "rules": [
+   {
+    "name": "Quiet Index Rule",
+    "body": "The hub uses no saturated colour except link blue on hover and focus; the projects' own pages carry their colour.",
+    "section": "colors"
+   }
+  ],
+  "dos": [
+   "Do keep every project one click from the hub.",
+   "Do keep project numbers, since the folders and back links use them.",
+   "Do build project pages on shared/workbench.css."
+  ],
+  "donts": [
+   "Don't turn the index into cards or tiles.",
+   "Don't remove the credit line."
+  ]
+ }
+}
