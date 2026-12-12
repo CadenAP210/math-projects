@@ -36,7 +36,7 @@ function colors() {
   };
 }
 let C = colors();
-const FONT = (px, w = 400) => `${w} ${px}px "Alegreya Sans", system-ui, sans-serif`;
+const FONT = (px, w = 400) => `${w} ${px}px system-ui, sans-serif`;
 const DISPLAY = (px) => `400 ${px}px Marcellus, Georgia, serif`;
 
 /* ================================================================ Möbius maps
@@ -558,34 +558,12 @@ function drawSightLine(ctx, goalTiles) {
 }
 
 function drawFrame(ctx) {
-  // the roundel's border: a band of porphyry inlaid with small triangles, as in Cosmati work
-  const outer = view.R + view.ring;
+  // the disk's edge: the circle at infinity, as a plain rim
   ctx.beginPath();
-  ctx.arc(view.cx, view.cy, outer, 0, TAU);
-  ctx.fillStyle = C.porphyry;
-  ctx.fill();
-  const n = Math.max(36, Math.round((TAU * (view.R + view.ring / 2)) / (view.ring * 0.9)));
-  const r0 = view.R + view.ring * 0.18;
-  const r1 = view.R + view.ring * 0.82;
-  for (let i = 0; i < n; i++) {
-    const a0 = (i / n) * TAU;
-    const a1 = ((i + 0.5) / n) * TAU;
-    const a2 = ((i + 1) / n) * TAU;
-    ctx.beginPath();
-    if (i % 2 === 0) {
-      ctx.moveTo(view.cx + r0 * Math.cos(a0), view.cy + r0 * Math.sin(a0));
-      ctx.lineTo(view.cx + r1 * Math.cos(a1), view.cy + r1 * Math.sin(a1));
-      ctx.lineTo(view.cx + r0 * Math.cos(a2), view.cy + r0 * Math.sin(a2));
-      ctx.fillStyle = C.giallo;
-    } else {
-      ctx.moveTo(view.cx + r1 * Math.cos(a0), view.cy + r1 * Math.sin(a0));
-      ctx.lineTo(view.cx + r0 * Math.cos(a1), view.cy + r0 * Math.sin(a1));
-      ctx.lineTo(view.cx + r1 * Math.cos(a2), view.cy + r1 * Math.sin(a2));
-      ctx.fillStyle = C.serpentine;
-    }
-    ctx.closePath();
-    ctx.fill();
-  }
+  ctx.arc(view.cx, view.cy, view.R + 1, 0, TAU);
+  ctx.strokeStyle = "#45505e";
+  ctx.lineWidth = 2;
+  ctx.stroke();
 }
 
 function drawWalker(ctx) {

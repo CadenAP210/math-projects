@@ -1,70 +1,31 @@
 /* Strobe tuner and pedalboard. Panel steel, a smoked strobe window, one enamel colour per effect. */
 
 :root {
-  --panel: #e2e6e3;
-  --panel-2: #d5dbd7;
-  --ink: #1b2124;
-  --ink-soft: #46504f;
-  --ink-faint: #7c8784;
-  --rule: #b4bcb8;
-  --glass: #101415;
-  --glass-2: #1b2224;
+  --panel: #151b23;
+  --panel-2: #1c232d;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --ink-faint: #808b99;
+  --rule: #262e39;
+  --glass: #0a0d11;
+  --glass-2: #151b23;
   --neon: #ff7b22;
   --neon-dim: #6a3512;
-  --eq: #1d6b66;
-  --echo: #7b2532;
-  --verb: #2b46a0;
-  --tune: #a9790f;
-  --enamel-ink: #f3f1ea;
-  --focus: #1d6b66;
-  --chart-in: #a8432f;
-  --chart-out: #1d6b66;
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 1px 2px rgba(20, 28, 30, 0.18);
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --panel: #171b1c;
-    --panel-2: #202627;
-    --ink: #e3e7e4;
-    --ink-soft: #b2bbb8;
-    --ink-faint: #7f8a87;
-    --rule: #39423f;
-    --glass: #0b0e0f;
-    --glass-2: #151b1c;
-    --eq: #3f9a93;
-    --echo: #b4505e;
-    --verb: #6680d4;
-    --tune: #d1a33b;
-    --enamel-ink: #f3f1ea;
-    --focus: #5cc0b6;
-    --chart-in: #e07a63;
-    --chart-out: #5cc0b6;
-    --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 1px 2px rgba(0, 0, 0, 0.5);
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --panel: #171b1c;
-  --panel-2: #202627;
-  --ink: #e3e7e4;
-  --ink-soft: #b2bbb8;
-  --ink-faint: #7f8a87;
-  --rule: #39423f;
-  --glass: #0b0e0f;
-  --glass-2: #151b1c;
   --eq: #3f9a93;
   --echo: #b4505e;
   --verb: #6680d4;
   --tune: #d1a33b;
+  --enamel-ink: #f3f1ea;
   --focus: #5cc0b6;
   --chart-in: #e07a63;
   --chart-out: #5cc0b6;
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
 }
+
+
+
+
 
 * {
   box-sizing: border-box;
@@ -78,7 +39,7 @@ body {
   margin: 0;
   background: var(--panel);
   color: var(--ink);
-  font: 400 1.0625rem/1.6 "Atkinson Hyperlegible", system-ui, sans-serif;
+  font: 400 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 }
 
 h1,
@@ -87,7 +48,7 @@ h3,
 .note,
 .cents,
 .hz {
-  font-family: "Michroma", "Atkinson Hyperlegible", sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   font-weight: 400;
   letter-spacing: 0.01em;
 }
@@ -307,7 +268,7 @@ select {
   border-radius: 8px;
   background: var(--panel-2);
   box-shadow: var(--shadow);
-  font-family: "Michroma", sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   font-size: 0.8rem;
   cursor: pointer;
 }
@@ -375,9 +336,9 @@ select {
 }
 
 .chips input:checked + span {
-  background: var(--ink);
-  color: var(--panel);
-  border-color: var(--ink);
+  background: #1c232d;
+  color: var(--ink);
+  border-color: var(--eq);
 }
 
 .chips input:focus-visible + span {
@@ -622,15 +583,16 @@ td .gross.bad {
 .source-row button {
   min-height: 40px;
   padding: 8px 14px;
-  border: 1px solid var(--ink);
+  border: 1px solid #353f4c;
   border-radius: 8px;
   background: transparent;
   cursor: pointer;
 }
 
 button.primary {
-  background: var(--ink);
-  color: var(--panel);
+  background: var(--neon);
+  border-color: var(--neon);
+  color: #2b1203;
 }
 
 button.quiet {
@@ -679,7 +641,6 @@ button:disabled {
     0 2px 0 rgba(0, 0, 0, 0.25),
     0 10px 18px -12px rgba(0, 0, 0, 0.6),
     inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.4px);
   background-size: 5px 5px;
 }
 

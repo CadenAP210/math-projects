@@ -4,57 +4,29 @@
  * Vorticity uses rose for anticlockwise and blue for clockwise, the same two dyes. */
 
 :root {
-  --paper: #f2ede3;
-  --paper-deep: #e8e1d3;
-  --ink: #1d1b17;
-  --ink-soft: #5a554b;
-  --rule: #c9bfad;
-  --plate: #0c0c0b;
-  --plate-edge: #2a2925;
+  --paper: #0d1117;
+  --paper-deep: #151b23;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --rule: #262e39;
+  --plate: #050505;
+  --plate-edge: #2b323b;
   --silver: #e9e5da;
   --fluorescein: #c4dd3f;
   --rhodamine: #e8557e;
   --methylene: #4f8fe6;
-  --accent: #9b3550; /* rhodamine, darkened for text on paper */
-  --accent-2: #2c5fa8;
-  --focus: #2c5fa8;
-  --shadow: rgba(29, 27, 23, 0.28);
-
-  --f-text: Newsreader, "Iowan Old Style", Georgia, serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #16150f;
-    --paper-deep: #1e1c16;
-    --ink: #ebe5d8;
-    --ink-soft: #ada594;
-    --rule: #3c382d;
-    --plate: #050505;
-    --plate-edge: #3a372e;
-    --accent: #f08aa6;
-    --accent-2: #8ab4f5;
-    --focus: #8ab4f5;
-    --shadow: rgba(0, 0, 0, 0.6);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --paper: #16150f;
-  --paper-deep: #1e1c16;
-  --ink: #ebe5d8;
-  --ink-soft: #ada594;
-  --rule: #3c382d;
-  --plate: #050505;
-  --plate-edge: #3a372e;
-  --accent: #f08aa6;
+  --accent: #f08aa6; /* rhodamine, darkened for text on paper */
   --accent-2: #8ab4f5;
   --focus: #8ab4f5;
   --shadow: rgba(0, 0, 0, 0.6);
+
+  --f-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
+
+
+
 
 *,
 *::before,
@@ -126,8 +98,6 @@ em {
   border-bottom: 1px solid var(--rule);
   font-family: var(--f-mono);
   font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--ink-soft);
 }
 .masthead a {
@@ -147,12 +117,9 @@ em {
   gap: 14px;
 }
 .title h1 {
-  font-size: clamp(4rem, 3rem + 6vw, 8.5rem);
-  font-weight: 400;
-  font-style: italic;
-  font-variation-settings: "opsz" 72;
-  letter-spacing: -0.035em;
-  line-height: 0.9;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
 }
 .lede {
   font-size: 1.35rem;
@@ -221,8 +188,6 @@ em {
   margin: 0;
   font-family: var(--f-mono);
   font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--silver);
   opacity: 0.7;
   pointer-events: none;
@@ -246,8 +211,6 @@ figcaption {
   font-family: var(--f-mono);
   font-style: normal;
   font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--ink);
 }
 
@@ -284,8 +247,6 @@ legend,
 label {
   font-family: var(--f-mono);
   font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--ink-soft);
 }
 legend {
@@ -319,9 +280,9 @@ select:hover {
   border-color: var(--ink-soft);
 }
 button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
+  background: #1c232d;
+  color: var(--ink);
+  border-color: var(--accent-2);
 }
 button:disabled {
   opacity: 0.45;
@@ -330,8 +291,6 @@ button:disabled {
 button.ghost {
   font-family: var(--f-mono);
   font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 select {
   display: block;
@@ -408,8 +367,6 @@ label.check input {
 .readout dt {
   font-family: var(--f-mono);
   font-size: 0.65rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--ink-soft);
 }
 .readout dd {
@@ -543,8 +500,6 @@ th {
   font-family: var(--f-mono);
   font-weight: 500;
   font-size: 0.66rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--ink-soft);
 }
 td {

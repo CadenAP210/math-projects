@@ -527,7 +527,7 @@ function chart(canvas, { x, y, logX = false, logY = false, xLabel, yLabel, xTick
   const [y0, y1] = y.map(ty);
   const X = (v) => pad.l + ((tx(v) - x0) / (x1 - x0)) * (width - pad.l - pad.r);
   const Y = (v) => height - pad.b - ((ty(v) - y0) / (y1 - y0)) * (height - pad.t - pad.b);
-  ctx.font = `11px "IBM Plex Mono", monospace`;
+  ctx.font = `11px ui-monospace, Menlo, monospace`;
   ctx.strokeStyle = P.rule;
   ctx.fillStyle = P.soft;
   ctx.lineWidth = 1;
@@ -618,7 +618,7 @@ function drawCharts() {
     c.dots(M.poiseuille.rows.map((r) => [r.tau, r.slip / centre(r.tau)]), P.accent);
     const tm = M.poiseuille.tau_exact;
     c.ctx.fillStyle = P.soft;
-    c.ctx.font = `11px "IBM Plex Mono", monospace`;
+    c.ctx.font = `11px ui-monospace, Menlo, monospace`;
     c.ctx.textAlign = "left";
     c.ctx.fillText("τ = ½ + √(3/16): no slip", c.X(tm) + 4, c.Y(0) + 16);
   }

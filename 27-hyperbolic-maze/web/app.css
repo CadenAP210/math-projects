@@ -3,57 +3,13 @@
  * the centre of the floor; slate carries the walls. */
 
 :root {
-  --stone: #d8d6cf;
-  --stone-vein: #cbc8bf;
-  --panel: #e9e7e1;
-  --marble: #f5f4ef;
-  --ink: #201e1c;
-  --ink-soft: #55514a;
-  --rule: #b4afa4;
-  --slate: #2b2e34;
-  --porphyry: #6e1d2b;
-  --porphyry-soft: #d8b3b7;
-  --serpentine: #275845;
-  --serpentine-soft: #b9d0c4;
-  --giallo: #b4852b;
-  --giallo-soft: #ead6a6;
-  --focus: #275845;
-  --shadow: rgba(32, 30, 28, 0.25);
-
-  --f-display: Marcellus, "Trajan Pro", Georgia, serif;
-  --f-text: "Alegreya Sans", system-ui, sans-serif;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --stone: #18171a;
-    --stone-vein: #1f1e22;
-    --panel: #222125;
-    --marble: #2b292e;
-    --ink: #ece7de;
-    --ink-soft: #aaa49a;
-    --rule: #45424a;
-    --slate: #d9d3c7;
-    --porphyry: #d0677a;
-    --porphyry-soft: #5a2a33;
-    --serpentine: #74b096;
-    --serpentine-soft: #24433a;
-    --giallo: #e2b85f;
-    --giallo-soft: #4d3f22;
-    --focus: #74b096;
-    --shadow: rgba(0, 0, 0, 0.6);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --stone: #18171a;
-  --stone-vein: #1f1e22;
-  --panel: #222125;
-  --marble: #2b292e;
-  --ink: #ece7de;
-  --ink-soft: #aaa49a;
-  --rule: #45424a;
+  --stone: #0d1117;
+  --stone-vein: #0d1117;
+  --panel: #151b23;
+  --marble: #1c232d;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --rule: #262e39;
   --slate: #d9d3c7;
   --porphyry: #d0677a;
   --porphyry-soft: #5a2a33;
@@ -63,8 +19,14 @@
   --giallo-soft: #4d3f22;
   --focus: #74b096;
   --shadow: rgba(0, 0, 0, 0.6);
+
+  --f-display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --f-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   color-scheme: dark;
 }
+
+
+
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -72,9 +34,6 @@ body {
   margin: 0;
   background-color: var(--stone);
   /* faint veining, like the marble the inlay is set into */
-  background-image:
-    radial-gradient(ellipse 60% 18% at 20% 30%, var(--stone-vein), transparent 70%),
-    radial-gradient(ellipse 40% 12% at 80% 65%, var(--stone-vein), transparent 70%);
   background-attachment: fixed;
   color: var(--ink);
   font-family: var(--f-text);
@@ -83,7 +42,7 @@ body {
 }
 .wrap { width: min(1220px, 100% - 32px); margin-inline: auto; }
 h1, h2, h3 { font-family: var(--f-display); font-weight: 400; line-height: 1.1; margin: 0 0 0.5em; letter-spacing: 0.01em; }
-h1 { font-size: clamp(3rem, 2rem + 4vw, 5rem); color: var(--porphyry); }
+h1 { font-size: clamp(3rem, 2rem + 4vw, 5rem); color: var(--ink); }
 h2 { font-size: clamp(1.8rem, 1.3rem + 1.8vw, 2.5rem); }
 h2.small-h { font-size: 1.5rem; }
 p { margin: 0 0 1em; }
@@ -139,7 +98,7 @@ button { cursor: pointer; }
 button:disabled { opacity: 0.5; cursor: default; }
 button.primary { background: var(--porphyry); border-color: var(--porphyry); color: #fff; font-weight: 700; padding-inline: 18px; }
 :root[data-theme="dark"] button.primary { color: #1a0d10; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) button.primary { color: #1a0d10; } }
+
 .seg { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0; min-width: 0; }
 .seg legend { font-size: 0.92rem; color: var(--ink-soft); padding: 0 0 3px; width: 100%; }
 .seg button { border-radius: 0; margin-left: -1px; }

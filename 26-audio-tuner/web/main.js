@@ -267,7 +267,7 @@ function drawDetector(res) {
   const cv = res.curve;
   const vals = cv.values;
   const n = vals.length;
-  ctx.font = "12px 'Atkinson Hyperlegible', sans-serif";
+  ctx.font = "12px system-ui, sans-serif";
   axes(ctx, w, h, pad);
   let xOf;
   let yOf;
@@ -468,7 +468,7 @@ function drawEq() {
   const { ctx, width: w, height: h } = fitCanvas($("eq"));
   const G = eqGeom();
   ctx.clearRect(0, 0, w, h);
-  ctx.font = "12px 'Atkinson Hyperlegible', sans-serif";
+  ctx.font = "12px system-ui, sans-serif";
   ctx.lineWidth = 1;
   for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) {
     ctx.strokeStyle = T.rule;
@@ -592,7 +592,7 @@ function drawZ(canvas, poles, zeros, opts = {}) {
   }
   if (opts.label) {
     ctx.fillStyle = opts.labelColor || T.soft;
-    ctx.font = "11px 'Atkinson Hyperlegible', sans-serif";
+    ctx.font = "11px system-ui, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(opts.label, 6, h - 6);
   }
@@ -1058,7 +1058,7 @@ function drawTrack() {
   const t = res.times;
   const x = (s) => pad.l + ((s - t[0]) / (t[t.length - 1] - t[0])) * (w - pad.l - pad.r);
   const y = (m) => pad.t + ((hi - m) / (hi - lo)) * (h - pad.t - pad.b);
-  ctx.font = "12px 'Atkinson Hyperlegible', sans-serif";
+  ctx.font = "12px system-ui, sans-serif";
   for (const m of res.notes) {
     if (m < lo || m > hi) continue;
     ctx.strokeStyle = T.rule;
