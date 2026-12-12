@@ -1,34 +1,34 @@
-/* Design tokens and base styles shared by every project page.
- *
- * The look is an engineering computation pad: pale green paper with a grid,
- * graphite ink, and two pen colors that carry meaning across the whole
- * portfolio. Blue is a forward quantity (a value, a state, a prediction);
- * amber is a backward or derived quantity (a gradient, an error, a correction).
- * Blue and amber stay distinguishable under common color-vision deficiencies.
+/* Shared tokens for the project pages: the clean dark workbench used across
+ * Caden's project front ends. Two pen colours carry meaning across the pages:
+ * blue is a forward quantity (a value, a state, a prediction) and amber a
+ * backward or derived one (a gradient, an error, a correction). They stay
+ * distinguishable under common colour-vision deficiencies.
  */
 
 :root {
-  --paper: #eef3e8;
-  --surface: #f9fbf6;
-  --grid-minor: #dfe8d8;
-  --grid-major: #cfdcc6;
-  --ink: #17201a;
-  --ink-soft: #4c5850;
-  --rule: #b8c7b2;
-  --forward: #2346b0;
-  --backward: #8f4c00;
-  --error: #a3262a;
-  --focus: #2346b0;
+  --paper: #0d1117;
+  --surface: #151b23;
+  --raised: #1c232d;
+  --grid-minor: #161d26;
+  --grid-major: #1f2731;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --rule: #262e39;
+  --rule-strong: #353f4c;
+  --forward: #6ca4f8;
+  --backward: #e3a13b;
+  --error: #f47067;
+  --focus: #6ca4f8;
 
-  --font-text: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
-  --font-math: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-math: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Type scale, ratio 1.25 from a 17px base */
-  --step--1: 0.85rem;
-  --step-0: 1.0625rem;
-  --step-1: 1.33rem;
-  --step-2: 1.66rem;
-  --step-3: clamp(2rem, 1.4rem + 2.6vw, 2.6rem);
+  /* Type scale, ratio 1.25 from a 15px base */
+  --step--1: 0.8125rem;
+  --step-0: 0.9375rem;
+  --step-1: 1.125rem;
+  --step-2: 1.375rem;
+  --step-3: 1.75rem;
 
   /* Spacing on a 4px grid */
   --s1: 4px;
@@ -39,40 +39,8 @@
   --s6: 64px;
 
   --radius-control: 6px;
-  --radius-panel: 10px;
+  --radius-panel: 6px;
 
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #111814;
-    --surface: #18211c;
-    --grid-minor: #18221c;
-    --grid-major: #1f2b24;
-    --ink: #e1e9df;
-    --ink-soft: #a0ada2;
-    --rule: #34423a;
-    --forward: #93abff;
-    --backward: #f0a64c;
-    --error: #ff8f86;
-    --focus: #93abff;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --paper: #111814;
-  --surface: #18211c;
-  --grid-minor: #18221c;
-  --grid-major: #1f2b24;
-  --ink: #e1e9df;
-  --ink-soft: #a0ada2;
-  --rule: #34423a;
-  --forward: #93abff;
-  --backward: #f0a64c;
-  --error: #ff8f86;
-  --focus: #93abff;
   color-scheme: dark;
 }
 
@@ -97,16 +65,7 @@ body {
   line-height: 1.55;
   color: var(--ink);
   background-color: var(--paper);
-  background-image:
-    linear-gradient(var(--grid-major) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
-    linear-gradient(var(--grid-minor) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
-  background-size:
-    120px 120px,
-    120px 120px,
-    24px 24px,
-    24px 24px;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -114,12 +73,12 @@ h2,
 h3 {
   margin: 0;
   line-height: 1.15;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 h1 {
   font-size: var(--step-3);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
 }
 
 h2 {
@@ -137,8 +96,17 @@ p {
 }
 
 a {
-  color: var(--forward);
-  text-underline-offset: 0.18em;
+  color: var(--ink);
+  text-decoration-color: var(--ink-soft);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-color: var(--forward);
+}
+
+::selection {
+  background: rgba(108, 164, 248, 0.35);
 }
 
 :focus-visible {
@@ -182,24 +150,31 @@ input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 0 var(--s3);
-  border: 1px solid var(--ink-soft);
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--rule-strong);
   border-radius: var(--radius-control);
-  background: var(--surface);
+  background: var(--raised);
   color: var(--ink);
   font-weight: 500;
   cursor: pointer;
 }
 
 .button:hover:not(:disabled) {
-  border-color: var(--ink);
+  background: #242c37;
+  border-color: #45505e;
 }
 
 .button--primary {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  background: var(--forward);
+  border-color: var(--forward);
+  color: #061a38;
+  font-weight: 600;
+}
+
+.button--primary:hover:not(:disabled) {
+  background: #8db9fa;
+  border-color: #8db9fa;
 }
 
 .button:disabled {
@@ -208,11 +183,11 @@ input {
 }
 
 select {
-  min-height: 44px;
+  min-height: 36px;
   padding: 0 var(--s2);
-  border: 1px solid var(--ink-soft);
+  border: 1px solid var(--rule-strong);
   border-radius: var(--radius-control);
-  background: var(--surface);
+  background: var(--paper);
 }
 
 input[type="range"] {
@@ -224,15 +199,19 @@ input[type="range"] {
 .segmented {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s1);
+  gap: 4px;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
 .segmented legend {
+  float: left;
+  width: 100%;
   padding: 0;
   margin-bottom: var(--s2);
+  color: var(--ink-soft);
+  font-size: var(--step--1);
   font-weight: 500;
 }
 
@@ -251,17 +230,23 @@ input[type="range"] {
 .segmented span {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  padding: 0 var(--s3);
+  min-height: 32px;
+  padding: 0 12px;
   border: 1px solid var(--rule);
   border-radius: var(--radius-control);
-  background: var(--surface);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+.segmented input:hover + span {
+  color: var(--ink);
 }
 
 .segmented input:checked + span {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
+  border-color: var(--rule-strong);
+  background: var(--raised);
+  color: var(--ink);
 }
 
 .segmented input:focus-visible + span {

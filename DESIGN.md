@@ -113,6 +113,11 @@ Flat. Tables are a hairline box with 6px radius; no shadows.
 - **Filter:** search input with a live count ("28 projects", "3 of 28"); groups with no matches hide; an empty message offers a broader word.
 - **Credit line:** Faint 12px under the tables. Keep it: Caden asked for the Claude front-end credit to stay on this hub.
 
+## Project pages
+Each project page keeps its own layout and its subject's accent colours (01 blue/amber for forward/backward, 02 polariscope violet, 03 pink/blue, 04 Cornell-box red/green with amber, 05 copper), on the shared dark neutrals and system type. `shared/page.css` loads last on every converted page and sets the frame: body type, 28px titles with no per-letter animation, 20px section heads, the "← All 28 projects" back link, focus and selection. Selected chips use a raised grey with the page's accent as the border; no control is filled with the text colour.
+
+Converted so far: 01–05 (batch 1). Static result figures (matplotlib PNGs) still have white grounds.
+
 ## Do's and Don'ts
 ### Do:
 - **Do** keep every project one click from the hub.

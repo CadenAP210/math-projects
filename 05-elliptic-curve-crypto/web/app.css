@@ -1,47 +1,23 @@
 /* Elliptic-curve cryptography: a whiteprint by day, a cyanotype by night. */
 
 :root {
-  --paper: #eef3f7;
-  --paper-deep: #e2eaf2;
-  --ink: #0f2f57;
-  --ink-soft: #4a6283;
-  --rule: #c3d0de;
-  --grid: #d5e0ea;
-  --accent: #b4441c;
-  --accent-soft: #e9c4b4;
-  --focus: #1d6fd1;
-  --serif: "Alegreya", Georgia, serif;
-  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #0d2a4c;
-    --paper-deep: #10325a;
-    --ink: #e6eef7;
-    --ink-soft: #a3b9d3;
-    --rule: #2c4d76;
-    --grid: #1b3d66;
-    --accent: #f0a35e;
-    --accent-soft: #6b4a3a;
-    --focus: #8cc4ff;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --paper: #0d2a4c;
-  --paper-deep: #10325a;
-  --ink: #e6eef7;
-  --ink-soft: #a3b9d3;
-  --rule: #2c4d76;
-  --grid: #1b3d66;
+  --paper: #0d1117;
+  --paper-deep: #151b23;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --rule: #262e39;
+  --grid: #1f2731;
   --accent: #f0a35e;
   --accent-soft: #6b4a3a;
-  --focus: #8cc4ff;
+  --focus: #6ca4f8;
+  --serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
+
+
+
+
 
 * {
   box-sizing: border-box;
@@ -106,7 +82,6 @@ i {
 
 h1 {
   margin: 1rem 0 0.5rem;
-  max-width: 16em;
   font-weight: 700;
   font-size: clamp(2.25rem, 5.5vw, 3.75rem);
   line-height: 1.02;
@@ -147,15 +122,13 @@ section + section {
   padding-top: 0;
 }
 
-/* A drafting rule inside the content width, with registration ticks at each end. */
+/* A hairline between sections, inside the content width. */
 section + section::before {
   content: "";
   display: block;
-  height: 7px;
+  height: 1px;
   margin-bottom: 2.25rem;
-  border-left: 1px solid var(--ink);
-  border-right: 1px solid var(--ink);
-  background: linear-gradient(var(--ink), var(--ink)) center / 100% 1px no-repeat;
+  background: var(--rule);
 }
 
 .section-head {
@@ -191,17 +164,19 @@ section + section::before {
 button {
   font: 500 1rem/1 var(--serif);
   color: var(--ink);
-  background: transparent;
-  border: 1px solid var(--ink);
-  border-radius: 0;
-  padding: 0.65rem 1rem;
-  min-height: 44px;
+  background: #1c232d;
+  border: 1px solid #353f4c;
+  border-radius: 6px;
+  padding: 0.5rem 0.9rem;
+  min-height: 38px;
   cursor: pointer;
 }
 
 button.primary {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #2b1503;
+  font-weight: 600;
 }
 
 button.quiet {
@@ -209,13 +184,13 @@ button.quiet {
 }
 
 button:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--paper);
+  background: #242c37;
+  border-color: #45505e;
 }
 
 button.primary:hover:not(:disabled) {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: #f5b97f;
+  border-color: #f5b97f;
 }
 
 button:disabled {
@@ -240,21 +215,22 @@ button:disabled {
 .seg {
   display: inline-flex;
   flex-wrap: wrap;
-  border: 1px solid var(--ink);
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
 }
 
 .seg label {
   position: relative;
-  font-size: 1rem;
-  padding: 0.55rem 0.9rem;
-  min-height: 44px;
+  font-size: 0.875rem;
+  padding: 0.3rem 0.8rem;
+  min-height: 32px;
+  border-radius: 5px;
+  color: var(--ink-soft);
   display: flex;
   align-items: center;
   cursor: pointer;
-}
-
-.seg label + label {
-  border-left: 1px solid var(--ink);
 }
 
 .seg input {
@@ -266,8 +242,9 @@ button:disabled {
 }
 
 .seg label:has(input:checked) {
-  background: var(--ink);
-  color: var(--paper);
+  background: #1c232d;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px #45505e;
 }
 
 .seg label:has(input:focus-visible) {
@@ -298,8 +275,7 @@ select {
   color: var(--ink);
   background: var(--paper-deep);
   border: 1px solid var(--rule);
-  border-bottom: 1px solid var(--ink);
-  border-radius: 0;
+  border-radius: 6px;
   padding: 0.55rem 0.7rem;
   min-height: 44px;
 }
@@ -366,7 +342,7 @@ input.hex {
   width: 100%;
   aspect-ratio: 1;
   cursor: crosshair;
-  border: 1px solid var(--ink);
+  border: 1px solid #353f4c;
   outline-offset: 4px;
 }
 
@@ -589,7 +565,7 @@ figcaption {
 .colophon::before {
   content: "";
   display: block;
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--rule);
   margin-bottom: 1.25rem;
 }
 

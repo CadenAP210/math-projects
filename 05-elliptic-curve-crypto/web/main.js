@@ -235,7 +235,7 @@ function drawPlate() {
 
   const label = (P, text, color, dx = 1, dy = -1) => {
     ctx.fillStyle = color;
-    ctx.font = `italic 700 ${Math.max(13, Math.min(18, cell * 2))}px Alegreya, serif`;
+    ctx.font = `italic 700 ${Math.max(13, Math.min(18, cell * 2))}px system-ui, sans-serif`;
     ctx.textAlign = dx > 0 ? "left" : "right";
     ctx.textBaseline = dy < 0 ? "bottom" : "top";
     ctx.fillText(text, X(P[0]) + dx * (r + 5), Y(P[1]) + dy * (r + 3));
@@ -562,7 +562,7 @@ function drawScaling() {
   ctx.strokeStyle = cssColor("--grid");
   ctx.lineWidth = 1;
   ctx.fillStyle = soft;
-  ctx.font = "400 12px Alegreya, serif";
+  ctx.font = "400 12px system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
   ctx.beginPath();
@@ -620,7 +620,7 @@ function drawScaling() {
   // Legend
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.font = "400 13px Alegreya, serif";
+  ctx.font = "400 13px system-ui, sans-serif";
   const lx = pad.l + 12;
   let ly = pad.t + 10;
   ctx.setLineDash([5, 4]);

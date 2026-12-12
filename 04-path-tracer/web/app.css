@@ -6,29 +6,29 @@
  */
 
 :root {
-  --page: #c9c8c4;
-  --surface: #d6d5d1;
-  --card: #77756f;
-  --card-ink: #f1f0ec;
-  --ink: #1e1d1b;
-  --ink-soft: #46443f;
-  --rule: #a3a19b;
-  --red: #9c2c1f;
-  --green: #3a6a2a;
-  --blue: #2d5570;
-  --stone: #5f5c56;
+  --page: #0d1117;
+  --surface: #151b23;
+  --card: #1c232d;
+  --card-ink: #e6edf3;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --rule: #262e39;
+  --red: #e0745f;
+  --green: #8cc16f;
+  --blue: #86b4d6;
+  --stone: #a9a59d;
   --amber: #f0b44c;
   --amber-ink: #3a2a08;
 
-  --font-label: "Jost", "Futura", system-ui, sans-serif;
-  --font-text: "Literata", Georgia, serif;
+  --font-label: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 
   --step--1: 0.86rem;
   --step-0: 1.05rem;
   --step-1: 1.3rem;
   --step-2: 1.7rem;
   --step-3: 2.4rem;
-  --step-5: 5.4rem;
+  --step-5: 2.4rem;
 
   --s1: 0.25rem;
   --s2: 0.5rem;
@@ -37,38 +37,12 @@
   --s5: 2.5rem;
   --s6: 4rem;
   --gutter: max(16px, 4vw);
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --page: #262523;
-    --surface: #302f2c;
-    --card: #5d5b56;
-    --ink: #ecebe7;
-    --ink-soft: #b9b7b1;
-    --rule: #4b4945;
-    --red: #e0745f;
-    --green: #8cc16f;
-    --blue: #86b4d6;
-    --stone: #a9a59d;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --page: #262523;
-  --surface: #302f2c;
-  --card: #5d5b56;
-  --ink: #ecebe7;
-  --ink-soft: #b9b7b1;
-  --rule: #4b4945;
-  --red: #e0745f;
-  --green: #8cc16f;
-  --blue: #86b4d6;
-  --stone: #a9a59d;
   color-scheme: dark;
 }
+
+
+
+
 
 *,
 *::before,
@@ -130,7 +104,6 @@ h1 {
   line-height: 1.02;
   letter-spacing: -0.01em;
   margin: var(--s3) 0 var(--s3);
-  max-width: 14ch;
 }
 
 .lede {
@@ -344,9 +317,9 @@ h1 {
 }
 
 .controls #pause {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--page);
+  background: #1c232d;
+  border-color: #353f4c;
+  color: var(--ink);
 }
 
 .check,
@@ -408,7 +381,6 @@ h1 {
 .proof h2 {
   font-family: var(--font-label);
   font-weight: 600;
-  font-size: var(--step-3);
   margin: 0 0 var(--s3);
 }
 

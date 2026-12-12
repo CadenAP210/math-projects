@@ -2,72 +2,31 @@
    only place colour comes from is the interference itself. The sensitive-tint violet is the one accent. */
 
 :root {
-  --paper: #ecebf2;
-  --paper-deep: #e0dee9;
-  --card: #f7f6fa;
-  --ink: #1b1730;
-  --ink-soft: #57526e;
-  --ink-faint: #8b86a3;
-  --rule: #cdc9db;
-  --rule-strong: #a9a4bd;
-  --tint: #7a3593; /* the "tint of passage": first-order violet in a polariscope */
-  --tint-soft: #b88fca;
-  --sodium: #d99a0b;
-  --good: #1f6f5c;
-  --bad: #b4232c;
-  --box: #000;
-  --box-text: #d9d6e6;
-  --field-lo: #f4f2f8;
-  --field-mid: #b48fca;
-  --field-hi: #2a1f55;
-  --focus: #7a3593;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #14121c;
-    --paper-deep: #1c1927;
-    --card: #1b1826;
-    --ink: #ebe8f4;
-    --ink-soft: #ada8c2;
-    --ink-faint: #7b7692;
-    --rule: #2f2b3e;
-    --rule-strong: #48435c;
-    --tint: #c58be0;
-    --tint-soft: #7a5590;
-    --sodium: #f0b429;
-    --good: #5cc5a8;
-    --bad: #f0707a;
-    --box-text: #d9d6e6;
-    --field-lo: #1b1826;
-    --field-mid: #6c4a8c;
-    --field-hi: #e9dcff;
-    --focus: #c58be0;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --paper: #14121c;
-  --paper-deep: #1c1927;
-  --card: #1b1826;
-  --ink: #ebe8f4;
-  --ink-soft: #ada8c2;
-  --ink-faint: #7b7692;
-  --rule: #2f2b3e;
-  --rule-strong: #48435c;
-  --tint: #c58be0;
+  --paper: #0d1117;
+  --paper-deep: #151b23;
+  --card: #151b23;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --ink-faint: #808b99;
+  --rule: #262e39;
+  --rule-strong: #353f4c;
+  --tint: #c58be0; /* the "tint of passage": first-order violet in a polariscope */
   --tint-soft: #7a5590;
   --sodium: #f0b429;
   --good: #5cc5a8;
   --bad: #f0707a;
-  --field-lo: #1b1826;
+  --box: #000;
+  --box-text: #d9d6e6;
+  --field-lo: #151b23;
   --field-mid: #6c4a8c;
   --field-hi: #e9dcff;
   --focus: #c58be0;
   color-scheme: dark;
 }
+
+
+
+
 
 * {
   box-sizing: border-box;
@@ -81,7 +40,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 400 1.0625rem/1.6 "Hanken Grotesk", system-ui, sans-serif;
+  font: 400 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
@@ -119,7 +78,7 @@ a {
 h1,
 h2,
 h3 {
-  font-family: "Anybody", "Hanken Grotesk", sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   line-height: 1.05;
   margin: 0;
 }
@@ -265,7 +224,7 @@ legend {
 
 .chips label,
 button {
-  font: 600 0.92rem/1 "Hanken Grotesk", sans-serif;
+  font: 600 0.92rem/1 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   color: var(--ink);
   background: var(--card);
   border: 1px solid var(--rule-strong);
@@ -285,9 +244,9 @@ button {
 }
 
 .chips label:has(input:checked) {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
+  background: #1c232d;
+  color: var(--ink);
+  border-color: var(--tint);
 }
 
 .chips label:has(input:focus-visible) {
@@ -310,11 +269,7 @@ button.primary {
   color: #14121c;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) button.primary {
-    color: #14121c;
-  }
-}
+
 
 button.quiet {
   background: transparent;
@@ -381,7 +336,7 @@ input[type="checkbox"] {
 }
 
 .tally div {
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid #353f4c;
   padding-top: 6px;
 }
 
@@ -392,7 +347,7 @@ input[type="checkbox"] {
 
 .tally dd {
   margin: 2px 0 0;
-  font: 700 1.35rem/1.15 "Anybody", sans-serif;
+  font: 700 1.35rem/1.15 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   font-variation-settings: "wdth" 88;
 }
 
@@ -401,7 +356,7 @@ input[type="checkbox"] {
 }
 
 .tally dd small {
-  font: 500 0.85rem "Hanken Grotesk", sans-serif;
+  font: 500 0.85rem system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   color: var(--ink-soft);
 }
 
@@ -514,8 +469,8 @@ table.matrix {
   border-collapse: collapse;
   font-size: 1.05rem;
   margin: 4px 0 12px;
-  border-left: 2px solid var(--ink);
-  border-right: 2px solid var(--ink);
+  border-left: 1px solid #353f4c;
+  border-right: 1px solid #353f4c;
 }
 
 table.matrix td {
@@ -634,7 +589,7 @@ table.data th {
   text-align: right;
   font-weight: 600;
   color: var(--ink-soft);
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 1px solid #353f4c;
   padding: 6px 8px;
 }
 
